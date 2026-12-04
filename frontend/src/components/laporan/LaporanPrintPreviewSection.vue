@@ -1,4 +1,4 @@
-﻿<!-- File: frontend/src/components/laporan/LaporanPrintPreviewSection.vue | Developer ID: Oultra29 -->
+<!-- File: frontend/src/components/laporan/LaporanPrintPreviewSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import type {
@@ -185,6 +185,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
           :default-nama-pptk="infoBidangAktif.kepalaBidang"
           :default-nip-pptk="infoBidangAktif.nipKabid"
           :mode-pejabat="isFormatTenagaKerja ? 'tenaga-kerja' : 'kemajuan'"
+            :status-verifikasi="(form as any).statusVerifikasi"
         />
       </template>
 

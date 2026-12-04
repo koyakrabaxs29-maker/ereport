@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 import ChainBadgeIndicator from "../shared/ChainBadgeIndicator.vue";
 import LaporanPrintPreviewSection from "../laporan/LaporanPrintPreviewSection.vue";
 import type { ItemDokumentasiOultra29 } from "../../composables/useFormLaporanOultra29";
+import type { MetadataKontrakOultra29 } from "../laporan/laporanSharedOultra29";
 import {
   DEVELOPER_ID_OULTRA29,
   type ItemDokumentasiLaporan,
@@ -31,19 +32,32 @@ const emit = defineEmits<{
 
 const tampilkanFormatKontraktor = ref(true);
 
+const lapAny = computed(() => props.lap as Record<string, any>);
+const paketAny = computed(() => (props.lap.paket || {}) as Record<string, any>);
+
+const lokasiPaket = computed(
+  () =>
+    paketAny.value.lokasiPekerjaan ||
+    paketAny.value.lokasi ||
+    lapAny.value.lokasiKegiatan ||
+    lapAny.value.lokasi ||
+    paketAny.value.kodePaket ||
+    "",
+);
+
 const formKontraktor = computed(() => ({
   jenisTemplate: props.lap.jenisLaporan || "LAPORAN_HARIAN",
-  nomorLaporan: props.lap.id,
+  nomorLaporan: lapAny.value.nomorLaporan || props.lap.id,
   tanggalLaporan: props.lap.tanggalLaporan,
   paketId: props.lap.paketId,
   namaPaket: props.lap.paket?.namaPaket || `Paket ID: ${props.lap.paketId}`,
-  lokasiKegiatan: props.lap.paket?.kodePaket || "",
-  latitude: null,
-  longitude: null,
+  lokasiKegiatan: lokasiPaket.value,
+  latitude: lapAny.value.latitude ?? null,
+  longitude: lapAny.value.longitude ?? null,
   progresFisik: Number(props.lap.realisasiBobotPersen ?? 0),
-  realisasiKeuanganPersen: 0,
+  realisasiKeuanganPersen: Number(lapAny.value.realisasiKeuanganPersen ?? 0),
   tenagaKerjaPria: Number(props.lap.jumlahTenagaKerja ?? 0),
-  tenagaKerjaWanita: 0,
+  tenagaKerjaWanita: Number(lapAny.value.tenagaKerjaWanita ?? 0),
   uraianPekerjaan: props.lap.uraianPekerjaan || "",
   kendalaDanMitigasi: props.lap.kendalaLapangan || "",
   catatanEvaluasiPptk: props.lap.rencanaTindakLanjut || "",
@@ -52,8 +66,8 @@ const formKontraktor = computed(() => ({
 
 const infoBidangFormat = computed(() => ({
   nama: `Bidang ${props.lap.kodeBidang || "SDA"}`,
-  kepalaBidang: "",
-  nipKabid: "",
+  kepalaBidang: paketAny.value.namaPptk || paketAny.value.namaPembantuPptk || "",
+  nipKabid: paketAny.value.nipPptk || paketAny.value.nipPembantuPptk || "",
 }));
 
 const infoTemplateFormat = computed(() => ({
@@ -67,6 +81,36 @@ const infoTemplateFormat = computed(() => ({
           : props.lap.jenisLaporan || "LAPORAN KEMAJUAN PEKERJAAN",
   kodeDokumen: props.lap.paket?.kodePaket || props.lap.id.slice(0, 8),
 }));
+
+const metadataKontrakFormat = computed<MetadataKontrakOultra29>(() => ({
+  namaKegiatan:
+    paketAny.value.namaKegiatan ||
+    paketAny.value.namaPaket ||
+    props.lap.paket?.namaPaket ||
+    "",
+  namaPekerjaan:
+    props.lap.paket?.namaPaket ||
+    paketAny.value.namaPekerjaan ||
+    "",
+  lokasiPekerjaan: lokasiPaket.value,
+  namaPenyediaJasa:
+    paketAny.value.namaPenyediaJasa ||
+    lapAny.value.namaPenyediaJasa ||
+    lapAny.value.namaPelapor ||
+    "Penyedia Jasa",
+  namaKonsultanPengawas:
+    paketAny.value.namaKonsultanPengawas ||
+    lapAny.value.namaKonsultanPengawas ||
+    "Konsultan Pengawas",
+  namaPembantuPptk:
+    paketAny.value.namaPembantuPptk ||
+    lapAny.value.namaPembantuPptk ||
+    "",
+  nipPembantuPptk:
+    paketAny.value.nipPembantuPptk ||
+    lapAny.value.nipPembantuPptk ||
+    "",
+} as unknown as MetadataKontrakOultra29));
 
 const dokumentasiFormat = computed<ItemDokumentasiOultra29[]>(() =>
   (props.lap.dokumentasi || []).map((dok, idx) => ({
@@ -84,18 +128,66 @@ const dokumentasiFormat = computed<ItemDokumentasiOultra29[]>(() =>
   })) as unknown as ItemDokumentasiOultra29[],
 );
 
-const detailHarianFormat = computed(() => ({
-  catatanHariIni: props.lap.kendalaLapangan || props.lap.rencanaTindakLanjut || "",
-  tenagaKerja:
-    Number(props.lap.jumlahTenagaKerja ?? 0) > 0
-      ? [
-          {
-            keahlian: "Tenaga Kerja Lapangan",
-            jumlah: Number(props.lap.jumlahTenagaKerja ?? 0),
-          },
-        ]
+const detailHarianFormat = computed(() => {
+  const existingTenaga = Array.isArray(lapAny.value.detailLaporanHarian?.tenagaKerja)
+    ? lapAny.value.detailLaporanHarian.tenagaKerja
+    : [];
+  const jumlahNaker = Number(props.lap.jumlahTenagaKerja ?? 0);
+  const tenagaKerja =
+    existingTenaga.length > 0
+      ? existingTenaga
+      : jumlahNaker > 0
+        ? [
+            {
+              keahlian: "Tenaga Kerja Lapangan",
+              jumlah: jumlahNaker,
+            },
+          ]
+        : [
+            {
+              keahlian: "Tenaga Kerja Lapangan",
+              jumlah: 0,
+            },
+          ];
+
+  return {
+    catatanHariIni:
+      lapAny.value.detailLaporanHarian?.catatanHariIni ||
+      props.lap.kendalaLapangan ||
+      props.lap.rencanaTindakLanjut ||
+      props.lap.tanggalLaporan,
+    jamMulai: lapAny.value.detailLaporanHarian?.jamMulai || "08:00",
+    jamSelesai: lapAny.value.detailLaporanHarian?.jamSelesai || "16:00",
+    cuaca: lapAny.value.detailLaporanHarian?.cuaca || "Cerah / Berawan",
+    peralatanKerja:
+      lapAny.value.detailLaporanHarian?.peralatanKerja ||
+      "- Peralatan Tukang Lengkap",
+    tenagaKerja,
+    bahanBangunan: Array.isArray(lapAny.value.detailLaporanHarian?.bahanBangunan)
+      ? lapAny.value.detailLaporanHarian.bahanBangunan
       : [],
-}));
+    namaInspektor:
+      lapAny.value.detailLaporanHarian?.namaInspektor ||
+      props.peranVerifikator ||
+      "Konsultan Pengawas",
+    namaPelaksanaLapangan:
+      lapAny.value.detailLaporanHarian?.namaPelaksanaLapangan ||
+      lapAny.value.namaPelapor ||
+      "Pelaksana Lapangan",
+    pengawasLapangan:
+      lapAny.value.detailLaporanHarian?.pengawasLapangan ||
+      lapAny.value.namaPelapor ||
+      "Pengawas Lapangan",
+    namaPembantuPptk:
+      lapAny.value.detailLaporanHarian?.namaPembantuPptk ||
+      paketAny.value.namaPembantuPptk ||
+      "",
+    nipPembantuPptk:
+      lapAny.value.detailLaporanHarian?.nipPembantuPptk ||
+      paketAny.value.nipPembantuPptk ||
+      "",
+  };
+});
 
 function resolveUrlGambarFormat(urlFile: string): string {
   const cocok = (props.lap.dokumentasi || []).find(
@@ -254,7 +346,7 @@ function resolveUrlGambarFormat(urlFile: string): string {
     <!-- Toggle & Lembar Format Laporan Kontraktor (Oultra29) -->
     <div class="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2">
       <span class="text-xs font-bold text-sky-950">
-        Format Lembar Laporan Kontraktor ({{ formKontraktor.jenisTemplate }})
+        Format Lembar Laporan Kontraktor ({{ formKontraktor.jenisTemplate }}) — Realisasi {{ formKontraktor.progresFisik.toFixed(2) }}%
       </span>
       <button
         type="button"
@@ -265,16 +357,37 @@ function resolveUrlGambarFormat(urlFile: string): string {
       </button>
     </div>
 
-    <div v-if="tampilkanFormatKontraktor" class="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white p-3">
+    <div v-if="tampilkanFormatKontraktor" class="mt-3 space-y-3 overflow-x-auto rounded-lg border border-slate-200 bg-white p-3">
+      <div class="grid grid-cols-1 gap-2 rounded border border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] text-slate-700 sm:grid-cols-3">
+        <div>
+          <span class="font-semibold text-slate-800">Realisasi Bobot:</span>
+          <span class="ml-1 font-bold text-sky-900">{{ Number(lap.realisasiBobotPersen ?? 0).toFixed(2) }}%</span>
+        </div>
+        <div>
+          <span class="font-semibold text-slate-800">Deviasi Bobot:</span>
+          <span
+            class="ml-1 font-bold"
+            :class="Number(lap.deviasiBobotPersen ?? 0) >= 0 ? 'text-emerald-700' : 'text-rose-700'"
+          >
+            {{ Number(lap.deviasiBobotPersen ?? 0) >= 0 ? "+" : "" }}{{ Number(lap.deviasiBobotPersen ?? 0).toFixed(2) }}%
+          </span>
+        </div>
+        <div>
+          <span class="font-semibold text-slate-800">Total Tenaga Kerja:</span>
+          <span class="ml-1 font-bold text-slate-900">{{ lap.jumlahTenagaKerja ?? 0 }} Orang</span>
+        </div>
+      </div>
+
       <LaporanPrintPreviewSection
         :form="formKontraktor"
         :info-bidang-aktif="infoBidangFormat"
         :info-template-aktif="infoTemplateFormat"
         :dokumentasi-list="dokumentasiFormat"
-        nama-pelapor=""
-        nip-pelapor=""
-        jabatan-pelapor=""
+        :nama-pelapor="detailHarianFormat.pengawasLapangan"
+        :nip-pelapor="''"
+        :jabatan-pelapor="'Pengawas Lapangan'"
         :resolve-url-gambar="resolveUrlGambarFormat"
+        :metadata-kontrak="metadataKontrakFormat"
         :detail-laporan-harian="detailHarianFormat"
       />
     </div>

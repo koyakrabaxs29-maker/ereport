@@ -366,48 +366,48 @@ const totalTingkatPenyelesaianVal = computed(() =>
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-2 gap-6 pt-4 text-center">
-      <div class="space-y-12">
-        <div>
-          <p>Diperiksa Oleh,</p>
-          <p class="font-bold">
-            {{ dataBulanan?.konsultanPengawas || metadataKontrak?.namaKonsultanPengawas || "KONSULTAN PENGAWAS CV/PT" }}
-          </p>
+    <div class="pt-6 space-y-6 text-center text-[11px] avoid-page-break">
+      <div class="grid grid-cols-2 gap-8">
+        <div class="space-y-14">
+          <div>
+            <p>Disetujui Oleh,</p>
+            <p class="font-bold uppercase">{{ dataBulanan?.konsultanPengawas || metadataKontrak?.namaKonsultanPengawas || "CV/PT (Konsultan Pengawas)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">
+              {{ dataBulanan?.namaKonsultan || metadataKontrak?.namaSupervisiEngineering || "Nama Lengkap" }}
+            </p>
+            <p>Direktur</p>
+          </div>
         </div>
-        <div>
-          <p class="font-bold underline">
-            {{ dataBulanan?.namaKonsultan || metadataKontrak?.namaSupervisiEngineering || "Nama Lengkap" }}
-          </p>
-          <p>{{ dataBulanan?.jabatanKonsultan || "Direktur Konsultan Pengawas" }}</p>
+
+        <div class="space-y-14">
+          <div>
+            <p>Dibuat Oleh,</p>
+            <p class="font-bold uppercase">{{ dataBulanan?.penyediaJasa || metadataKontrak?.namaPenyediaJasa || kontraktorVal || "CV/PT (Penyedia Jasa)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">
+              {{ dataBulanan?.namaPenyedia || metadataKontrak?.namaPelaksanaTeknis || namaPelapor || "Nama Lengkap" }}
+            </p>
+            <p>Direktur</p>
+          </div>
         </div>
       </div>
-      <div class="space-y-12">
-        <div>
-          <p>Dibuat Oleh,</p>
-          <p class="font-bold">
-            {{ dataBulanan?.penyediaJasa || kontraktorVal }}
-          </p>
+
+      <div class="flex justify-center pt-2">
+        <div class="space-y-14 w-80">
+          <div>
+            <p>Diketahui Oleh,</p>
+            <p class="font-bold uppercase">PEJABAT PEMBUAT KOMITMEN</p>
+          </div>
+          <div>
+            <p class="font-bold underline">
+              {{ dataBulanan?.namaPpk || metadataKontrak?.namaPptk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
+            </p>
+            <p>NIP. {{ dataBulanan?.nipPpk || metadataKontrak?.nipPptk || infoBidangAktif.nipKabid || "-" }}</p>
+          </div>
         </div>
-        <div>
-          <p class="font-bold underline">
-            {{ dataBulanan?.namaPenyedia || metadataKontrak?.namaPelaksanaTeknis || namaPelapor || "Nama Lengkap" }}
-          </p>
-          <p>{{ dataBulanan?.jabatanPenyedia || "Direktur Penyedia Jasa" }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="pt-4 text-center space-y-12">
-      <div>
-        <p>Diketahui Oleh,</p>
-        <p class="font-bold">PEJABAT PEMBUAT KOMITMEN</p>
-      </div>
-      <div>
-        <p class="font-bold underline">
-          {{
-            dataBulanan?.namaPpk || metadataKontrak?.namaPptk || infoBidangAktif.kepalaBidang || "Nama Lengkap"
-          }}
-        </p>
-        <p>NIP. {{ dataBulanan?.nipPpk || metadataKontrak?.nipPptk || infoBidangAktif.nipKabid || "-" }}</p>
       </div>
     </div>
   </div>

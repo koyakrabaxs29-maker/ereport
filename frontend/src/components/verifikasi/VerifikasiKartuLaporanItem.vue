@@ -189,6 +189,59 @@ const detailHarianFormat = computed(() => {
   };
 });
 
+const dataBulananFormat = computed(() => {
+  const existing = lapAny.value.dataBulanan || lapAny.value.detailBulanan || null;
+  if (existing && Array.isArray(existing.items) && existing.items.length > 0) {
+    return existing;
+  }
+
+  const realisasi = Number(props.lap.realisasiBobotPersen ?? 0);
+  const rawLines = String(props.lap.uraianPekerjaan || "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const parsedItems =
+    rawLines.length > 0
+      ? rawLines.map((line, idx) => {
+          const share = Number((100 / rawLines.length).toFixed(2));
+          return {
+            nomorUrut: idx + 1,
+            kategoriDivisi: "I. PEKERJAAN UTAMA",
+            uraianPekerjaan: line,
+            volumeJenisPekerjaan: "-",
+            nilaiBobotPersen: share,
+            tahapPenyelesaianPersen: realisasi,
+          };
+        })
+      : [
+          {
+            nomorUrut: 1,
+            kategoriDivisi: "I. PEKERJAAN UTAMA",
+            uraianPekerjaan:
+              props.lap.paket?.namaPaket || `Kemajuan Pekerjaan (${props.lap.jenisLaporan})`,
+            volumeJenisPekerjaan: "-",
+            nilaiBobotPersen: 100,
+            tahapPenyelesaianPersen: realisasi,
+          },
+        ];
+
+  const blnKe = Number(props.lap.periodeKe || 1);
+  const romawi = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+  return {
+    ...(existing || {}),
+    kegiatan: lokasiPaket.value || paketAny.value.namaKegiatan || "-",
+    pekerjaan: props.lap.paket?.namaPaket || paketAny.value.namaPekerjaan || "-",
+    instansi: existing?.instansi || "DPUPR Kabupaten Karimun",
+    kontraktor: metadataKontrakFormat.value.namaPenyediaJasa || "-",
+    bulanKe: existing?.bulanKe || romawi[blnKe - 1] || String(blnKe),
+    tanggalPeriodeMulai: existing?.tanggalPeriodeMulai || props.lap.tanggalLaporan || "-",
+    tanggalPeriodeSelesai: existing?.tanggalPeriodeSelesai || props.lap.tanggalLaporan || "-",
+    items: parsedItems,
+  };
+});
+
 function resolveUrlGambarFormat(urlFile: string): string {
   const cocok = (props.lap.dokumentasi || []).find(
     (d) => (d.urlFile || d.filePathAman || "") === urlFile,
@@ -389,6 +442,7 @@ function resolveUrlGambarFormat(urlFile: string): string {
         :resolve-url-gambar="resolveUrlGambarFormat"
         :metadata-kontrak="metadataKontrakFormat"
         :detail-laporan-harian="detailHarianFormat"
+        :data-bulanan="dataBulananFormat"
       />
     </div>
 

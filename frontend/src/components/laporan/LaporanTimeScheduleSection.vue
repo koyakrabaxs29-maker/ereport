@@ -1,7 +1,12 @@
 ﻿<!-- File: frontend/src/components/laporan/LaporanTimeScheduleSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { computed, ref, watch , onMounted, onBeforeUnmount} from "vue";
-import { bulatkan2DesimalOultra29, DEVELOPER_ID_OULTRA29, formatAngkaOultra29, kelompokkanDivisiOultra29 } from "./laporanSharedOultra29";
+import { computed, ref, watch, onMounted, onBeforeUnmount } from "vue";
+import {
+  bulatkan2DesimalOultra29,
+  DEVELOPER_ID_OULTRA29,
+  formatAngkaOultra29,
+  kelompokkanDivisiOultra29,
+} from "./laporanSharedOultra29";
 
 export interface BarisTimeScheduleOultra29 {
   uraianPekerjaan: string;
@@ -56,9 +61,25 @@ const emit = defineEmits<{
 }>();
 
 const mingguRomawi = ["I", "II", "III", "IV"] as const;
-const romawiBulan = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"] as const;
+const romawiBulan = [
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+  "X",
+  "XI",
+  "XII",
+] as const;
 
-const kegiatan = ref(props.lokasiKegiatan || "Pembangunan / Rehabilitasi Prasarana Kabupaten Karimun");
+const kegiatan = ref(
+  props.lokasiKegiatan ||
+    "Pembangunan / Rehabilitasi Prasarana Kabupaten Karimun",
+);
 const pekerjaan = ref(props.namaPaket || "");
 const nomorSpk = ref(props.nomorLaporan || "");
 const masaPemeliharaanDefault = ref("180 Hari Kalender");
@@ -77,40 +98,67 @@ const parseTanggalKontrakOultra29 = (val: any): Date | null => {
 
 const jumlahMingguManualOultra29 = ref<number>(0);
 
-const hitungDurasiMingguKontrakOultra29 = (meta?: Record<string, any> | null): number => {
-  const tMulai = parseTanggalKontrakOultra29(meta?.tanggalMulai || meta?.tglMulai || meta?.startDate);
-  const tSelesai = parseTanggalKontrakOultra29(meta?.tanggalSelesai || meta?.tglSelesai || meta?.endDate);
+const hitungDurasiMingguKontrakOultra29 = (
+  meta?: Record<string, any> | null,
+): number => {
+  const tMulai = parseTanggalKontrakOultra29(
+    meta?.tanggalMulai || meta?.tglMulai || meta?.startDate,
+  );
+  const tSelesai = parseTanggalKontrakOultra29(
+    meta?.tanggalSelesai || meta?.tglSelesai || meta?.endDate,
+  );
   if (tMulai && tSelesai && tSelesai.getTime() >= tMulai.getTime()) {
-    const selisihHari = Math.max(7, Math.ceil((tSelesai.getTime() - tMulai.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+    const selisihHari = Math.max(
+      7,
+      Math.ceil(
+        (tSelesai.getTime() - tMulai.getTime()) / (1000 * 60 * 60 * 24),
+      ) + 1,
+    );
     return Math.min(156, Math.max(4, Math.ceil(selisihHari / 7)));
   }
 
-  const langsungMinggu = Number(meta?.jumlahMinggu || meta?.totalMinggu || meta?.durasiMinggu || 0);
+  const langsungMinggu = Number(
+    meta?.jumlahMinggu || meta?.totalMinggu || meta?.durasiMinggu || 0,
+  );
   if (langsungMinggu > 0) {
     return Math.min(156, Math.max(4, Math.ceil(langsungMinggu)));
   }
 
   const teksDurasi = String(
-    meta?.waktuPelaksanaan || meta?.masaPelaksanaan || meta?.jangkaWaktu || meta?.durasi || "",
+    meta?.waktuPelaksanaan ||
+      meta?.masaPelaksanaan ||
+      meta?.jangkaWaktu ||
+      meta?.durasi ||
+      "",
   );
   const angkaMatch = teksDurasi.match(/(\d+(?:[.,]\d+)?)/);
   if (angkaMatch) {
     const n = Number(angkaMatch[1].replace(",", "."));
     if (n > 0) {
-      if (/tahun|multi\s*year/i.test(teksDurasi)) return Math.min(156, Math.max(4, Math.ceil(n * 52)));
-      if (/minggu|mgg/i.test(teksDurasi)) return Math.min(156, Math.max(4, Math.ceil(n)));
-      if (/bulan|bln/i.test(teksDurasi)) return Math.min(156, Math.max(4, Math.ceil(n * 4.33)));
+      if (/tahun|multi\s*year/i.test(teksDurasi))
+        return Math.min(156, Math.max(4, Math.ceil(n * 52)));
+      if (/minggu|mgg/i.test(teksDurasi))
+        return Math.min(156, Math.max(4, Math.ceil(n)));
+      if (/bulan|bln/i.test(teksDurasi))
+        return Math.min(156, Math.max(4, Math.ceil(n * 4.33)));
       return Math.min(156, Math.max(4, Math.ceil(n / 7)));
     }
   }
 
-  const blnKontrak = Math.max(1, Number(meta?.jumlahBulanKontrak || meta?.jumlahBulan || meta?.bulanKe || 1));
+  const blnKontrak = Math.max(
+    1,
+    Number(meta?.jumlahBulanKontrak || meta?.jumlahBulan || meta?.bulanKe || 1),
+  );
   return Math.min(156, Math.max(4, Math.ceil(blnKontrak * 4)));
 };
 
-const buatMingguKosong = (panjang = 20): number[] => Array.from({ length: Math.max(4, panjang) }, () => 0);
+const buatMingguKosong = (panjang = 20): number[] =>
+  Array.from({ length: Math.max(4, panjang) }, () => 0);
 
-const hitungSlotMingguAktif = (meta?: Record<string, any> | null, totalSlot = 20): number => {
+const hitungSlotMingguAktif = (
+  meta?: Record<string, any> | null,
+  totalSlot = 20,
+): number => {
   const bln = Math.max(1, Number(meta?.bulanKe || 1));
   const mgg = Math.min(4, Math.max(1, Number(meta?.mingguKe || 1)));
   const slotMeta = Math.max(0, (bln - 1) * 4 + (mgg - 1));
@@ -193,7 +241,10 @@ const bangunRowsDariMingguanOultra29 = (
     ];
   }
 
-  const slotAktif = hitungSlotMingguAktif(meta, Math.max(20, hitungDurasiMingguKontrakOultra29(meta)));
+  const slotAktif = hitungSlotMingguAktif(
+    meta,
+    Math.max(20, hitungDurasiMingguKontrakOultra29(meta)),
+  );
   const grouped = kelompokkanDivisiOultra29(rabRows as any);
   const outRows: any[] = [];
 
@@ -217,19 +268,33 @@ const bangunRowsDariMingguanOultra29 = (
 
     items.forEach((item: any, idxItem: number) => {
       const mingguArr = Array.isArray(item?.mingguPersen)
-        ? Array.from({ length: Math.max(20, hitungDurasiMingguKontrakOultra29(meta)) }, (_, i) => bulatkan2DesimalOultra29(Number(item.mingguPersen[i] || 0)))
+        ? Array.from(
+            { length: Math.max(20, hitungDurasiMingguKontrakOultra29(meta)) },
+            (_, i) =>
+              bulatkan2DesimalOultra29(Number(item.mingguPersen[i] || 0)),
+          )
         : buatMingguKosong();
 
       const rencanaArr = Array.isArray(item?.rencanaMingguPersen)
-        ? Array.from({ length: Math.max(20, hitungDurasiMingguKontrakOultra29(meta)) }, (_, i) => bulatkan2DesimalOultra29(Number(item.rencanaMingguPersen[i] || 0)))
+        ? Array.from(
+            { length: Math.max(20, hitungDurasiMingguKontrakOultra29(meta)) },
+            (_, i) =>
+              bulatkan2DesimalOultra29(
+                Number(item.rencanaMingguPersen[i] || 0),
+              ),
+          )
         : buatMingguKosong();
 
       const bobotMingguIni = bulatkan2DesimalOultra29(
         Number(item?.bobotMingguIniPersen ?? mingguArr[slotAktif] ?? 0),
       );
-      const bobotMingguLalu = bulatkan2DesimalOultra29(Number(item?.bobotMingguLaluPersen ?? 0));
+      const bobotMingguLalu = bulatkan2DesimalOultra29(
+        Number(item?.bobotMingguLaluPersen ?? 0),
+      );
       const bobotKumulatif = bulatkan2DesimalOultra29(
-        Number(item?.totalBobotKumulatifPersen ?? bobotMingguLalu + bobotMingguIni),
+        Number(
+          item?.totalBobotKumulatifPersen ?? bobotMingguLalu + bobotMingguIni,
+        ),
       );
       const bobotRencana = bulatkan2DesimalOultra29(
         Number(item?.bobotRencanaPersen ?? rencanaArr[slotAktif] ?? 0),
@@ -250,7 +315,9 @@ const bangunRowsDariMingguanOultra29 = (
         isHeaderDivisi: false,
         nomorUrutDivisi: item?.nomorUrut || String(idxItem + 1),
         kategoriDivisi: divLabel,
-        uraianPekerjaan: String(item?.uraianPekerjaan || item?.uraian || item?.namaItem || "").trim(),
+        uraianPekerjaan: String(
+          item?.uraianPekerjaan || item?.uraian || item?.namaItem || "",
+        ).trim(),
         nilaiBobot: bobotKontrak,
         mingguPersen: mingguArr,
         rencanaMingguPersen: rencanaArr,
@@ -275,7 +342,16 @@ const rows = ref<BarisTimeScheduleOultra29[]>(
 );
 
 watch(
-  () => [props.barisRabCetak, props.metadataKontrak, props.namaPaket, props.lokasiKegiatan, props.nomorLaporan, props.namaPelapor, props.namaKepalaBidang, props.nipKepalaBidang],
+  () => [
+    props.barisRabCetak,
+    props.metadataKontrak,
+    props.namaPaket,
+    props.lokasiKegiatan,
+    props.nomorLaporan,
+    props.namaPelapor,
+    props.namaKepalaBidang,
+    props.nipKepalaBidang,
+  ],
   () => {
     if (props.namaPaket) pekerjaan.value = props.namaPaket;
     if (props.lokasiKegiatan) kegiatan.value = props.lokasiKegiatan;
@@ -311,23 +387,32 @@ const slotAktif = computed(() => {
 });
 
 const totalBobot = computed(() =>
-  bulatkan2DesimalOultra29(rows.value.filter((r: any) => !r?.isHeaderDivisi).reduce((acc, r) => acc + Number(r.nilaiBobot || 0), 0)),
+  bulatkan2DesimalOultra29(
+    rows.value
+      .filter((r: any) => !r?.isHeaderDivisi)
+      .reduce((acc, r) => acc + Number(r.nilaiBobot || 0), 0),
+  ),
 );
 
 const batasKolomManualOultra29 = ref<number | null>(null);
 
 const totalMingguDinamis = computed<number>(() => {
-  const durasiKontrak = hitungDurasiMingguKontrakOultra29(props.metadataKontrak);
+  const durasiKontrak = hitungDurasiMingguKontrakOultra29(
+    props.metadataKontrak,
+  );
   const metaBln = Number(props.metadataKontrak?.bulanKe || 1);
   const metaMgg = Number(props.metadataKontrak?.mingguKe || 1);
-  const slotMeta = (Math.max(1, metaBln) - 1) * 4 + Math.min(4, Math.max(1, metaMgg));
+  const slotMeta =
+    (Math.max(1, metaBln) - 1) * 4 + Math.min(4, Math.max(1, metaMgg));
   const manualSlot = Number(jumlahMingguManualOultra29.value || 0);
 
   let maxDataSlot = 0;
   for (const r of rows.value as any[]) {
     if (r?.isHeaderDivisi) continue;
     const arrM = Array.isArray(r?.mingguPersen) ? r.mingguPersen : [];
-    const arrR = Array.isArray(r?.rencanaMingguPersen) ? r.rencanaMingguPersen : [];
+    const arrR = Array.isArray(r?.rencanaMingguPersen)
+      ? r.rencanaMingguPersen
+      : [];
     const len = Math.max(arrM.length, arrR.length);
     for (let i = 0; i < len; i++) {
       if (Number(arrM[i] || 0) !== 0 || Number(arrR[i] || 0) !== 0) {
@@ -336,7 +421,9 @@ const totalMingguDinamis = computed<number>(() => {
     }
   }
 
-  const idxSeratus = rencanaPerMinggu.value.findIndex((v) => Number(v || 0) >= 100);
+  const idxSeratus = rencanaPerMinggu.value.findIndex(
+    (v) => Number(v || 0) >= 100,
+  );
   const slotSeratus = idxSeratus >= 0 ? idxSeratus + 1 : 0;
   const slotTerpakai = Math.max(maxDataSlot, slotSeratus);
   const bufferTambahan =
@@ -360,25 +447,39 @@ const totalMingguDinamis = computed<number>(() => {
 });
 
 const tambahMingguOultra29 = (tambahan: number) => {
-  const target = Math.min(156, Math.max(4, totalMingguDinamis.value + tambahan));
+  const target = Math.min(
+    156,
+    Math.max(4, totalMingguDinamis.value + tambahan),
+  );
   jumlahMingguManualOultra29.value = target;
 };
 
 const bulanHeaderDinamis = computed(() => {
   const jumlahBulan = Math.max(1, Math.ceil(totalMingguDinamis.value / 4));
-  const tMulai = parseTanggalKontrakOultra29(props.metadataKontrak?.tanggalMulai);
+  const tMulai = parseTanggalKontrakOultra29(
+    props.metadataKontrak?.tanggalMulai,
+  );
   return Array.from({ length: jumlahBulan }, (_, bIdx) => {
     const sisaMinggu = totalMingguDinamis.value - bIdx * 4;
     const span = Math.max(1, Math.min(4, sisaMinggu));
     const labelRomawi = romawiBulan[bIdx] || String(bIdx + 1);
     let subTanggal = "";
     if (tMulai) {
-      const awalBln = new Date(tMulai.getFullYear(), tMulai.getMonth() + bIdx, 1);
-      subTanggal = awalBln.toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
+      const awalBln = new Date(
+        tMulai.getFullYear(),
+        tMulai.getMonth() + bIdx,
+        1,
+      );
+      subTanggal = awalBln.toLocaleDateString("id-ID", {
+        month: "short",
+        year: "2-digit",
+      });
     }
     return {
       key: `bln-${bIdx + 1}`,
-      label: subTanggal ? `BULAN ${labelRomawi} (${subTanggal})` : `BULAN ${labelRomawi}`,
+      label: subTanggal
+        ? `BULAN ${labelRomawi} (${subTanggal})`
+        : `BULAN ${labelRomawi}`,
       colspan: span,
       startIdx: bIdx * 4,
     };
@@ -388,7 +489,9 @@ const bulanHeaderDinamis = computed(() => {
 const pelaksanaanPerMinggu = computed<number[]>(() =>
   Array.from({ length: totalMingguDinamis.value }, (_, mIdx) =>
     bulatkan2DesimalOultra29(
-      rows.value.filter((r: any) => !r?.isHeaderDivisi).reduce((acc, r) => acc + Number(r.mingguPersen?.[mIdx] || 0), 0),
+      rows.value
+        .filter((r: any) => !r?.isHeaderDivisi)
+        .reduce((acc, r) => acc + Number(r.mingguPersen?.[mIdx] || 0), 0),
     ),
   ),
 );
@@ -402,8 +505,10 @@ const kumulatifPerMinggu = computed<number[]>(() => {
 });
 
 const adaRencanaMingguan = computed<boolean>(() =>
-  rows.value.some((r) =>
-    Array.isArray(r.rencanaMingguPersen) && r.rencanaMingguPersen.some((n) => Number(n || 0) > 0),
+  rows.value.some(
+    (r) =>
+      Array.isArray(r.rencanaMingguPersen) &&
+      r.rencanaMingguPersen.some((n) => Number(n || 0) > 0),
   ),
 );
 
@@ -411,7 +516,12 @@ const rencanaPerMinggu = computed<number[]>(() => {
   if (adaRencanaMingguan.value) {
     let jalan = 0;
     return Array.from({ length: totalMingguDinamis.value }, (_, mIdx) => {
-      const mVal = rows.value.filter((r: any) => !r?.isHeaderDivisi).reduce((acc, r) => acc + Number(r.rencanaMingguPersen?.[mIdx] || 0), 0);
+      const mVal = rows.value
+        .filter((r: any) => !r?.isHeaderDivisi)
+        .reduce(
+          (acc, r) => acc + Number(r.rencanaMingguPersen?.[mIdx] || 0),
+          0,
+        );
       jalan = bulatkan2DesimalOultra29(jalan + mVal);
       return jalan;
     });
@@ -419,7 +529,9 @@ const rencanaPerMinggu = computed<number[]>(() => {
   return Array.from({ length: totalMingguDinamis.value }, (_, mIdx) => {
     if (mIdx > slotAktif.value) return 0;
     return bulatkan2DesimalOultra29(
-      rows.value.filter((r: any) => !r?.isHeaderDivisi).reduce((s, r) => s + Number(r.rencanaPersen || 0), 0),
+      rows.value
+        .filter((r: any) => !r?.isHeaderDivisi)
+        .reduce((s, r) => s + Number(r.rencanaPersen || 0), 0),
     );
   });
 });
@@ -427,13 +539,18 @@ const rencanaPerMinggu = computed<number[]>(() => {
 const deviasiPerMinggu = computed<number[]>(() =>
   Array.from({ length: totalMingguDinamis.value }, (_, mIdx) =>
     mIdx <= slotAktif.value
-      ? bulatkan2DesimalOultra29((kumulatifPerMinggu.value[mIdx] || 0) - (rencanaPerMinggu.value[mIdx] || 0))
+      ? bulatkan2DesimalOultra29(
+          (kumulatifPerMinggu.value[mIdx] || 0) -
+            (rencanaPerMinggu.value[mIdx] || 0),
+        )
       : 0,
   ),
 );
 
 const rekapPelaksanaan = computed(() =>
-  bulatkan2DesimalOultra29(pelaksanaanPerMinggu.value.reduce((s, v) => s + Number(v || 0), 0)),
+  bulatkan2DesimalOultra29(
+    pelaksanaanPerMinggu.value.reduce((s, v) => s + Number(v || 0), 0),
+  ),
 );
 
 const totalKumulatif = computed(() =>
@@ -450,13 +567,17 @@ const rekapRencana = computed(() =>
 
 const selisihDeviasi = computed(() =>
   bulatkan2DesimalOultra29(
-    (kumulatifPerMinggu.value[slotAktif.value] ?? 0) - (rencanaPerMinggu.value[slotAktif.value] ?? 0),
+    (kumulatifPerMinggu.value[slotAktif.value] ?? 0) -
+      (rencanaPerMinggu.value[slotAktif.value] ?? 0),
   ),
 );
 
 const coordsRencana = computed(() =>
   rencanaPerMinggu.value
-    .slice(0, adaRencanaMingguan.value ? totalMingguDinamis.value : slotAktif.value + 1)
+    .slice(
+      0,
+      adaRencanaMingguan.value ? totalMingguDinamis.value : slotAktif.value + 1,
+    )
     .map((val, idx) => {
       const pct = Math.min(100, Math.max(0, Number(val || 0)));
       const x = ((idx + 0.5) / Math.max(1, totalMingguDinamis.value)) * 400;
@@ -502,9 +623,25 @@ const hapusBaris = (idx: number) => {
 
 watch(
   [
-    kegiatan, pekerjaan, nomorSpk, masaPemeliharaanDefault,
-    namaPpk, nipPpk, namaKonsultan, jabatanKonsultan, namaPenyedia, jabatanPenyedia,
-    rows, totalBobot, totalKumulatif, pelaksanaanPerMinggu, kumulatifPerMinggu, rencanaPerMinggu, deviasiPerMinggu, slotAktif, totalMingguDinamis,
+    kegiatan,
+    pekerjaan,
+    nomorSpk,
+    masaPemeliharaanDefault,
+    namaPpk,
+    nipPpk,
+    namaKonsultan,
+    jabatanKonsultan,
+    namaPenyedia,
+    jabatanPenyedia,
+    rows,
+    totalBobot,
+    totalKumulatif,
+    pelaksanaanPerMinggu,
+    kumulatifPerMinggu,
+    rencanaPerMinggu,
+    deviasiPerMinggu,
+    slotAktif,
+    totalMingguDinamis,
   ],
   () => {
     const fisik = Math.min(100, Math.max(0, totalKumulatif.value));
@@ -538,29 +675,43 @@ const draftRencanaSlotOultra29 = ref<Record<number, string>>({});
 
 const parseAngkaInputOultra29 = (raw: string | number): number => {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
-  const norm = String(raw ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+  const norm = String(raw ?? "")
+    .trim()
+    .replace(/\s+/g, "")
+    .replace(",", ".");
   const n = Number(norm);
   return Number.isFinite(n) ? n : 0;
 };
 
-const aturRencanaKumulatifSlotOultra29 = (slotIdx0: number, nilaiKumulatifBaru: number) => {
-  const bersih = bulatkan2DesimalOultra29(Math.min(100, Math.max(0, parseAngkaInputOultra29(nilaiKumulatifBaru))));
-  const kumulatifSebelumnya = slotIdx0 > 0 ? Number(rencanaPerMinggu.value[slotIdx0 - 1] || 0) : 0;
+const aturRencanaKumulatifSlotOultra29 = (
+  slotIdx0: number,
+  nilaiKumulatifBaru: number,
+) => {
+  const bersih = bulatkan2DesimalOultra29(
+    Math.min(100, Math.max(0, parseAngkaInputOultra29(nilaiKumulatifBaru))),
+  );
+  const kumulatifSebelumnya =
+    slotIdx0 > 0 ? Number(rencanaPerMinggu.value[slotIdx0 - 1] || 0) : 0;
   const deltaMingguIni = bulatkan2DesimalOultra29(bersih - kumulatifSebelumnya);
 
   const itemRows = rows.value.filter((r: any) => !r?.isHeaderDivisi);
   if (itemRows.length === 0) return;
 
   const firstItem: any = itemRows[0];
-  firstItem.rencanaMingguPersen = Array.from({ length: totalMingguDinamis.value }, (_, i) =>
-    bulatkan2DesimalOultra29(Number(firstItem.rencanaMingguPersen?.[i] || 0)),
+  firstItem.rencanaMingguPersen = Array.from(
+    { length: totalMingguDinamis.value },
+    (_, i) =>
+      bulatkan2DesimalOultra29(Number(firstItem.rencanaMingguPersen?.[i] || 0)),
   );
   firstItem.rencanaMingguPersen[slotIdx0] = deltaMingguIni;
   delete draftRencanaSlotOultra29.value[slotIdx0];
 };
 
 const tambahBulanKolomOultra29 = (jumlahMinggu = 1) => {
-  const target = Math.min(156, Math.max(4, totalMingguDinamis.value + jumlahMinggu));
+  const target = Math.min(
+    156,
+    Math.max(4, totalMingguDinamis.value + jumlahMinggu),
+  );
   jumlahMingguManualOultra29.value = target;
   batasKolomManualOultra29.value = target;
 };
@@ -586,7 +737,8 @@ const segmenSkalaKurvaOultra29 = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
 
 onMounted(() => {
   if (typeof ResizeObserver !== "undefined" && tabelKurvaBoxRefOultra29.value) {
-    tinggiTabelKurvaPxOultra29.value = tabelKurvaBoxRefOultra29.value.clientHeight || 120;
+    tinggiTabelKurvaPxOultra29.value =
+      tabelKurvaBoxRefOultra29.value.clientHeight || 120;
     observerTabelKurvaOultra29 = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const h = Math.round(entry.contentRect.height);
@@ -603,9 +755,15 @@ onBeforeUnmount(() => {
     observerTabelKurvaOultra29 = null;
   }
 });
-</script><template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="border-0 bg-white/95 p-2 text-xs text-slate-900 space-y-1">
-    <div class="flex items-center justify-end gap-3 text-[11px] font-medium text-slate-800">
+</script>
+<template>
+  <div
+    :data-dev-id="DEVELOPER_ID_OULTRA29"
+    class="border-0 bg-white/95 p-2 text-xs text-slate-900 space-y-1"
+  >
+    <div
+      class="flex items-center justify-end gap-3 text-[11px] font-medium text-slate-800"
+    >
       <button
         type="button"
         @click="tambahBulanKolomOultra29(1)"
@@ -622,10 +780,17 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="overflow-x-auto rounded-xl bg-slate-50/70 border-y border-slate-200/80 px-3 py-2.5 text-[11px] tabular-nums">
+    <div
+      :data-dev-id="DEVELOPER_ID_OULTRA29"
+      class="overflow-x-auto rounded-xl bg-slate-50/70 border-y border-slate-200/80 px-3 py-2.5 text-[11px] tabular-nums"
+    >
       <div class="flex items-stretch gap-3 min-w-max">
-        <div class="flex items-center px-3 py-2 rounded-lg bg-white/90 border-b border-slate-200/80 shrink-0">
-          <span class="font-semibold tracking-wide text-slate-800 uppercase">RENCANA</span>
+        <div
+          class="flex items-center px-3 py-2 rounded-lg bg-white/90 border-b border-slate-200/80 shrink-0"
+        >
+          <span class="font-semibold tracking-wide text-slate-800 uppercase"
+            >RENCANA</span
+          >
         </div>
 
         <div class="flex items-stretch gap-2.5">
@@ -634,8 +799,10 @@ onBeforeUnmount(() => {
             :key="bln.key"
             class="flex flex-col rounded-lg bg-white/80 px-2.5 py-1.5 border-b border-slate-200/70"
           >
-            <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase pb-1 mb-1.5 border-b border-slate-200/80 text-center">
-              BULAN {{ romawiBulan[bIdx] || (bIdx + 1) }}
+            <div
+              class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase pb-1 mb-1.5 border-b border-slate-200/80 text-center"
+            >
+              BULAN {{ romawiBulan[bIdx] || bIdx + 1 }}
             </div>
 
             <div class="flex items-center gap-1.5">
@@ -648,10 +815,39 @@ onBeforeUnmount(() => {
                   {{ mingguRomawi[mIdx - 1] }}
                 </span>
                 <input
-                  :value="draftRencanaSlotOultra29[bln.startIdx + mIdx - 1] !== undefined ? draftRencanaSlotOultra29[bln.startIdx + mIdx - 1] : Number(rencanaPerMinggu[bln.startIdx + mIdx - 1] || 0).toFixed(2)"
-                  @input="(e: Event) => { draftRencanaSlotOultra29[bln.startIdx + mIdx - 1] = (e.target as HTMLInputElement).value; }"
-                  @change="(e: Event) => aturRencanaKumulatifSlotOultra29(bln.startIdx + mIdx - 1, parseAngkaInputOultra29((e.target as HTMLInputElement).value))"
-                  @blur="(e: Event) => aturRencanaKumulatifSlotOultra29(bln.startIdx + mIdx - 1, parseAngkaInputOultra29((e.target as HTMLInputElement).value))"
+                  :value="
+                    draftRencanaSlotOultra29[bln.startIdx + mIdx - 1] !==
+                    undefined
+                      ? draftRencanaSlotOultra29[bln.startIdx + mIdx - 1]
+                      : Number(
+                          rencanaPerMinggu[bln.startIdx + mIdx - 1] || 0,
+                        ).toFixed(2)
+                  "
+                  @input="
+                    (e: Event) => {
+                      draftRencanaSlotOultra29[bln.startIdx + mIdx - 1] = (
+                        e.target as HTMLInputElement
+                      ).value;
+                    }
+                  "
+                  @change="
+                    (e: Event) =>
+                      aturRencanaKumulatifSlotOultra29(
+                        bln.startIdx + mIdx - 1,
+                        parseAngkaInputOultra29(
+                          (e.target as HTMLInputElement).value,
+                        ),
+                      )
+                  "
+                  @blur="
+                    (e: Event) =>
+                      aturRencanaKumulatifSlotOultra29(
+                        bln.startIdx + mIdx - 1,
+                        parseAngkaInputOultra29(
+                          (e.target as HTMLInputElement).value,
+                        ),
+                      )
+                  "
                   type="number"
                   step="0.01"
                   min="0"
@@ -665,7 +861,5 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-
-
   </div>
 </template>

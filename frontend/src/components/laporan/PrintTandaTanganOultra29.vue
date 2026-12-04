@@ -12,54 +12,82 @@ defineProps<{
 
 <template>
   <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="pt-6 space-y-6 text-[11px] text-center avoid-page-break">
-    <div class="grid grid-cols-2 gap-8">
-      <div class="space-y-14">
-        <div>
-          <p>TTE Penyedia Jasa,</p>
-          <p class="font-bold uppercase">{{ metadataKontrak?.namaPenyediaJasa || "PT/CV (Penyedia Jasa)" }}</p>
+    <template v-if="modePejabat === 'tenaga-kerja'">
+      <div class="grid grid-cols-2 gap-8">
+        <div class="space-y-14">
+          <div>
+            <p>Diperiksa Oleh,</p>
+            <p class="font-bold uppercase">{{ metadataKontrak?.namaKonsultanPengawas || "CV/PT (Konsultan Pengawas)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaSupervisiEngineering || "Nama Lengkap" }}</p>
+            <p>Supervisi Engineering</p>
+          </div>
         </div>
-        <div>
-          <p class="font-bold underline">{{ metadataKontrak?.namaPelaksanaTeknis || "Nama Lengkap" }}</p>
-          <p>Pelaksana Lapangan</p>
+
+        <div class="space-y-14">
+          <div>
+            <p>Dibuat Oleh,</p>
+            <p class="font-bold uppercase">{{ metadataKontrak?.namaPenyediaJasa || "CV/PT (Penyedia Jasa)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaPelaksanaTeknis || "Nama Lengkap" }}</p>
+            <p>Pelaksana Lapangan</p>
+          </div>
         </div>
       </div>
 
-      <div class="space-y-14">
-        <div>
-          <p>TTE Konsultan Pengawas,</p>
-          <p class="font-bold uppercase">{{ metadataKontrak?.namaKonsultanPengawas || "KONSULTAN PENGAWAS (PT/CV)" }}</p>
-        </div>
-        <div>
-          <p class="font-bold underline">{{ metadataKontrak?.namaSupervisiEngineering || "Nama Lengkap" }}</p>
-          <p>Supervisi Engineering</p>
+      <div class="flex justify-center pt-2">
+        <div class="space-y-14 w-72">
+          <div>
+            <p>Disetujui Oleh,</p>
+            <p class="font-bold uppercase">Pembantu PPTK</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaPembantuPptk || "Nama Lengkap" }}</p>
+            <p>NIP. {{ metadataKontrak?.nipPembantuPptk || "-" }}</p>
+          </div>
         </div>
       </div>
-    </div>
+    </template>
 
-    <div v-if="(modePejabat || 'kemajuan') === 'kemajuan'" class="flex justify-center pt-2">
-      <div class="space-y-14 w-72">
-        <div>
-          <p>Diketahui Oleh,</p>
-          <p class="font-bold uppercase">PPTK</p>
+    <template v-else>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="space-y-14">
+          <div>
+            <p>TTE Penyedia Jasa,</p>
+            <p class="font-bold uppercase">{{ metadataKontrak?.namaPenyediaJasa || "PT/CV (Penyedia Jasa)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaPelaksanaTeknis || "Nama Lengkap" }}</p>
+            <p>Pelaksana Lapangan</p>
+          </div>
         </div>
-        <div>
-          <p class="font-bold underline">{{ metadataKontrak?.namaPptk || defaultNamaPptk || "Nama Lengkap" }}</p>
-          <p>NIP. {{ metadataKontrak?.nipPptk || defaultNipPptk || "-" }}</p>
-        </div>
-      </div>
-    </div>
 
-    <div v-else class="flex justify-center pt-2">
-      <div class="space-y-14 w-72">
-        <div>
-          <p>Disetujui Oleh,</p>
-          <p class="font-bold uppercase">Pembantu PPTK</p>
-        </div>
-        <div>
-          <p class="font-bold underline">{{ metadataKontrak?.namaPembantuPptk || "Nama Lengkap" }}</p>
-          <p>NIP. {{ metadataKontrak?.nipPembantuPptk || "-" }}</p>
+        <div class="space-y-14">
+          <div>
+            <p>TTE Konsultan Pengawas,</p>
+            <p class="font-bold uppercase">{{ metadataKontrak?.namaKonsultanPengawas || "KONSULTAN PENGAWAS (PT/CV)" }}</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaSupervisiEngineering || "Nama Lengkap" }}</p>
+            <p>Supervisi Engineering</p>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="flex justify-center pt-2">
+        <div class="space-y-14 w-72">
+          <div>
+            <p>Diketahui Oleh,</p>
+            <p class="font-bold uppercase">PPTK</p>
+          </div>
+          <div>
+            <p class="font-bold underline">{{ metadataKontrak?.namaPptk || defaultNamaPptk || "Nama Lengkap" }}</p>
+            <p>NIP. {{ metadataKontrak?.nipPptk || defaultNipPptk || "-" }}</p>
+          </div>
+        </div>
+      </div>
+    </template>
   </div>
 </template>

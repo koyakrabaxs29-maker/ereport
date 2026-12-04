@@ -463,7 +463,9 @@ export class LaporanServiceOultra29 {
         ? 'PERLU_PERBAIKAN'
         : isPpk
           ? 'DISETUJUI_PPK'
-          : 'DITINJAU_PPTK';
+          : isPenyedia
+            ? 'TERKIRIM'
+            : 'DITINJAU_PPTK';
 
     const spesifikasiLama =
       laporan.dataTemplateSpesifik && typeof laporan.dataTemplateSpesifik === 'object'

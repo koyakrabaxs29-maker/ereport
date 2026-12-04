@@ -21,6 +21,7 @@ defineProps<{
   bolehInputPekerjaan: boolean;
   bolehKelolaAkun: boolean;
   bolehKelolaPPK?: boolean;
+  peranPengguna?: string;
 }>();
 
 const emit = defineEmits<{
@@ -158,7 +159,11 @@ const INACTIVE_TAB_CLASS =
             v-if="modeWorkspace === 'VERIFIKASI_PPTK'"
             class="h-2 w-2 rounded-full bg-white animate-pulse"
           />
-          <span>Verifikasi PPTK / PPK</span>
+          <span>{{
+            ['PENYEDIA_JASA', 'PENYEDIA'].includes(String(peranPengguna || '').toUpperCase())
+              ? 'Verifikasi Konsultan Pengawas &rarr; PPTK / PPK'
+              : 'Verifikasi PPTK / PPK'
+          }}</span>
           <span
             v-if="jumlahNotifikasi > 0"
             class="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-2xs"

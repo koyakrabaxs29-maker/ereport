@@ -270,29 +270,47 @@ const barisUraianHarianCetak = computed(() => {
         </div>
       </div>
     </div>
+    <div class="pt-6 space-y-6 text-center text-[11px] text-slate-800 avoid-page-break">
+      <div class="grid grid-cols-2 gap-8">
+        <div>
+          <p class="text-slate-700">
+            Diperiksa Oleh,<br />
+            <strong class="uppercase">{{ metadataKontrak?.namaKonsultanPengawas || "CV/PT (Konsultan Pengawas)" }}</strong>
+          </p>
+          <div class="h-14"></div>
+          <p class="font-bold underline text-slate-900">
+            {{ detailLaporanHarian?.namaInspektor || "Nama Lengkap" }}
+          </p>
+          <p class="text-slate-700">Inspector</p>
+        </div>
 
-    <div
-      class="grid grid-cols-2 gap-8 pt-6 text-center text-[11px] text-slate-800 avoid-page-break"
-    >
-      <div>
-        <p class="text-slate-700">
-          TTE Penyedia Jasa<br /><strong>Pengawas Lapangan</strong>
-        </p>
-        <div class="h-14"></div>
-        <p class="font-bold underline text-slate-900">
-          {{ detailLaporanHarian?.pengawasLapangan || namaPelapor || "Nama Lengkap" }}
-        </p>
-        <p class="text-slate-700">Pengawas Lapangan</p>
+        <div>
+          <p class="text-slate-700">
+            Dibuat Oleh,<br />
+            <strong class="uppercase">{{ metadataKontrak?.namaPenyediaJasa || "CV/PT (Penyedia Jasa)" }}</strong>
+          </p>
+          <div class="h-14"></div>
+          <p class="font-bold underline text-slate-900">
+            {{ detailLaporanHarian?.pengawasLapangan || namaPelapor || "Nama Lengkap" }}
+          </p>
+          <p class="text-slate-700">Pengawas Lapangan</p>
+        </div>
       </div>
-      <div>
-        <p class="text-slate-700">
-          TTE Konsultan Pengawas<br /><strong>Inspector</strong>
-        </p>
-        <div class="h-14"></div>
-        <p class="font-bold underline text-slate-900">
-          {{ detailLaporanHarian?.namaInspektor || "Nama Lengkap" }}
-        </p>
-        <p class="text-slate-700">Inspector</p>
+
+      <div class="flex justify-center pt-2">
+        <div class="min-w-[240px]">
+          <p class="text-slate-700">
+            Disetujui Oleh,<br />
+            <strong class="uppercase text-slate-900">Pembantu PPTK</strong>
+          </p>
+          <div class="h-14"></div>
+          <p class="font-bold underline text-slate-900">
+            {{ detailLaporanHarian?.namaPembantuPptk || metadataKontrak?.namaPembantuPptk || "Nama Lengkap" }}
+          </p>
+          <p class="text-slate-700">
+            NIP. {{ detailLaporanHarian?.nipPembantuPptk || metadataKontrak?.nipPembantuPptk || "-" }}
+          </p>
+        </div>
       </div>
     </div>
   </div>

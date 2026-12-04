@@ -39,6 +39,8 @@ export interface DetailLaporanHarianOultra29 {
   pelaksana?: string;
   namaSupervisiEngineering?: string;
   namaDirekturKonsultan?: string;
+  namaPembantuPptk?: string;
+  nipPembantuPptk?: string;
 }
 
 const props = defineProps<{

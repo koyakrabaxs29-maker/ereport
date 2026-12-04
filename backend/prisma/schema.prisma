@@ -1,0 +1,336 @@
+// ============================================================================
+// Sistem e-Report DPUPR Kabupaten Karimun
+// Developer Identifier : Oultra29
+// Bidang Cakupan       : BM, BK, CK, SDA, TR
+// Integrasi Sumber Data: SIPeKaK
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KodeBidang {
+  BM
+  BK
+  CK
+  SDA
+  TR
+}
+
+enum PeranPengguna {
+  PA
+  KPA
+  PPK
+  PPTK
+  PEMBANTU_PPTK
+  PENGAWAS_LAPANGAN
+  KONSULTAN_PENGAWAS
+  PENYEDIA_JASA
+}
+
+enum JenisLaporan {
+  HARIAN
+  MINGGUAN_BOBOT
+  MINGGUAN_NAKER
+  BULANAN
+}
+
+enum StatusPaket {
+  DRAFT_IMPOR
+  DITUGASKAN_PPK
+  DITUGASKAN_PPTK
+  AKTIF_LAPANGAN
+  SELESAI
+}
+
+enum StatusVerifikasi {
+  TERKIRIM
+  DITINJAU_PPTK
+  DISETUJUI_PPK
+  PERLU_PERBAIKAN
+}
+
+model BidangUnit {
+  id               String               @id @default(uuid()) @db.Uuid
+  kodeBidang       KodeBidang           @unique @map("kode_bidang")
+  namaBidang       String               @map("nama_bidang") @db.VarChar(120)
+  isActive         Boolean              @default(true) @map("is_active")
+  createdAt        DateTime             @default(now()) @map("created_at")
+
+  pengguna         PenggunaEreport[]
+  paketPekerjaan   PaketPekerjaan[]
+  logSinkronisasi  LogSinkronisasiSipkak[]
+
+  @@map("bidang_unit")
+}
+
+model PenggunaEreport {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  nip                    String?                @unique @db.VarChar(32)
+  email                  String?                @unique @map("email") @db.VarChar(160)
+  namaLengkap            String                 @map("nama_lengkap") @db.VarChar(150)
+  peranKode              PeranPengguna          @map("peran_kode")
+  bidangId               String?                @map("bidang_id") @db.Uuid
+  passwordHash           String                 @map("password_hash") @db.VarChar(255)
+  mfaEnabled             Boolean                @default(false) @map("mfa_enabled")
+  mfaSecretEnc           String?                @map("mfa_secret_enc") @db.VarChar(255)
+  isActive               Boolean                @default(true) @map("is_active")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  bidang                 BidangUnit?            @relation(fields: [bidangId], references: [id], onDelete: Restrict)
+  paketKpa               PaketPekerjaan[]       @relation("PaketKpa")
+  paketPpk               PaketPekerjaan[]       @relation("PaketPpk")
+  paketPptk              PaketPekerjaan[]       @relation("PaketPptk")
+  penugasanPengawas      PenugasanPengawas[]    @relation("PengawasDitugaskan")
+  penugasanOlehPptk      PenugasanPengawas[]    @relation("DitugaskanOlehPptk")
+  timeScheduleDibuat     TimeSchedulePaket[]    @relation("TimeSchedulePembuat")
+  laporanDibuat          LaporanProgress[]      @relation("PelaporProgress")
+  dokumentasiDiunggah    DokumentasiPekerjaan[] @relation("PengunggahDokumentasi")
+  sinkronisasiSipkak     LogSinkronisasiSipkak[]
+  logAuditAkses          LogAuditAkses[]
+
+  @@index([peranKode, bidangId, isActive])
+  @@map("pengguna_ereport")
+}
+
+model PaketPekerjaan {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  sipkakPaketId       String                 @unique @map("sipkak_paket_id") @db.VarChar(64)
+  kodePaket           String                 @unique @map("kode_paket") @db.VarChar(64)
+  namaPaket           String                 @map("nama_paket") @db.VarChar(255)
+  lokasiPekerjaan     String?                @map("lokasi_pekerjaan") @db.VarChar(255)
+  nilaiKontrak        Decimal?               @map("nilai_kontrak") @db.Decimal(18, 2)
+  tahunAnggaran       Int                    @map("tahun_anggaran")
+  triwulanTarget      Int?                   @map("triwulan_target")
+  bidangId            String                 @map("bidang_id") @db.Uuid
+  kpaUserId           String?                @map("kpa_user_id") @db.Uuid
+  ppkUserId           String?                @map("ppk_user_id") @db.Uuid
+  pptkUserId          String?                @map("pptk_user_id") @db.Uuid
+  statusPaket         StatusPaket            @default(DRAFT_IMPOR) @map("status_paket")
+  publicChainId       String                 @unique @map("public_chain_id") @db.VarChar(128)
+  prevChainHash       String                 @map("prev_chain_hash") @db.VarChar(128)
+  chainHash           String                 @map("chain_hash") @db.VarChar(128)
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  bidang              BidangUnit             @relation(fields: [bidangId], references: [id], onDelete: Restrict)
+  kpaUser             PenggunaEreport?       @relation("PaketKpa", fields: [kpaUserId], references: [id], onDelete: Restrict)
+  ppkUser             PenggunaEreport?       @relation("PaketPpk", fields: [ppkUserId], references: [id], onDelete: Restrict)
+  pptkUser            PenggunaEreport?       @relation("PaketPptk", fields: [pptkUserId], references: [id], onDelete: Restrict)
+  penugasanPengawas   PenugasanPengawas[]
+  timeSchedules       TimeSchedulePaket[]
+  laporanProgress     LaporanProgress[]
+  dokumentasi         DokumentasiPekerjaan[]
+  rabKontrak          RabKontrakPaket?
+
+  @@index([bidangId, tahunAnggaran, statusPaket])
+  @@index([ppkUserId, tahunAnggaran])
+  @@index([pptkUserId, tahunAnggaran])
+  @@map("paket_pekerjaan")
+}
+
+model PenugasanPengawas {
+  id                  String          @id @default(uuid()) @db.Uuid
+  paketId             String          @map("paket_id") @db.Uuid
+  pengawasUserId      String          @map("pengawas_user_id") @db.Uuid
+  ditugaskanOlehPptkId String         @map("ditugaskan_oleh_pptk_id") @db.Uuid
+  aktifMulai          DateTime        @default(now()) @map("aktif_mulai")
+  aktifSelesai        DateTime?       @map("aktif_selesai")
+  statusAktif         Boolean         @default(true) @map("status_aktif")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  paket               PaketPekerjaan  @relation(fields: [paketId], references: [id], onDelete: Cascade)
+  pengawasUser        PenggunaEreport @relation("PengawasDitugaskan", fields: [pengawasUserId], references: [id], onDelete: Restrict)
+  ditugaskanOlehPptk  PenggunaEreport @relation("DitugaskanOlehPptk", fields: [ditugaskanOlehPptkId], references: [id], onDelete: Restrict)
+
+  @@unique([paketId, pengawasUserId])
+  @@index([pengawasUserId, statusAktif])
+  @@map("penugasan_pengawas")
+}
+
+model TimeSchedulePaket {
+  id                    String          @id @default(uuid()) @db.Uuid
+  paketId               String          @map("paket_id") @db.Uuid
+  mingguKe              Int             @map("minggu_ke")
+  periodeLabel          String          @map("periode_label") @db.VarChar(80)
+  bobotRencanaPersen    Decimal         @map("bobot_rencana_persen") @db.Decimal(6, 2)
+  bobotKumulatifPersen  Decimal         @map("bobot_kumulatif_persen") @db.Decimal(6, 2)
+  dibuatOlehId          String          @map("dibuat_oleh_id") @db.Uuid
+  publicChainId         String          @unique @map("public_chain_id") @db.VarChar(128)
+  prevChainHash         String          @map("prev_chain_hash") @db.VarChar(128)
+  chainHash             String          @map("chain_hash") @db.VarChar(128)
+  createdAt             DateTime        @default(now()) @map("created_at")
+
+  paket                 PaketPekerjaan  @relation(fields: [paketId], references: [id], onDelete: Cascade)
+  dibuatOleh            PenggunaEreport @relation("TimeSchedulePembuat", fields: [dibuatOlehId], references: [id], onDelete: Restrict)
+
+  @@unique([paketId, mingguKe])
+  @@index([paketId, mingguKe])
+  @@map("time_schedule_paket")
+}
+
+model LaporanProgress {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  paketId                 String                 @map("paket_id") @db.Uuid
+  jenisLaporan            JenisLaporan           @map("jenis_laporan")
+  tanggalLaporan          DateTime               @map("tanggal_laporan") @db.Date
+  periodeKe               Int?                   @map("periode_ke")
+  realisasiBobotPersen    Decimal?               @map("realisasi_bobot_persen") @db.Decimal(6, 2)
+  deviasiBobotPersen      Decimal?               @map("deviasi_bobot_persen") @db.Decimal(6, 2)
+  jumlahTenagaKerja       Int?                   @map("jumlah_tenaga_kerja")
+  uraianPekerjaan         String                 @map("uraian_pekerjaan") @db.Text
+  kendalaLapangan         String?                @map("kendala_lapangan") @db.Text
+  rencanaTindakLanjut     String?                @map("rencana_tindak_lanjut") @db.Text
+  statusVerifikasi        StatusVerifikasi       @default(TERKIRIM) @map("status_verifikasi")
+  pelaporUserId           String                 @map("pelapor_user_id") @db.Uuid
+  publicChainId           String                 @unique @map("public_chain_id") @db.VarChar(128)
+  prevChainHash           String                 @map("prev_chain_hash") @db.VarChar(128)
+  chainHash               String                 @map("chain_hash") @db.VarChar(128)
+  createdAt               DateTime               @default(now()) @map("created_at")
+  updatedAt               DateTime               @updatedAt @map("updated_at")
+
+  paket                   PaketPekerjaan         @relation(fields: [paketId], references: [id], onDelete: Cascade)
+  pelaporUser             PenggunaEreport        @relation("PelaporProgress", fields: [pelaporUserId], references: [id], onDelete: Restrict)
+  dokumentasi             DokumentasiPekerjaan[]
+  detailRealisasiItem     DetailRealisasiItemLaporan[]
+
+  @@index([paketId, jenisLaporan, tanggalLaporan])
+  @@index([pelaporUserId, tanggalLaporan])
+  @@map("laporan_progress")
+}
+
+model DokumentasiPekerjaan {
+  id                 String           @id @default(uuid()) @db.Uuid
+  paketId            String           @map("paket_id") @db.Uuid
+  laporanId          String?          @map("laporan_id") @db.Uuid
+  judulDokumentasi   String           @map("judul_dokumentasi") @db.VarChar(160)
+  keteranganFoto     String?          @map("keterangan_foto") @db.Text
+  koordinatLokasi    String?          @map("koordinat_lokasi") @db.VarChar(100)
+  filePathAman       String           @map("file_path_aman") @db.VarChar(500)
+  mimeType           String           @map("mime_type") @db.VarChar(80)
+  diunggahOlehId     String           @map("diunggah_oleh_id") @db.Uuid
+  publicChainId      String           @unique @map("public_chain_id") @db.VarChar(128)
+  prevChainHash      String           @map("prev_chain_hash") @db.VarChar(128)
+  chainHash          String           @map("chain_hash") @db.VarChar(128)
+  createdAt          DateTime         @default(now()) @map("created_at")
+
+  paket              PaketPekerjaan   @relation(fields: [paketId], references: [id], onDelete: Cascade)
+  laporan            LaporanProgress? @relation(fields: [laporanId], references: [id], onDelete: SetNull)
+  diunggahOleh       PenggunaEreport  @relation("PengunggahDokumentasi", fields: [diunggahOlehId], references: [id], onDelete: Restrict)
+
+  @@index([paketId, createdAt])
+  @@map("dokumentasi_pekerjaan")
+}
+
+model LogSinkronisasiSipkak {
+  id               String          @id @default(uuid()) @db.Uuid
+  batchKode        String          @unique @map("batch_kode") @db.VarChar(64)
+  bidangId         String          @map("bidang_id") @db.Uuid
+  tahunAnggaran    Int             @map("tahun_anggaran")
+  triwulan         Int
+  jumlahDiimpor    Int             @default(0) @map("jumlah_diimpor")
+  statusProses     String          @map("status_proses") @db.VarChar(40)
+  diimporOlehKpaId String          @map("diimpor_oleh_kpa_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at")
+
+  bidang           BidangUnit      @relation(fields: [bidangId], references: [id], onDelete: Restrict)
+  diimporOlehKpa   PenggunaEreport @relation(fields: [diimporOlehKpaId], references: [id], onDelete: Restrict)
+
+  @@index([bidangId, tahunAnggaran, triwulan])
+  @@map("log_sinkronisasi_sipkak")
+}
+
+model LogAuditAkses {
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String?          @map("user_id") @db.Uuid
+  peranKode        PeranPengguna?   @map("peran_kode")
+  aksi             String           @db.VarChar(80)
+  entitasTipe      String           @map("entitas_tipe") @db.VarChar(60)
+  entitasRefId     String?          @map("entitas_ref_id") @db.VarChar(128)
+  chainHashTerkait String?          @map("chain_hash_terkait") @db.VarChar(128)
+  ipAddress        String?          @map("ip_address") @db.VarChar(64)
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  user             PenggunaEreport? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([entitasTipe, createdAt])
+  @@map("log_audit_akses")
+}
+// ============================================================================
+// MODUL RAB KONTRAK / SPK & INTEGRASI REALISASI LAPORAN (Developer: Oultra29)
+// ============================================================================
+
+model RabKontrakPaket {
+  id                       String             @id @default(uuid()) @db.Uuid
+  paketId                  String             @unique @map("paket_id") @db.Uuid
+  nomorSpkKontrak          String             @map("nomor_spk_kontrak") @db.VarChar(120)
+  tanggalSpkKontrak        DateTime           @map("tanggal_spk_kontrak") @db.Date
+  nilaiKontrakRab          Decimal            @map("nilai_kontrak_rab") @db.Decimal(18, 2)
+  namaPenyediaJasa         String?            @map("nama_penyedia_jasa") @db.VarChar(180)
+  namaPelaksanaTeknis      String?            @map("nama_pelaksana_teknis") @db.VarChar(150)
+  namaKonsultanPengawas    String?            @map("nama_konsultan_pengawas") @db.VarChar(180)
+  namaSupervisiEngineering String?            @map("nama_supervisi_engineering") @db.VarChar(150)
+  statusRab                String             @default("DISAHKAN_PPK") @map("status_rab") @db.VarChar(40)
+  dibuatOlehUserId         String?            @map("dibuat_oleh_user_id") @db.Uuid
+  publicChainId            String             @unique @map("public_chain_id") @db.VarChar(128)
+  prevChainHash            String             @map("prev_chain_hash") @db.VarChar(128)
+  chainHash                String             @map("chain_hash") @db.VarChar(128)
+  createdAt                DateTime           @default(now()) @map("created_at")
+  updatedAt                DateTime           @updatedAt @map("updated_at")
+
+  paket                    PaketPekerjaan     @relation(fields: [paketId], references: [id], onDelete: Cascade)
+  items                    ItemRabPekerjaan[]
+
+  @@map("rab_kontrak_paket")
+}
+
+model ItemRabPekerjaan {
+  id                    String                       @id @default(uuid()) @db.Uuid
+  rabId                 String                       @map("rab_id") @db.Uuid
+  urutan                Int                          @default(1)
+  kategoriDivisi        String                       @map("kategori_divisi") @db.VarChar(160)
+  nomorMataPembayaran   String?                      @map("nomor_mata_pembayaran") @db.VarChar(50)
+  uraianPekerjaan       String                       @map("uraian_pekerjaan") @db.Text
+  satuan                String                       @db.VarChar(32)
+  volumeKontrak         Decimal                      @map("volume_kontrak") @db.Decimal(14, 4)
+  hargaSatuanKontrak    Decimal                      @map("harga_satuan_kontrak") @db.Decimal(18, 2)
+  jumlahHargaKontrak    Decimal                      @map("jumlah_harga_kontrak") @db.Decimal(18, 2)
+  bobotKontrakPersen    Decimal                      @map("bobot_kontrak_persen") @db.Decimal(8, 4)
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  updatedAt             DateTime                     @updatedAt @map("updated_at")
+
+  rab                   RabKontrakPaket              @relation(fields: [rabId], references: [id], onDelete: Cascade)
+  realisasiLaporan      DetailRealisasiItemLaporan[]
+
+  @@index([rabId, urutan])
+  @@map("item_rab_pekerjaan")
+}
+
+model DetailRealisasiItemLaporan {
+  id                        String           @id @default(uuid()) @db.Uuid
+  laporanId                 String           @map("laporan_id") @db.Uuid
+  itemRabId                 String           @map("item_rab_id") @db.Uuid
+  volumePeriodeIni          Decimal          @map("volume_periode_ini") @db.Decimal(14, 4)
+  volumePeriodeLalu         Decimal          @default(0) @map("volume_periode_lalu") @db.Decimal(14, 4)
+  bobotPeriodeIniPersen     Decimal          @map("bobot_periode_ini_persen") @db.Decimal(8, 4)
+  bobotPeriodeLaluPersen    Decimal          @default(0) @map("bobot_periode_lalu_persen") @db.Decimal(8, 4)
+  totalVolumeKumulatif      Decimal          @map("total_volume_kumulatif") @db.Decimal(14, 4)
+  totalBobotKumulatifPersen Decimal          @map("total_bobot_kumulatif_persen") @db.Decimal(8, 4)
+  dataPerhitunganTeknis     Json?            @map("data_perhitungan_teknis")
+  createdAt                 DateTime         @default(now()) @map("created_at")
+
+  laporan                   LaporanProgress  @relation(fields: [laporanId], references: [id], onDelete: Cascade)
+  itemRab                   ItemRabPekerjaan @relation(fields: [itemRabId], references: [id], onDelete: Restrict)
+
+  @@unique([laporanId, itemRabId])
+  @@index([itemRabId])
+  @@map("detail_realisasi_item_laporan")
+}
+

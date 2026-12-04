@@ -1,0 +1,140 @@
+/* ============================================================================
+ * Sistem e-Report DPUPR Kabupaten Karimun
+ * Developer Identifier : Oultra29
+ * Modul                : Tombol Tajam macOS Vibrant Glass (Kontras Tinggi)
+ * ============================================================================ */
+
+/* 1. Gaya Dasar Semua Tombol: Sudut Tajam 4px & Efek Kaca macOS */
+button,
+.btn,
+[role="button"] {
+  border-radius: 4px !important;
+  backdrop-filter: blur(12px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(165%) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+ * 2. Tombol Terang / Sekunder (Menggantikan Tampilan Putih Polos)
+ * ============================================================================ */
+button:not(.text-white):not([class*="bg-slate-9"]):not([class*="bg-blue-"]):not([class*="bg-indigo-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]) {
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.78), rgba(219, 234, 254, 0.65)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.55) !important;
+  color: #0c4a6e !important;
+  box-shadow:
+    0 2px 5px rgba(14, 116, 144, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+button:not(.text-white):not([class*="bg-slate-9"]):not([class*="bg-blue-"]):not([class*="bg-indigo-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]):hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(186, 230, 253, 0.90), rgba(191, 219, 254, 0.85)) !important;
+  border-color: rgba(2, 132, 199, 0.8) !important;
+  color: #082f49 !important;
+  box-shadow:
+    0 4px 10px rgba(2, 132, 199, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* ============================================================================
+ * 3. Perbaikan Tombol Teks Putih (.text-white) Agar Kontras & Berwarna Tajam
+ * ============================================================================ */
+
+/* A. Tombol Aktif Gelap / Tab Terpilih (Semua Bidang Teknis, Print Preview, Pengendalian) */
+button.text-white[class*="bg-slate-"],
+button.text-white[class*="bg-gray-"],
+button.text-white[class*="bg-zinc-"],
+button.text-white[class*="bg-neutral-"] {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.82)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+button.text-white[class*="bg-slate-"]:hover,
+button.text-white[class*="bg-gray-"]:hover {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.90)) !important;
+  border-color: #38bdf8 !important;
+}
+
+/* B. Tombol Aksi Utama Biru / Indigo (Kirim Laporan, Kirim & Sinkronkan Laporan) */
+button.text-white[class*="bg-blue-"],
+button.text-white[class*="bg-indigo-"],
+button.text-white[class*="from-blue-"],
+button.text-white[class*="from-indigo-"],
+button[type="submit"] {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.88), rgba(67, 56, 202, 0.84)) !important;
+  border: 1px solid rgba(147, 197, 253, 0.75) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 3px 12px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+button.text-white[class*="bg-blue-"]:hover,
+button.text-white[class*="bg-indigo-"]:hover,
+button.text-white[class*="from-blue-"]:hover,
+button[type="submit"]:hover {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.96), rgba(79, 70, 229, 0.94)) !important;
+  border-color: #bfdbfe !important;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.38) !important;
+}
+
+/* C. Tombol Verifikasi / Disetujui Hijau Emerald */
+button.text-white[class*="bg-emerald-"],
+button.text-white[class*="bg-teal-"],
+button.text-white[class*="bg-green-"] {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.88), rgba(13, 148, 136, 0.84)) !important;
+  border: 1px solid rgba(110, 231, 183, 0.75) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 3px 10px rgba(5, 150, 105, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* D. Tombol Tolak / Revisi Merah */
+button.text-white[class*="bg-red-"],
+button.text-white[class*="bg-rose-"] {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.88), rgba(220, 38, 38, 0.84)) !important;
+  border: 1px solid rgba(253, 164, 175, 0.75) !important;
+  color: #ffffff !important;
+}
+
+/* E. Fallback Untuk Semua Tombol Lain yang Memakai .text-white */
+button.text-white {
+  background: linear-gradient(135deg, rgba(3, 105, 161, 0.88), rgba(29, 78, 216, 0.85)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.75) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 3px 10px rgba(3, 105, 161, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* ============================================================================
+ * 4. Tombol Header (Masuk / Login) - Emas Kaca Menyala
+ * ============================================================================ */
+header button {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.88), rgba(217, 119, 6, 0.85)) !important;
+  border: 1px solid rgba(253, 230, 138, 0.85) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(120, 53, 15, 0.45);
+  box-shadow:
+    0 3px 10px rgba(217, 119, 6, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+header button:hover {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.95), rgba(245, 158, 11, 0.92)) !important;
+  border-color: #fef3c7 !important;
+}

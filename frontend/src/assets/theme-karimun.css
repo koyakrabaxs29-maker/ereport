@@ -1,0 +1,127 @@
+/* File: frontend/src/assets/theme-karimun.css | Developer ID: Oultra29 */
+:root {
+  --o29-bg: #f6f9f8;
+  --o29-surface: #ffffff;
+  --o29-border: #dce6e3;
+  --o29-primary: #2a7b76;
+  --o29-primary-soft: #e6f2f0;
+  --o29-text: #1e293b;
+  --o29-muted: #64748b;
+}
+
+.o29-card {
+  background: var(--o29-surface);
+  border: 1px solid var(--o29-border);
+  border-radius: 14px;
+  padding: 1rem;
+  color: var(--o29-text);
+}
+
+.o29-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.o29-badge {
+  display: inline-block;
+  background: var(--o29-primary-soft);
+  color: var(--o29-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.25rem;
+}
+
+.o29-grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+}
+
+.o29-stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.o29-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.o29-card input,
+.o29-card select,
+.o29-card textarea {
+  border: 1px solid var(--o29-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+  background: #fbfdfc;
+  color: var(--o29-text);
+}
+
+.o29-btn-primary {
+  background: var(--o29-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.o29-row-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-top: 0.65rem;
+  border: 1px solid var(--o29-border);
+  border-radius: 10px;
+  background: var(--o29-bg);
+  flex-wrap: wrap;
+}
+
+.o29-chain {
+  display: inline-block;
+  font-size: 0.7rem;
+  color: var(--o29-primary);
+  background: var(--o29-primary-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+.o29-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.o29-doc-card {
+  border: 1px solid var(--o29-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--o29-bg);
+}
+
+.o29-doc-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+/* Format kertas standar 8.5" x 13" | Developer ID: Oultra29 */
+@media print {
+  @page {
+    size: 8.5in 13in;
+  }
+}

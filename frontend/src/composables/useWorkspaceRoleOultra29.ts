@@ -107,22 +107,45 @@ export function useWorkspaceRoleOultra29() {
       ).length,
   );
 
-  async function sinkronkanDataBackend() {
+  async function sinkronkanDataBackend(gunakanFilterPaket = false) {
     if (!authStore.isAuthenticated.value) return;
-    try {
-      const filterBidang =
-        bidangAktif.value && bidangAktif.value !== 'SEMUA'
-          ? bidangAktif.value
-          : penggunaAktif.value.bidangKode;
+    const filterBidang =
+      bidangAktif.value && bidangAktif.value !== 'SEMUA'
+        ? bidangAktif.value
+        : penggunaAktif.value.bidangKode || 'SDA';
 
+    try {
       await paketStore.muatDaftarPaket(filterBidang);
+    } catch (err) {
+      pesanStatus.value =
+        err instanceof Error ? err.message : 'Gagal memuat daftar paket pekerjaan.';
+    }
+
+    try {
+      const peran = penggunaAktif.value.peranKode;
+      const isPemeriksaAtauVerifikator = [
+        'KONSULTAN_PENGAWAS',
+        'DIREKTUR_KONSULTAN_PENGAWAS',
+        'KONSULTAN',
+        'PENGAWAS',
+        'PENGAWAS_LAPANGAN',
+        'PEMBANTU_PPTK',
+        'PPTK',
+        'PPK',
+        'KPA',
+        'PA',
+      ].includes(peran);
+
       await laporanStore.muatDaftarLaporan({
-        paketId: paketStore.state.paketTerpilihId || undefined,
+        paketId:
+          gunakanFilterPaket && !isPemeriksaAtauVerifikator
+            ? paketStore.state.paketTerpilihId || undefined
+            : undefined,
         kodeBidang: filterBidang,
       });
     } catch (err) {
       pesanStatus.value =
-        err instanceof Error ? err.message : 'Gagal menyinkronkan data dengan backend Fastify.';
+        err instanceof Error ? err.message : 'Gagal menyinkronkan daftar laporan dari server.';
     }
   }
 

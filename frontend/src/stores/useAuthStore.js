@@ -76,12 +76,17 @@ export function useAuthStoreOultra29() {
           '',
       ).toUpperCase();
 
+      const peranTerdeteksi = String(
+        rawUser.role || rawUser.peran || rawUser.peranKode || 'PENGAWAS_LAPANGAN',
+      ).toUpperCase();
+
       const user = {
         ...rawUser,
-        role: rawUser.role || rawUser.peranKode || 'PENGAWAS_LAPANGAN',
-        peranKode: rawUser.peranKode || rawUser.role || 'PENGAWAS_LAPANGAN',
-        kodeBidang: kodeBidangNormal || null,
-        bidangKode: kodeBidangNormal || null,
+        role: peranTerdeteksi,
+        peran: peranTerdeteksi,
+        peranKode: peranTerdeteksi,
+        kodeBidang: kodeBidangNormal || 'SDA',
+        bidangKode: kodeBidangNormal || 'SDA',
       };
 
       if (!token) {

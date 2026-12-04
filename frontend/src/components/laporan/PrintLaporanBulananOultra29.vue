@@ -1,4 +1,4 @@
-﻿<!-- File: frontend/src/components/laporan/PrintLaporanBulananOultra29.vue | Developer ID: Oultra29 -->
+<!-- File: frontend/src/components/laporan/PrintLaporanBulananOultra29.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import {
@@ -20,6 +20,7 @@ const props = defineProps<{
   namaPelapor: string;
   dataBulanan?: any;
   metadataKontrak?: MetadataKontrakOultra29 | null;
+  statusVerifikasi?: string;
 }>();
 
 const kegiatanVal = computed(
@@ -353,6 +354,21 @@ const totalTingkatPenyelesaianVal = computed(() =>
     </table>
 
     <div class="pt-6 space-y-6 text-center text-[11px] avoid-page-break">
+      <div
+        v-if="statusVerifikasi"
+        class="mx-auto flex flex-wrap items-center justify-center gap-2 rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-[10px] text-slate-700 print:bg-white"
+      >
+        <span class="font-semibold">Status TTE:</span>
+        <span class="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 font-medium text-amber-900">
+          Penyedia: {{ ["TERKIRIM", "DITINJAU_PPTK", "DISETUJUI_PPK"].includes(String(statusVerifikasi).toUpperCase()) ? "TTE Penyedia -> Konsultan Pengawas" : String(statusVerifikasi).toUpperCase() === "PERLU_PERBAIKAN" ? "Perlu Revisi Penyedia Jasa" : "Draft / Menunggu TTE Penyedia" }}
+        </span>
+        <span class="rounded border border-sky-300 bg-sky-50 px-2 py-0.5 font-medium text-sky-900">
+          Konsultan: {{ ["DITINJAU_PPTK", "DISETUJUI_PPK"].includes(String(statusVerifikasi).toUpperCase()) ? "Diperiksa, Diverifikasi & TTE Konsultan" : String(statusVerifikasi).toUpperCase() === "TERKIRIM" ? "Antrean Periksa, Verifikasi & TTE Konsultan" : "Menunggu TTE Penyedia Jasa" }}
+        </span>
+        <span class="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-900">
+          Pejabat Tujuan (PPK): {{ String(statusVerifikasi).toUpperCase() === "DISETUJUI_PPK" ? "TTE & Pengesahan Selesai" : ["DITINJAU_PPTK"].includes(String(statusVerifikasi).toUpperCase()) ? "Diteruskan Setelah TTE Konsultan" : "Menunggu Verifikasi & TTE Konsultan" }}
+        </span>
+      </div>
       <div class="grid grid-cols-2 gap-8">
         <div class="space-y-14">
           <div>

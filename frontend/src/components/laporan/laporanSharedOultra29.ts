@@ -1,4 +1,4 @@
-// File: frontend/src/components/laporan/laporanSharedOultra29.ts | Developer ID: Oultra29
+﻿// File: frontend/src/components/laporan/laporanSharedOultra29.ts | Developer ID: Oultra29
 
 export const DEVELOPER_ID_OULTRA29 = "Oultra29";
 
@@ -17,6 +17,8 @@ export interface MetadataKontrakOultra29 {
   namaSupervisiEngineering: string;
   namaPptk: string;
   nipPptk: string;
+  namaPembantuPptk?: string;
+  nipPembantuPptk?: string;
   nilaiKontrakRab: number;
 }
 

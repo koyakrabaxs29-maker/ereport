@@ -528,7 +528,21 @@ onBeforeUnmount(() => {
         </tfoot>
       </table>
 
-    <div class="grid grid-cols-2 gap-8 pt-4 text-center text-[10px] avoid-page-break">
+        <div class="pt-4 text-center text-[10px] avoid-page-break">
+      <div class="inline-block min-w-[240px] space-y-10">
+        <div>
+          <p>Diketahui Oleh,</p>
+          <p class="font-bold uppercase">PPK</p>
+        </div>
+        <div>
+          <p class="font-bold underline">
+            {{ dataTimeSchedule?.namaPpk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
+          </p>
+          <p>NIP. {{ dataTimeSchedule?.nipPpk || infoBidangAktif.nipKabid || "-" }}</p>
+        </div>
+      </div>
+    </div>
+<div class="grid grid-cols-2 gap-8 pt-4 text-center text-[10px] avoid-page-break">
       <div class="space-y-12">
         <div>
           <p>TTE Penyedia Jasa,</p>

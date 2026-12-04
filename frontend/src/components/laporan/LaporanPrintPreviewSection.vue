@@ -177,6 +177,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
           :metadata-kontrak="metadataKontrak"
           :default-nama-pptk="infoBidangAktif.kepalaBidang"
           :default-nip-pptk="infoBidangAktif.nipKabid"
+          :mode-pejabat="isFormatTenagaKerja ? 'tenaga-kerja' : 'kemajuan'"
         />
       </template>
 

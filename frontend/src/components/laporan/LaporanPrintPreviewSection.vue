@@ -149,6 +149,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         :form="form"
         :info-bidang-aktif="infoBidangAktif"
         :nama-pelapor="namaPelapor"
+        :metadata-kontrak="metadataKontrak"
         :data-bulanan="dataBulanan"
       />
 
@@ -157,6 +158,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         :form="form"
         :info-bidang-aktif="infoBidangAktif"
         :nama-pelapor="namaPelapor"
+        :metadata-kontrak="metadataKontrak"
         :data-time-schedule="dataTimeSchedule"
       />
 
@@ -165,6 +167,9 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
           :judul-dokumen="judulDokumenAktif"
           :nama-paket-fallback="form.namaPaket"
           :tanggal-laporan-fallback="form.tanggalLaporan"
+          :lokasi-kegiatan="form.lokasiKegiatan"
+          :latitude="form.latitude"
+          :longitude="form.longitude"
           :metadata-kontrak="metadataKontrak"
         />
         <PrintTabelKemajuanOultra29

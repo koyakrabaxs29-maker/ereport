@@ -18,6 +18,7 @@ const props = defineProps<{
     nipKabid: string;
   };
   namaPelapor: string;
+  metadataKontrak?: any;
   dataTimeSchedule?: any;
 }>();
 
@@ -305,7 +306,7 @@ onBeforeUnmount(() => {
       <div class="col-span-12 space-y-0.5">
         <div>
           <span class="font-bold inline-block w-24">KEGIATAN</span>:
-          {{ dataTimeSchedule?.kegiatan || form.lokasiKegiatan || "-" }}
+          {{ metadataKontrak?.namaPekerjaan || dataTimeSchedule?.kegiatan || form.namaPaket || form.lokasiKegiatan || "-" }}
         </div>
         <div>
           <span class="font-bold inline-block w-24">PEKERJAAN</span>:
@@ -326,7 +327,7 @@ onBeforeUnmount(() => {
               NILAI BOBOT
             </th>
             <th :colspan="totalMingguPrint" class="border-0 print:border print:border-slate-900 p-0.5 text-blue-950 print:text-slate-900">
-              NOMOR SPK: {{ dataTimeSchedule?.nomorSpk || form.nomorLaporan || "-" }}
+              NOMOR SPK: {{ metadataKontrak?.nomorSpkKontrak || dataTimeSchedule?.nomorSpk || "-" }}
             </th>
             <th rowspan="3" class="border-0 print:border print:border-slate-900 p-1 w-20">
               MASA PEMELIHARAAN
@@ -536,9 +537,9 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <p class="font-bold underline">
-            {{ dataTimeSchedule?.namaPpk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
+            {{ metadataKontrak?.namaPpk || dataTimeSchedule?.namaPpk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
           </p>
-          <p>NIP. {{ dataTimeSchedule?.nipPpk || infoBidangAktif.nipKabid || "-" }}</p>
+          <p>NIP. {{ metadataKontrak?.nipPpk || dataTimeSchedule?.nipPpk || infoBidangAktif.nipKabid || "-" }}</p>
         </div>
       </div>
 
@@ -549,7 +550,7 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <p class="font-bold underline">
-            {{ dataTimeSchedule?.namaKonsultan || "Nama Lengkap" }}
+            {{ metadataKontrak?.namaDirekturKonsultan || dataTimeSchedule?.namaKonsultan || "Nama Lengkap" }}
           </p>
           <p>Direktur</p>
         </div>
@@ -562,7 +563,7 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <p class="font-bold underline">
-            {{ dataTimeSchedule?.namaPenyedia || namaPelapor || "Nama Lengkap" }}
+            {{ metadataKontrak?.namaDirekturPenyedia || dataTimeSchedule?.namaPenyedia || namaPelapor || "Nama Lengkap" }}
           </p>
           <p>Direktur</p>
         </div>

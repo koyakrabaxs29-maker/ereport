@@ -1,4 +1,4 @@
-<!-- File: frontend/src/components/laporan/PrintHeaderMetadataOultra29.vue | Developer ID: Oultra29 -->
+﻿<!-- File: frontend/src/components/laporan/PrintHeaderMetadataOultra29.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import {
@@ -11,6 +11,9 @@ const props = defineProps<{
   judulDokumen: string;
   namaPaketFallback: string;
   tanggalLaporanFallback: string;
+  lokasiKegiatan?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   metadataKontrak?: MetadataKontrakOultra29 | null;
 }>();
 
@@ -58,6 +61,16 @@ const barisJudul = computed(() => {
           <span class="w-20 shrink-0 font-bold uppercase text-slate-700 print:text-slate-900">PEKERJAAN</span>
           <span class="mx-1.5 font-bold">:</span>
           <span class="flex-1 font-medium leading-snug">{{ metadataKontrak?.namaPekerjaan || namaPaketFallback }}</span>
+        </div>
+        <div v-if="lokasiKegiatan" class="flex items-start">
+          <span class="w-20 shrink-0 font-bold uppercase text-slate-700 print:text-slate-900">LOKASI</span>
+          <span class="mx-1.5 font-bold">:</span>
+          <span class="flex-1 font-medium leading-snug">{{ lokasiKegiatan }}</span>
+        </div>
+        <div v-if="latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined" class="flex items-start">
+          <span class="w-20 shrink-0 font-bold uppercase text-slate-700 print:text-slate-900">KOORDINAT</span>
+          <span class="mx-1.5 font-bold">:</span>
+          <span class="flex-1 font-mono text-[10px]">{{ latitude }}, {{ longitude }}</span>
         </div>
       </div>
 

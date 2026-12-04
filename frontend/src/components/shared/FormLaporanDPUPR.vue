@@ -65,6 +65,137 @@ const {
   cetakDokumenResmi,
 } = useFormLaporanOultra29(props, (payload) => emit("submitted", payload));
 
+const pejabatSistemOultra29 = computed(() => {
+  const pkt = (props.paketAktif || {}) as Record<string, any>;
+  const meta = metadataKontrak.value;
+  return {
+    namaPpk:
+      pkt.namaPpk ||
+      pkt.ppkNama ||
+      infoBidangAktif.value.kepalaBidang ||
+      "Sesuai Data Sistem PPK",
+    nipPpk:
+      pkt.nipPpk ||
+      pkt.ppkNip ||
+      infoBidangAktif.value.nipKabid ||
+      "-",
+    namaPptk:
+      pkt.namaPptk ||
+      pkt.pptkNama ||
+      meta?.namaPptk ||
+      "Sesuai Data Sistem PPTK",
+    nipPptk:
+      pkt.nipPptk ||
+      pkt.pptkNip ||
+      meta?.nipPptk ||
+      "-",
+    namaPembantuPptk:
+      pkt.namaPembantuPptk ||
+      pkt.pembantuPptkNama ||
+      meta?.namaPembantuPptk ||
+      "Sesuai Data Sistem Pembantu PPTK",
+    nipPembantuPptk:
+      pkt.nipPembantuPptk ||
+      pkt.pembantuPptkNip ||
+      meta?.nipPembantuPptk ||
+      "-",
+  };
+});
+
+const metadataKontrakGabunganOultra29 = computed(() => {
+  const base = (metadataKontrak.value || {}) as Record<string, any>;
+  const pjb = pejabatSistemOultra29.value;
+  return {
+    ...base,
+    nomorSpkKontrak: form.nomorSpkKontrak || base.nomorSpkKontrak || "00/000/000",
+    tanggalSpkKontrak: form.tanggalSpkKontrak || base.tanggalSpkKontrak || "00 xx 0000",
+    namaKegiatan: base.namaKegiatan || infoBidangAktif.value.nama || "",
+    namaPekerjaan: form.namaPaket || base.namaPekerjaan || "",
+    mingguKe: Number(base.mingguKe || 1),
+    bulanKe: Number(base.bulanKe || 1),
+    tanggalMulai: base.tanggalMulai || form.tanggalLaporan || "",
+    tanggalSelesai: base.tanggalSelesai || form.tanggalLaporan || "",
+    nilaiKontrakRab: Number(base.nilaiKontrakRab || 0),
+    namaPenyediaJasa: form.namaPenyediaJasa || base.namaPenyediaJasa || "",
+    namaDirekturPenyedia: form.namaDirekturPenyedia || base.namaDirekturPenyedia || "",
+    namaPelaksanaTeknis: form.namaPelaksanaTeknis || base.namaPelaksanaTeknis || "",
+    namaPengawasLapangan: form.namaPengawasLapangan || base.namaPengawasLapangan || "",
+    namaKonsultanPengawas: form.namaKonsultanPengawas || base.namaKonsultanPengawas || "",
+    namaDirekturKonsultan: form.namaDirekturKonsultan || base.namaDirekturKonsultan || "",
+    namaSupervisiEngineering: form.namaSupervisiEngineering || base.namaSupervisiEngineering || "",
+    namaInspector: form.namaInspector || base.namaInspector || "",
+    namaPpk: pjb.namaPpk,
+    nipPpk: pjb.nipPpk,
+    namaPptk: pjb.namaPptk,
+    nipPptk: pjb.nipPptk,
+    namaPembantuPptk: pjb.namaPembantuPptk,
+    nipPembantuPptk: pjb.nipPembantuPptk,
+  };
+});
+
+const detailLaporanHarianGabunganOultra29 = computed(() => {
+  const meta = metadataKontrakGabunganOultra29.value;
+  const pjb = pejabatSistemOultra29.value;
+  return {
+    catatanHariIni: catatanHarianKhusus.value,
+    jamMulai: jamMulaiHarian.value,
+    jamSelesai: jamSelesaiHarian.value,
+    cuaca: cuacaHarian.value,
+    peralatanKerja: peralatanKerjaHarian.value,
+    tenagaKerja: tenagaKerjaHarian,
+    bahanBangunan: bahanBangunanHarian,
+    nomorSpkKontrak: meta.nomorSpkKontrak,
+    tanggalSpkKontrak: meta.tanggalSpkKontrak,
+    namaKonsultanPengawas: meta.namaKonsultanPengawas,
+    namaInspektor: form.namaInspector || namaInspektorHarian.value || meta.namaSupervisiEngineering || "",
+    namaPenyediaJasa: meta.namaPenyediaJasa,
+    pengawasLapangan: form.namaPengawasLapangan || namaPelaksanaHarian.value || "",
+    namaPelaksanaLapangan: form.namaPengawasLapangan || form.namaPelaksanaTeknis || namaPelaksanaHarian.value || "",
+    namaPembantuPptk: pjb.namaPembantuPptk,
+    nipPembantuPptk: pjb.nipPembantuPptk,
+    namaPptk: pjb.namaPptk,
+    nipPptk: pjb.nipPptk,
+  };
+});
+
+const dataBulananGabunganOultra29 = computed(() => {
+  const base = (bulananSyncOultra29.payload || ringkasanBulananData || {}) as Record<string, any>;
+  const meta = metadataKontrakGabunganOultra29.value;
+  const pjb = pejabatSistemOultra29.value;
+  return {
+    ...base,
+    nomorSpkKontrak: meta.nomorSpkKontrak,
+    tanggalSpkKontrak: meta.tanggalSpkKontrak,
+    namaPekerjaan: meta.namaPekerjaan,
+    namaPenyediaJasa: meta.namaPenyediaJasa,
+    namaDirekturPenyedia: form.namaDirekturPenyedia || base.namaDirekturPenyedia || "",
+    namaKonsultanPengawas: meta.namaKonsultanPengawas,
+    namaDirekturKonsultan: form.namaDirekturKonsultan || base.namaDirekturKonsultan || "",
+    namaPpk: pjb.namaPpk,
+    nipPpk: pjb.nipPpk,
+    namaPptk: pjb.namaPptk,
+    nipPptk: pjb.nipPptk,
+  };
+});
+
+const dataTimeScheduleGabunganOultra29 = computed(() => {
+  const base = (timeScheduleSyncOultra29.payload || _jadwalTimeScheduleComputedOultra29.value || {}) as Record<string, any>;
+  const meta = metadataKontrakGabunganOultra29.value;
+  const pjb = pejabatSistemOultra29.value;
+  return {
+    ...base,
+    nomorSpkKontrak: meta.nomorSpkKontrak,
+    tanggalSpkKontrak: meta.tanggalSpkKontrak,
+    namaPekerjaan: meta.namaPekerjaan,
+    namaPenyediaJasa: meta.namaPenyediaJasa,
+    namaPenyedia: form.namaDirekturPenyedia || base.namaPenyedia || "",
+    namaKonsultanPengawas: meta.namaKonsultanPengawas,
+    namaKonsultan: form.namaDirekturKonsultan || base.namaKonsultan || "",
+    namaPpk: pjb.namaPpk,
+    nipPpk: pjb.nipPpk,
+  };
+});
+
 const isModeLaporanHarian = computed(() => form.jenisTemplate === "LAPORAN_HARIAN");
 const catatanHarianKhusus = ref("");
 const jamMulaiHarian = ref("08:00");
@@ -499,29 +630,33 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
               :key="tpl.kode"
               :value="tpl.kode"
             >
-              {{ tpl.kodeDokumen }} — {{ tpl.judulResmi }}
+              {{ tpl.judulResmi }}
             </option>
           </select>
         </div>
       </div>
 
-      <!-- 2. Identitas Paket & Nomor Laporan (Terintegrasi Lintas Dokumen) -->
+      <!-- 2. Data Kontrak, Tanggal Laporan & Progres Fisik [Oultra29] -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Kode Paket</label>
+          <label class="block font-bold text-slate-700 mb-1"
+            >Nomor Kontrak/Surat Perjanjian Kerja</label
+          >
           <input
-            v-model="form.paketId"
+            v-model="form.nomorSpkKontrak"
             type="text"
+            placeholder="00/000/000"
             class="w-full rounded-[4px] border border-slate-300 px-3 py-2 font-mono"
           />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1"
-            >Nomor Laporan</label
+            >Tanggal Kontrak</label
           >
           <input
-            v-model="form.nomorLaporan"
+            v-model="form.tanggalSpkKontrak"
             type="text"
+            placeholder="00 xx 0000"
             class="w-full rounded-[4px] border border-slate-300 px-3 py-2"
           />
         </div>
@@ -551,9 +686,9 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
         </div>
       </div>
 
-      <!-- 3. Nama Paket, Lokasi & Koordinat GPS -->
+      <!-- 3. Judul Pekerjaan, Lokasi Kegiatan & Koordinat GPS [Oultra29] -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs items-end">
-        <div class="md:col-span-5">
+        <div class="md:col-span-4">
           <label class="block font-bold text-slate-700 mb-1"
             >Judul Pekerjaan</label
           >
@@ -573,7 +708,7 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
             class="w-full rounded-[4px] border border-slate-300 px-3 py-2"
           />
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
           <label class="block font-bold text-slate-700 mb-1"
             >Koordinat GPS</label
           >
@@ -598,13 +733,126 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
           <button
             type="button"
             @click="ambilKoordinatGps"
-            class="w-full rounded-[4px] bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 py-2 font-bold text-slate-800 cursor-pointer"
+            class="w-full rounded-[4px] border border-sky-300 bg-sky-50 px-2 py-2 font-bold text-sky-900 hover:bg-sky-100"
           >
             GPS
           </button>
         </div>
       </div>
 
+      <!-- 3B. Penyedia Jasa, Konsultan Pengawas & Pejabat Sistem [Oultra29] -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-1">
+        <div class="rounded-[4px] border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <p class="font-bold text-slate-800 uppercase text-[11px]">Penyedia Jasa (CV/PT)</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Perusahaan (CV/PT)</label>
+            <input
+              v-model="form.namaPenyediaJasa"
+              type="text"
+              placeholder="CV / PT Penyedia Jasa"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Direktur</label>
+            <input
+              v-model="form.namaDirekturPenyedia"
+              type="text"
+              placeholder="Nama Direktur Penyedia Jasa"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Pelaksana Lapangan</label>
+            <input
+              v-model="form.namaPelaksanaTeknis"
+              type="text"
+              placeholder="Nama Pelaksana Lapangan"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Pengawas Lapangan</label>
+            <input
+              v-model="form.namaPengawasLapangan"
+              type="text"
+              placeholder="Nama Pengawas Lapangan"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+        </div>
+
+        <div class="rounded-[4px] border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <p class="font-bold text-slate-800 uppercase text-[11px]">Konsultan Pengawas (CV/PT)</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Perusahaan (CV/PT)</label>
+            <input
+              v-model="form.namaKonsultanPengawas"
+              type="text"
+              placeholder="CV / PT Konsultan Pengawas"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Direktur</label>
+            <input
+              v-model="form.namaDirekturKonsultan"
+              type="text"
+              placeholder="Nama Direktur Konsultan Pengawas"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Supervisi Engineering</label>
+            <input
+              v-model="form.namaSupervisiEngineering"
+              type="text"
+              placeholder="Nama Supervisi Engineering"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Inspector</label>
+            <input
+              v-model="form.namaInspector"
+              type="text"
+              placeholder="Nama Inspector"
+              class="w-full rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5"
+            />
+          </div>
+        </div>
+
+        <div class="rounded-[4px] border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <p class="font-bold text-slate-800 uppercase text-[11px]">Pejabat Sesuai Sistem</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama PPK (Sistem)</label>
+            <input
+              :value="pejabatSistemOultra29.namaPpk"
+              type="text"
+              readonly
+              class="w-full rounded-[4px] border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-slate-700 font-medium"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama PPTK (Sistem)</label>
+            <input
+              :value="pejabatSistemOultra29.namaPptk"
+              type="text"
+              readonly
+              class="w-full rounded-[4px] border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-slate-700 font-medium"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Pembantu PPTK (Sistem)</label>
+            <input
+              :value="pejabatSistemOultra29.namaPembantuPptk"
+              type="text"
+              readonly
+              class="w-full rounded-[4px] border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-slate-700 font-medium"
+            />
+          </div>
+        </div>
+      </div>
       <!-- 4A. FORM DINAMIS: TABEL RAB KONTRAK & REALISASI 10 KOLOM (FRM-DPUPR-KRM-02A) -->
       <LaporanRabProgressSection
         v-show="!isModeTenagaKerja && !isModeLaporanHarian && !isModeLaporanBulanan && !isModeTimeSchedule"
@@ -909,16 +1157,16 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
       :info-bidang-aktif="infoBidangAktif"
       :info-template-aktif="infoTemplateAktif"
       :dokumentasi-list="dokumentasiList"
-      :nama-pelapor="props.namaPelapor"
+      :nama-pelapor="form.namaPengawasLapangan || props.namaPelapor"
       :nip-pelapor="props.nipPelapor"
       :jabatan-pelapor="props.jabatanPelapor"
       :resolve-url-gambar="resolveUrlGambar"
       :baris-rab-cetak="barisRabCetak"
-      :metadata-kontrak="metadataKontrak"
-      :detail-laporan-harian="{ catatanHariIni: catatanHarianKhusus, jamMulai: jamMulaiHarian, jamSelesai: jamSelesaiHarian, cuaca: cuacaHarian, peralatanKerja: peralatanKerjaHarian, tenagaKerja: tenagaKerjaHarian, bahanBangunan: bahanBangunanHarian, namaInspektor: namaInspektorHarian, namaPelaksanaLapangan: namaPelaksanaHarian }"
+      :metadata-kontrak="metadataKontrakGabunganOultra29"
+      :detail-laporan-harian="detailLaporanHarianGabunganOultra29"
       :detail-tenaga-bahan-alat="detailTenagaBahanAlat"
-      :data-bulanan="bulananSyncOultra29.payload || ringkasanBulananData"
-      :data-time-schedule="timeScheduleSyncOultra29.payload || _jadwalTimeScheduleComputedOultra29"
+      :data-bulanan="dataBulananGabunganOultra29"
+      :data-time-schedule="dataTimeScheduleGabunganOultra29"
     />
   </div>
 </template>

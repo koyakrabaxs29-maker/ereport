@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // Sistem e-Report DPUPR Kabupaten Karimun
 // Developer Identifier : Oultra29
 // Modul                : Composable Utama Form Laporan DPUPR (Koordinator)
@@ -55,6 +55,16 @@ export function useFormLaporanOultra29(
     lokasiKegiatan: "Kecamatan Karimun, Kabupaten Karimun, Kepulauan Riau",
     latitude: 0.9854 as number | null,
     longitude: 104.3891 as number | null,
+    nomorSpkKontrak: "00/000/000",
+    tanggalSpkKontrak: "00 xx 0000",
+    namaPenyediaJasa: "",
+    namaDirekturPenyedia: "",
+    namaPelaksanaTeknis: "",
+    namaPengawasLapangan: "",
+    namaKonsultanPengawas: "",
+    namaDirekturKonsultan: "",
+    namaSupervisiEngineering: "",
+    namaInspector: "",
     progresFisik: 75,
     realisasiKeuanganPersen: 68.5,
     tenagaKerjaPria: 14,

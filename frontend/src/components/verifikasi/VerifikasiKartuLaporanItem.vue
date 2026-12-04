@@ -1,13 +1,16 @@
 <!-- File: frontend/src/components/verifikasi/VerifikasiKartuLaporanItem.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
+import { computed, ref } from "vue";
 import ChainBadgeIndicator from "../shared/ChainBadgeIndicator.vue";
+import LaporanPrintPreviewSection from "../laporan/LaporanPrintPreviewSection.vue";
+import type { ItemDokumentasiOultra29 } from "../../composables/useFormLaporanOultra29";
 import {
   DEVELOPER_ID_OULTRA29,
   type ItemDokumentasiLaporan,
   type ItemLaporanVerifikasi,
 } from "../../composables/useVerifikasiPptkOultra29";
 
-defineProps<{
+const props = defineProps<{
   lap: ItemLaporanVerifikasi;
   catatan: string;
   bisaMemverifikasi: boolean;
@@ -25,6 +28,81 @@ const emit = defineEmits<{
   (e: "buka-foto", dok: ItemDokumentasiLaporan): void;
   (e: "aksi", lap: ItemLaporanVerifikasi, status: "DISETUJUI" | "REVISI"): void;
 }>();
+
+const tampilkanFormatKontraktor = ref(true);
+
+const formKontraktor = computed(() => ({
+  jenisTemplate: props.lap.jenisLaporan || "LAPORAN_HARIAN",
+  nomorLaporan: props.lap.id,
+  tanggalLaporan: props.lap.tanggalLaporan,
+  paketId: props.lap.paketId,
+  namaPaket: props.lap.paket?.namaPaket || `Paket ID: ${props.lap.paketId}`,
+  lokasiKegiatan: props.lap.paket?.kodePaket || "",
+  latitude: null,
+  longitude: null,
+  progresFisik: Number(props.lap.realisasiBobotPersen ?? 0),
+  realisasiKeuanganPersen: 0,
+  tenagaKerjaPria: Number(props.lap.jumlahTenagaKerja ?? 0),
+  tenagaKerjaWanita: 0,
+  uraianPekerjaan: props.lap.uraianPekerjaan || "",
+  kendalaDanMitigasi: props.lap.kendalaLapangan || "",
+  catatanEvaluasiPptk: props.lap.rencanaTindakLanjut || "",
+  statusVerifikasi: props.lap.statusVerifikasi,
+}));
+
+const infoBidangFormat = computed(() => ({
+  nama: `Bidang ${props.lap.kodeBidang || "SDA"}`,
+  kepalaBidang: "",
+  nipKabid: "",
+}));
+
+const infoTemplateFormat = computed(() => ({
+  judulResmi:
+    props.lap.jenisLaporan === "LAPORAN_HARIAN"
+      ? "LAPORAN HARIAN"
+      : props.lap.jenisLaporan === "LAPORAN_BULANAN"
+        ? "LAPORAN BULANAN"
+        : props.lap.jenisLaporan === "LAPORAN_MINGGUAN_TENAGA_KERJA"
+          ? "LAPORAN MINGGUAN TENAGA KERJA, BAHAN & PERALATAN"
+          : props.lap.jenisLaporan || "LAPORAN KEMAJUAN PEKERJAAN",
+  kodeDokumen: props.lap.paket?.kodePaket || props.lap.id.slice(0, 8),
+}));
+
+const dokumentasiFormat = computed<ItemDokumentasiOultra29[]>(() =>
+  (props.lap.dokumentasi || []).map((dok, idx) => ({
+    id: dok.id || `dok-${idx}`,
+    idLokal: dok.id || `dok-${idx}`,
+    judul: dok.judulDokumentasi || dok.judulFoto || `Dokumentasi #${idx + 1}`,
+    judulFoto: dok.judulFoto || dok.judulDokumentasi || `Dokumentasi #${idx + 1}`,
+    keterangan: dok.keteranganFoto || "",
+    koordinat: dok.koordinatLokasi || "",
+    tahapProgres: "",
+    persentaseSaatFoto: Number(props.lap.realisasiBobotPersen ?? 0),
+    urlFile: dok.urlFile || dok.filePathAman || "",
+    publicChainId: dok.publicChainId,
+    chainHash: dok.chainHash,
+  })) as unknown as ItemDokumentasiOultra29[],
+);
+
+const detailHarianFormat = computed(() => ({
+  catatanHariIni: props.lap.kendalaLapangan || props.lap.rencanaTindakLanjut || "",
+  tenagaKerja:
+    Number(props.lap.jumlahTenagaKerja ?? 0) > 0
+      ? [
+          {
+            keahlian: "Tenaga Kerja Lapangan",
+            jumlah: Number(props.lap.jumlahTenagaKerja ?? 0),
+          },
+        ]
+      : [],
+}));
+
+function resolveUrlGambarFormat(urlFile: string): string {
+  const cocok = (props.lap.dokumentasi || []).find(
+    (d) => (d.urlFile || d.filePathAman || "") === urlFile,
+  );
+  return cocok ? props.resolveUrlFoto(cocok) : urlFile;
+}
 </script>
 
 <template>
@@ -85,7 +163,7 @@ const emit = defineEmits<{
     >
       <span class="font-bold text-slate-600 mr-1">Alur TTE Harian:</span>
       <span class="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900">
-        1. Pengawas Lapangan &rarr; 2. Pelaksana &rarr; 3. Direktur Penyedia
+1. Pengawas Lapangan &rarr; 2. Pelaksana &rarr; 3. Direktur Penyedia
       </span>
       <span class="text-slate-400">&rarr;</span>
       <span
@@ -96,7 +174,7 @@ const emit = defineEmits<{
             : 'bg-slate-50 border-slate-200 text-slate-500'
         "
       >
-        4. Inspector &rarr; 5. Supervisi Eng.
+4. Inspector &rarr; 5. Supervisi Eng.
       </span>
       <span class="text-slate-400">&rarr;</span>
       <span
@@ -107,7 +185,7 @@ const emit = defineEmits<{
             : 'bg-slate-50 border-slate-200 text-slate-500'
         "
       >
-        6. Direktur Konsultan (TTE Akhir)
+6. Direktur Konsultan (TTE Akhir)
       </span>
       <span
         v-if="lap.statusVerifikasi === 'PERLU_PERBAIKAN'"
@@ -171,6 +249,34 @@ const emit = defineEmits<{
         <span class="font-semibold text-sky-900">Rencana Tindak Lanjut:</span>
         <p class="mt-0.5">{{ lap.rencanaTindakLanjut }}</p>
       </div>
+    </div>
+
+    <!-- Toggle & Lembar Format Laporan Kontraktor (Oultra29) -->
+    <div class="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2">
+      <span class="text-xs font-bold text-sky-950">
+        Format Lembar Laporan Kontraktor ({{ formKontraktor.jenisTemplate }})
+      </span>
+      <button
+        type="button"
+        class="rounded-md border border-sky-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 cursor-pointer"
+        @click="tampilkanFormatKontraktor = !tampilkanFormatKontraktor"
+      >
+        {{ tampilkanFormatKontraktor ? "Sembunyikan Format Lembar" : "Tampilkan Format Lembar" }}
+      </button>
+    </div>
+
+    <div v-if="tampilkanFormatKontraktor" class="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white p-3">
+      <LaporanPrintPreviewSection
+        :form="formKontraktor"
+        :info-bidang-aktif="infoBidangFormat"
+        :info-template-aktif="infoTemplateFormat"
+        :dokumentasi-list="dokumentasiFormat"
+        nama-pelapor=""
+        nip-pelapor=""
+        jabatan-pelapor=""
+        :resolve-url-gambar="resolveUrlGambarFormat"
+        :detail-laporan-harian="detailHarianFormat"
+      />
     </div>
 
     <!-- Galeri Dokumentasi Lapangan -->
@@ -277,4 +383,3 @@ const emit = defineEmits<{
     </div>
   </article>
 </template>
-

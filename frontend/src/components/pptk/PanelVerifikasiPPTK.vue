@@ -46,6 +46,7 @@ const {
   fotoPreviewJudul,
   bisaMemverifikasi,
   labelTombolSetuju,
+  targetPejabatSetelahKonsultan,
   laporanTersaring,
   formatTanggal,
   resolveUrlFoto,
@@ -113,7 +114,7 @@ const {
           :bisa-memverifikasi="bisaMemverifikasi"
           :peran-verifikator="peranVerifikator"
           :verifying-id="verifyingId"
-          :label-tombol-setuju="labelTombolSetuju"
+          :label-tombol-setuju="labelTombolSetuju"`n        :target-pejabat-setelah-konsultan="targetPejabatSetelahKonsultan"
           :format-tanggal="formatTanggal"
           :resolve-url-foto="resolveUrlFoto"
           :badge-status-class="badgeStatusClass"

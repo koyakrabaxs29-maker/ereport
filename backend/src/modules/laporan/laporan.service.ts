@@ -1,4 +1,4 @@
-﻿// Developer ID: Oultra29 — laporan.service.ts (e-Report DPUPR Kabupaten Karimun)
+// Developer ID: Oultra29 — laporan.service.ts (e-Report DPUPR Kabupaten Karimun)
 import type { PrismaClient } from '@prisma/client';
 import {
   buatNodeRantaiKuatOultra29,
@@ -443,7 +443,15 @@ export class LaporanServiceOultra29 {
 
     // Tahap 3-8: Verifikasi/ubah/TTD Konsultan, penerusan ke Pembantu PPTK/Pengawas Lapangan, TTE PPTK & TTE PPK Mengetahui (Oultra29)
     const roleUpper = input.verifikatorRole.toUpperCase();
-    const isKonsultan = roleUpper.includes('KONSULTAN') || input.tahapAlur === 'KONSULTAN_PENGAWAS';
+    const isPenyedia =
+      roleUpper.includes('PENYEDIA') ||
+      roleUpper.includes('KONTRAKTOR') ||
+      roleUpper.includes('PELAKSANA') ||
+      String(input.tahapAlur ?? '').includes('PENYEDIA') ||
+      input.tahapAlur === 'PELAKSANA_LAPANGAN';
+    const isKonsultan =
+      !isPenyedia &&
+      (roleUpper.includes('KONSULTAN') || input.tahapAlur === 'KONSULTAN_PENGAWAS');
     const isPpk = roleUpper.includes('PPK') || input.tahapAlur === 'PPK_MENGETAHUI';
     const isPembantuAtauPengawasLapangan =
       roleUpper.includes('PEMBANTU') ||
@@ -457,8 +465,28 @@ export class LaporanServiceOultra29 {
           ? 'DISETUJUI_PPK'
           : 'DITINJAU_PPTK';
 
-    const dataUpdate: Record<string, unknown> = {
+    const spesifikasiLama =
+      laporan.dataTemplateSpesifik && typeof laporan.dataTemplateSpesifik === 'object'
+        ? (laporan.dataTemplateSpesifik as Record<string, unknown>)
+        : {};
+    const ttePenyediaAktif = Boolean(isPenyedia && input.statusVerifikasi === "DISETUJUI");
+      const dataUpdate: Record<string, unknown> = {
       statusVerifikasi: statusPrisma,
+      ...(ttePenyediaAktif
+        ? {
+            dataTemplateSpesifik: {
+              ...spesifikasiLama,
+              ttePenyediaJasa: {
+                signed: true,
+                signedByUserId: input.verifikatorUserId,
+                signedByRole: input.verifikatorRole,
+                signedAt: new Date().toISOString(),
+                forwardedTo: 'KONSULTAN_PENGAWAS',
+                developerId: 'Oultra29',
+              },
+            },
+          }
+        : {}),
     };
     if (typeof input.uraianPekerjaan === 'string' && input.uraianPekerjaan.trim().length > 0) {
       dataUpdate.uraianPekerjaan = input.uraianPekerjaan.trim();
@@ -485,20 +513,22 @@ export class LaporanServiceOultra29 {
     const tahapBerikutnya =
       input.statusVerifikasi === 'REVISI'
         ? 'PENYEDIA_JASA_PERBAIKAN_TAHAP_4'
-        : isKonsultan
-          ? 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5'
-          : isPembantuAtauPengawasLapangan
-            ? 'PPTK_CHECKING_TTE_TAHAP_6_7'
-            : !isPpk
-              ? 'PPK_MENGETAHUI_TTE_TAHAP_8'
-              : 'SELESAI_TTE_PPK_MENGETAHUI';
+        : isPenyedia
+          ? 'KONSULTAN_PENGAWAS_PEMERIKSAAN_VERIFIKASI_TTE'
+          : isKonsultan
+            ? 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5'
+            : isPembantuAtauPengawasLapangan
+              ? 'PPTK_CHECKING_TTE_TAHAP_6_7'
+              : !isPpk
+                ? 'PPK_MENGETAHUI_TTE_TAHAP_8'
+                : 'SELESAI_TTE_PPK_MENGETAHUI';
 
     const rantaiVerifikasi = buatNodeRantaiKuatOultra29({
       scopeKode: `${input.kodeBidang}-VER-${input.verifikatorRole}`,
       entitasTipe: 'VERIFIKASI_LAPORAN',
       entityId: input.laporanId,
       prevChainHash: laporan.chainHash ?? 'GENESIS-OULTRA29',
-      payloadRingkas: `STATUS:${statusPrisma}|TAHAP:${tahapBerikutnya}|VERIFIKATOR:${input.verifikatorUserId}|TTD_KONSULTAN:${tandaTanganAktif}|TTE_PPTK:${ttePptkAktif}|TTE_PPK:${ttePpkAktif}|CATATAN:${input.catatanVerifikator ?? '-'}`,
+      payloadRingkas: `STATUS:${statusPrisma}|TAHAP:${tahapBerikutnya}|VERIFIKATOR:${input.verifikatorUserId}|TTE_PENYEDIA:${ttePenyediaAktif}|TTD_KONSULTAN:${tandaTanganAktif}|TTE_PPTK:${ttePptkAktif}|TTE_PPK:${ttePpkAktif}|CATATAN:${input.catatanVerifikator ?? '-'}`,
     });
 
     dataUpdate.chainHash = rantaiVerifikasi.chainHash;

@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // Sistem e-Report DPUPR Kabupaten Karimun
 // Developer Identifier : Oultra29
 // Modul                : Composable Verifikasi Berjenjang PPTK / PPK
@@ -77,7 +77,13 @@ export function useVerifikasiPptkOultra29(
   const fotoPreviewUrl = ref<string>("");
   const fotoPreviewJudul = ref<string>("");
 
+  const isPenyediaJasa = computed(() => {
+    const role = String(props.peranVerifikator || "").toUpperCase();
+    return ["PENYEDIA", "KONTRAKTOR", "PELAKSANA"].some((r) => role.includes(r));
+  });
+
   const bisaMemverifikasi = computed(() => {
+    if (isPenyediaJasa.value) return true;
     const role = String(props.peranVerifikator || "").toUpperCase();
     return ["KONSULTAN", "PENGAWAS", "PEMBANTU", "PPTK", "PPK", "KPA", "PA", "ADMIN"].some((r) =>
       role.includes(r),
@@ -87,7 +93,24 @@ export function useVerifikasiPptkOultra29(
   // Alur TTE Berjenjang Laporan Harian (Oultra29):
   // Penyedia Jasa: Pengawas Lapangan -> Pelaksana Lapangan -> Direktur Penyedia Jasa
   // Konsultan Pengawas: Inspector -> Supervisi Engineering -> Direktur Konsultan Pengawas (jika tidak ada revisi)
+  function targetPejabatSetelahKonsultan(jenisLaporan: string): string {
+    const jenis = String(jenisLaporan || "").toUpperCase();
+    if (jenis.includes("BULANAN") || jenis.includes("SCHEDULE") || jenis.includes("PERKEMBANGAN")) {
+      return "PPK (Diketahui)";
+    }
+    if (jenis.includes("MINGGUAN") && (jenis.includes("BOBOT") || jenis.includes("KEMAJUAN") || jenis.includes("PROGRES"))) {
+      return "PPTK (Disetujui)";
+    }
+    if (jenis.includes("MINGGUAN") && (jenis.includes("NAKER") || jenis.includes("TENAGA"))) {
+      return "Pembantu PPTK (Disetujui)";
+    }
+    return "Pembantu PPTK (Disetujui)";
+  }
+
   const labelTombolSetuju = computed(() => {
+    if (isPenyediaJasa.value) {
+      return "TTE & Kirim ke Konsultan Pengawas (Penyedia Jasa)";
+    }
     const role = String(props.peranVerifikator || "").toUpperCase();
     if (role.includes("DIREKTUR") && role.includes("KONSULTAN")) {
       return "TTE Pengesahan (Direktur Konsultan Pengawas)";
@@ -97,15 +120,6 @@ export function useVerifikasiPptkOultra29(
     }
     if (role.includes("INSPECTOR") || role.includes("INSPEKTOR")) {
       return "Verifikasi, TTE & Teruskan ke Supervisi Eng. (Inspector)";
-    }
-    if (role.includes("DIREKTUR") && (role.includes("PENYEDIA") || role.includes("KONTRAKTOR"))) {
-      return "TTE & Kirim ke Konsultan Pengawas (Direktur Penyedia Jasa)";
-    }
-    if (role.includes("PELAKSANA")) {
-      return "TTE & Teruskan ke Direktur Penyedia Jasa (Pelaksana Lapangan)";
-    }
-    if (role.includes("PENGAWAS_LAPANGAN") || role.includes("PENYEDIA")) {
-      return "TTE & Teruskan ke Pelaksana Lapangan (Pengawas Lapangan)";
     }
     if (role.includes("KONSULTAN")) {
       return "Verifikasi, TTE & Teruskan Tahap Konsultan";
@@ -182,7 +196,7 @@ export function useVerifikasiPptkOultra29(
       case "PERLU_PERBAIKAN":
         return "Perlu Perbaikan (Kirim Ulang ke Konsultan Pengawas)";
       case "TERKIRIM":
-        return "Terkirim - Menunggu Proses Berjenjang";
+        return "TTE Penyedia Jasa - Dikirim ke Konsultan Pengawas (Pemeriksaan, Verifikasi & TTE)";
       default:
         return status;
     }
@@ -229,8 +243,10 @@ export function useVerifikasiPptkOultra29(
     catatanPerLaporan,
     fotoPreviewUrl,
     fotoPreviewJudul,
+    isPenyediaJasa,
     bisaMemverifikasi,
     labelTombolSetuju,
+    targetPejabatSetelahKonsultan,
     laporanTersaring,
     formatTanggal,
     resolveUrlFoto,

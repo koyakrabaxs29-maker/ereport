@@ -1,4 +1,4 @@
-﻿<!-- File: frontend/src/components/verifikasi/VerifikasiKartuLaporanItem.vue | Developer ID: Oultra29 -->
+<!-- File: frontend/src/components/verifikasi/VerifikasiKartuLaporanItem.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import ChainBadgeIndicator from "../shared/ChainBadgeIndicator.vue";
 import {
@@ -239,8 +239,11 @@ const emit = defineEmits<{
         <label
           class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600"
         >
-          Catatan Verifikasi / Arahan Teknis ({{ peranVerifikator }})
+          Catatan TTE / Verifikasi &amp; Arahan Teknis ({{ peranVerifikator }})
         </label>
+        <p class="mt-0.5 text-[11px] text-sky-800">
+          Aksi TTE Penyedia Jasa otomatis mengirim laporan ke Konsultan Pengawas untuk diperiksa, diverifikasi &amp; di-TTE.
+        </p>
         <input
           :value="catatan"
           type="text"

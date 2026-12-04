@@ -1,4 +1,4 @@
-﻿// Developer ID: Oultra29 — laporan.routes.ts (e-Report DPUPR Kabupaten Karimun)
+// Developer ID: Oultra29 — laporan.routes.ts (e-Report DPUPR Kabupaten Karimun)
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import {
@@ -53,7 +53,7 @@ export async function laporanRoutesOultra29(
     '/api/v1/paket',
     {
       preHandler: buatGuardJwtDanRbacOultra29({
-        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'PENYEDIA_JASA'],
+        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS', 'PENYEDIA_JASA'],
         wajibCocokBidang: false,
         developerId: 'Oultra29',
       }),
@@ -91,7 +91,7 @@ export async function laporanRoutesOultra29(
     '/api/v1/laporan',
     {
       preHandler: buatGuardJwtDanRbacOultra29({
-        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'PENYEDIA_JASA'],
+        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS', 'PENYEDIA_JASA'],
         wajibCocokBidang: false,
         developerId: 'Oultra29',
       }),
@@ -126,7 +126,7 @@ export async function laporanRoutesOultra29(
     '/api/v1/laporan',
     {
       preHandler: buatGuardJwtDanRbacOultra29({
-        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'PENYEDIA_JASA'],
+        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS', 'PENYEDIA_JASA'],
         wajibCocokBidang: true,
         developerId: 'Oultra29',
       }),
@@ -138,7 +138,7 @@ export async function laporanRoutesOultra29(
     '/api/v1/laporan/paket/:paketId',
     {
       preHandler: buatGuardJwtDanRbacOultra29({
-        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'PENYEDIA_JASA'],
+        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS', 'KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS', 'PENYEDIA_JASA'],
         wajibCocokBidang: true,
         developerId: 'Oultra29',
       }),
@@ -150,7 +150,7 @@ export async function laporanRoutesOultra29(
     '/api/v1/laporan/:laporanId/verifikasi',
     {
       preHandler: buatGuardJwtDanRbacOultra29({
-        levelMinimal: 'PPTK',
+        peranDiizinkan: ['PA', 'KPA', 'PPK', 'PPTK', 'KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS'],
         wajibCocokBidang: true,
         developerId: 'Oultra29',
       }),

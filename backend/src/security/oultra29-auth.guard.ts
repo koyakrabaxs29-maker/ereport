@@ -37,7 +37,9 @@ export function normalisasiPeranOultra29(roleRaw?: string | null): PeranJenjangK
     bersih === 'PENGAWAS' ||
     bersih === 'PENGAWAS_LAPANGAN' ||
     bersih === 'PEMBANTU_PPTK' ||
-    bersih === 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN'
+    bersih === 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN' ||
+    bersih === 'KONSULTAN_PENGAWAS' ||
+    bersih === 'DIREKTUR_KONSULTAN_PENGAWAS'
   ) {
     return 'PENGAWAS';
   }

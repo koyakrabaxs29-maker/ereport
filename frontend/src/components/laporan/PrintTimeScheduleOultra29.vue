@@ -542,33 +542,43 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-<div class="grid grid-cols-2 gap-8 pt-4 text-center text-[10px] avoid-page-break">
+    <div class="grid grid-cols-3 gap-6 pt-6 text-center text-[10px] avoid-page-break">
       <div class="space-y-12">
         <div>
-          <p>TTE Penyedia Jasa,</p>
-          <p class="font-bold uppercase">
-            {{ dataTimeSchedule?.namaPenyedia || namaPelapor || "CV/PT" }}
-          </p>
+          <p>Diketahui Oleh,</p>
+          <p class="font-bold uppercase">PEJABAT PEMBUAT KOMITMEN</p>
         </div>
         <div>
           <p class="font-bold underline">
-            {{ dataTimeSchedule?.namaPenyedia || namaPelapor || "Nama Lengkap" }}
+            {{ dataTimeSchedule?.namaPpk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
           </p>
-          <p>{{ dataTimeSchedule?.jabatanPenyedia || "Direktur Penyedia Jasa" }}</p>
+          <p>NIP. {{ dataTimeSchedule?.nipPpk || infoBidangAktif.nipKabid || "-" }}</p>
         </div>
       </div>
+
       <div class="space-y-12">
         <div>
-          <p>TTE Konsultan Pengawas,</p>
-          <p class="font-bold uppercase">
-            {{ dataTimeSchedule?.namaKonsultan || "KONSULTAN PENGAWAS CV/PT" }}
-          </p>
+          <p>Disetujui Oleh,</p>
+          <p class="font-bold uppercase">CV/PT (KONSULTAN PENGAWAS)</p>
         </div>
         <div>
           <p class="font-bold underline">
             {{ dataTimeSchedule?.namaKonsultan || "Nama Lengkap" }}
           </p>
-          <p>{{ dataTimeSchedule?.jabatanKonsultan || "Direktur Konsultan Pengawas" }}</p>
+          <p>Direktur</p>
+        </div>
+      </div>
+
+      <div class="space-y-12">
+        <div>
+          <p>Dibuat Oleh,</p>
+          <p class="font-bold uppercase">CV/PT (PENYEDIA JASA)</p>
+        </div>
+        <div>
+          <p class="font-bold underline">
+            {{ dataTimeSchedule?.namaPenyedia || namaPelapor || "Nama Lengkap" }}
+          </p>
+          <p>Direktur</p>
         </div>
       </div>
     </div>

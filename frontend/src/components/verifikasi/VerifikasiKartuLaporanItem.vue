@@ -34,12 +34,25 @@ const tampilkanFormatKontraktor = ref(true);
 
 const lapAny = computed(() => props.lap as Record<string, any>);
 const paketAny = computed(() => (props.lap.paket || {}) as Record<string, any>);
+const spesifikAny = computed<Record<string, any>>(() => {
+  const raw = lapAny.value.dataTemplateSpesifik || lapAny.value.spesifikasi || null;
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === "object" ? raw : {};
+});
 
 const lokasiPaket = computed(
   () =>
     paketAny.value.lokasiPekerjaan ||
     paketAny.value.lokasi ||
-    lapAny.value.lokasiKegiatan ||
+    (spesifikAny.value.lokasiKegiatan || lapAny.value.lokasiKegiatan) ||
     lapAny.value.lokasi ||
     paketAny.value.kodePaket ||
     "",
@@ -47,17 +60,17 @@ const lokasiPaket = computed(
 
 const formKontraktor = computed(() => ({
   jenisTemplate: props.lap.jenisLaporan || "LAPORAN_HARIAN",
-  nomorLaporan: lapAny.value.nomorLaporan || props.lap.id,
+  nomorLaporan: (spesifikAny.value.nomorLaporan || lapAny.value.nomorLaporan || props.lap.id),
   tanggalLaporan: props.lap.tanggalLaporan,
   paketId: props.lap.paketId,
   namaPaket: props.lap.paket?.namaPaket || `Paket ID: ${props.lap.paketId}`,
   lokasiKegiatan: lokasiPaket.value,
-  latitude: lapAny.value.latitude ?? null,
-  longitude: lapAny.value.longitude ?? null,
+  latitude: (spesifikAny.value.latitude ?? lapAny.value.latitude ?? null),
+  longitude: (spesifikAny.value.longitude ?? lapAny.value.longitude ?? null),
   progresFisik: Number(props.lap.realisasiBobotPersen ?? 0),
-  realisasiKeuanganPersen: Number(lapAny.value.realisasiKeuanganPersen ?? 0),
+  realisasiKeuanganPersen: Number((spesifikAny.value.realisasiKeuanganPersen ?? lapAny.value.realisasiKeuanganPersen ?? 0)),
   tenagaKerjaPria: Number(props.lap.jumlahTenagaKerja ?? 0),
-  tenagaKerjaWanita: Number(lapAny.value.tenagaKerjaWanita ?? 0),
+  tenagaKerjaWanita: Number((spesifikAny.value.tenagaKerjaWanita ?? lapAny.value.tenagaKerjaWanita ?? 0)),
   uraianPekerjaan: props.lap.uraianPekerjaan || "",
   kendalaDanMitigasi: props.lap.kendalaLapangan || "",
   catatanEvaluasiPptk: props.lap.rencanaTindakLanjut || "",
@@ -96,7 +109,7 @@ const metadataKontrakFormat = computed<MetadataKontrakOultra29>(() => ({
   namaPenyediaJasa:
     paketAny.value.namaPenyediaJasa ||
     lapAny.value.namaPenyediaJasa ||
-    lapAny.value.namaPelapor ||
+    (spesifikAny.value.pelapor?.namaLengkap || spesifikAny.value.namaPelapor || lapAny.value.namaPelapor) ||
     "Penyedia Jasa",
   namaKonsultanPengawas:
     paketAny.value.namaKonsultanPengawas ||
@@ -129,8 +142,8 @@ const dokumentasiFormat = computed<ItemDokumentasiOultra29[]>(() =>
 );
 
 const detailHarianFormat = computed(() => {
-  const existingTenaga = Array.isArray(lapAny.value.detailLaporanHarian?.tenagaKerja)
-    ? lapAny.value.detailLaporanHarian.tenagaKerja
+  const existingTenaga = Array.isArray((spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.tenagaKerja)
+    ? (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian).tenagaKerja
     : [];
   const jumlahNaker = Number(props.lap.jumlahTenagaKerja ?? 0);
   const tenagaKerja =
@@ -152,45 +165,45 @@ const detailHarianFormat = computed(() => {
 
   return {
     catatanHariIni:
-      lapAny.value.detailLaporanHarian?.catatanHariIni ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.catatanHariIni ||
       props.lap.kendalaLapangan ||
       props.lap.rencanaTindakLanjut ||
       props.lap.tanggalLaporan,
-    jamMulai: lapAny.value.detailLaporanHarian?.jamMulai || "08:00",
-    jamSelesai: lapAny.value.detailLaporanHarian?.jamSelesai || "16:00",
-    cuaca: lapAny.value.detailLaporanHarian?.cuaca || "Cerah / Berawan",
+    jamMulai: (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.jamMulai || "08:00",
+    jamSelesai: (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.jamSelesai || "16:00",
+    cuaca: (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.cuaca || "Cerah / Berawan",
     peralatanKerja:
-      lapAny.value.detailLaporanHarian?.peralatanKerja ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.peralatanKerja ||
       "- Peralatan Tukang Lengkap",
     tenagaKerja,
-    bahanBangunan: Array.isArray(lapAny.value.detailLaporanHarian?.bahanBangunan)
-      ? lapAny.value.detailLaporanHarian.bahanBangunan
+    bahanBangunan: Array.isArray((spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.bahanBangunan)
+      ? (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian).bahanBangunan
       : [],
     namaInspektor:
-      lapAny.value.detailLaporanHarian?.namaInspektor ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.namaInspektor ||
       props.peranVerifikator ||
       "Konsultan Pengawas",
     namaPelaksanaLapangan:
-      lapAny.value.detailLaporanHarian?.namaPelaksanaLapangan ||
-      lapAny.value.namaPelapor ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.namaPelaksanaLapangan ||
+      (spesifikAny.value.pelapor?.namaLengkap || spesifikAny.value.namaPelapor || lapAny.value.namaPelapor) ||
       "Pelaksana Lapangan",
     pengawasLapangan:
-      lapAny.value.detailLaporanHarian?.pengawasLapangan ||
-      lapAny.value.namaPelapor ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.pengawasLapangan ||
+      (spesifikAny.value.pelapor?.namaLengkap || spesifikAny.value.namaPelapor || lapAny.value.namaPelapor) ||
       "Pengawas Lapangan",
     namaPembantuPptk:
-      lapAny.value.detailLaporanHarian?.namaPembantuPptk ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.namaPembantuPptk ||
       paketAny.value.namaPembantuPptk ||
       "",
     nipPembantuPptk:
-      lapAny.value.detailLaporanHarian?.nipPembantuPptk ||
+      (spesifikAny.value.detailLaporanHarian || lapAny.value.detailLaporanHarian)?.nipPembantuPptk ||
       paketAny.value.nipPembantuPptk ||
       "",
   };
 });
 
 const dataBulananFormat = computed(() => {
-  const existing = lapAny.value.dataBulanan || lapAny.value.detailBulanan || null;
+  const existing = (spesifikAny.value.dataBulanan || lapAny.value.dataBulanan || lapAny.value.detailBulanan || null);
   if (existing && Array.isArray(existing.items) && existing.items.length > 0) {
     return existing;
   }

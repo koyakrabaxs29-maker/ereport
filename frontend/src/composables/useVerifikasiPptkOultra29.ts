@@ -32,6 +32,18 @@ export interface ItemLaporanVerifikasi {
   jumlahTenagaKerja?: number | null;
   uraianPekerjaan: string;
   kendalaLapangan?: string | null;
+  nomorLaporan?: string;
+  lokasiKegiatan?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  realisasiKeuanganPersen?: number;
+  tenagaKerjaWanita?: number;
+  namaPelapor?: string;
+  detailLaporanHarian?: Record<string, any> | null;
+  dataBulanan?: Record<string, any> | null;
+  dataTimeSchedule?: Record<string, any> | null;
+  metadataKontrak?: Record<string, any> | null;
+  dataTemplateSpesifik?: Record<string, any> | null;
   rencanaTindakLanjut?: string | null;
   statusVerifikasi:
     | "TERKIRIM"

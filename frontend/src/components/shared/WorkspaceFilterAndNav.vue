@@ -206,49 +206,57 @@ function kelasBadgeAlur(status: "ACC" | "REVISI" | "MENUNGGU"): string {
           <span>Kirim Laporan</span>
         </button>
 
-        <!-- Verifikasi Berjenjang (Badge Terpisah per Tahap - Oultra29) -->
+        <!-- Verifikasi Berjenjang Modern (Sejajar Tombol Kirim - Oultra29) -->
         <div
           v-if="bolehPantauDetailLaporan || bolehKirimLaporan"
-          class="rounded-[4px] border px-3 py-1.5 flex flex-wrap items-center gap-1.5 transition duration-150"
+          class="rounded-xl border px-3 py-1.5 flex flex-wrap items-center gap-2 transition duration-200 backdrop-blur-xs"
           :class="
             modeWorkspace === 'VERIFIKASI_PPTK'
-              ? 'border-sky-600 bg-sky-50/90 shadow-sm ring-2 ring-sky-200'
-              : 'border-slate-200 bg-slate-50/90'
+              ? 'border-sky-500/80 bg-gradient-to-r from-sky-50 via-cyan-50/70 to-emerald-50/70 shadow-sm ring-2 ring-sky-200/80'
+              : 'border-slate-200/90 bg-white shadow-2xs hover:border-slate-300'
           "
         >
           <button
             type="button"
-            class="text-xs font-extrabold text-slate-800 hover:text-sky-700 px-1.5 py-1 flex items-center gap-1.5 cursor-pointer"
+            class="rounded-lg px-3.5 py-2 text-xs font-extrabold tracking-wide transition duration-150 flex items-center gap-2 cursor-pointer sm:text-sm"
+            :class="
+              modeWorkspace === 'VERIFIKASI_PPTK'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-slate-100/90 text-slate-800 hover:bg-slate-200/80 hover:text-slate-950'
+            "
             @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
           >
             <span
-              v-if="modeWorkspace === 'VERIFIKASI_PPTK'"
-              class="h-2 w-2 rounded-full bg-sky-600 animate-pulse"
+              class="h-2 w-2 rounded-full"
+              :class="modeWorkspace === 'VERIFIKASI_PPTK' ? 'bg-emerald-400 animate-pulse' : 'bg-sky-600'"
             />
             <span>Verifikasi</span>
             <span
               v-if="jumlahNotifikasi > 0"
-              class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950 shadow-2xs"
+              class="rounded-md bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-950 shadow-2xs"
             >
               {{ jumlahNotifikasi }}
             </span>
           </button>
 
-          <template v-for="(tahap, idx) in daftarBadgeAlur" :key="tahap.kode">
-            <span v-if="idx > 0" class="text-[11px] font-bold text-slate-400">→</span>
-            <button
-              type="button"
-              class="rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition hover:opacity-90 cursor-pointer flex items-center gap-1"
-              :class="kelasBadgeAlur(tahap.status)"
-              :title="`${tahap.label}: ${tahap.status === 'ACC' ? 'Sudah ACC / Disetujui' : tahap.status === 'REVISI' ? 'Perlu Revisi' : 'Menunggu Verifikasi'}`"
-              @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
-            >
-              <span>{{ tahap.label }}</span>
-              <span class="text-[9px] font-black uppercase opacity-95">
-                ({{ tahap.status === 'ACC' ? 'ACC' : tahap.status === 'REVISI' ? 'Revisi' : 'Proses' }})
-              </span>
-            </button>
-          </template>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <template v-for="(tahap, idx) in daftarBadgeAlur" :key="tahap.kode">
+              <span v-if="idx > 0" class="text-xs font-bold text-slate-300 select-none">›</span>
+              <button
+                type="button"
+                class="rounded-lg border px-3 py-2 text-xs font-extrabold transition duration-150 cursor-pointer flex items-center gap-1.5 hover:-translate-y-px hover:shadow-xs"
+                :class="kelasBadgeAlur(tahap.status)"
+                :title="`${tahap.label}: ${tahap.status === 'ACC' ? 'Sudah ACC / Disetujui' : tahap.status === 'REVISI' ? 'Perlu Revisi' : 'Sedang Berjalan / Proses'}`"
+                @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-current opacity-85" />
+                <span>{{ tahap.label }}</span>
+                <span class="rounded bg-black/15 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                  {{ tahap.status === 'ACC' ? 'ACC' : tahap.status === 'REVISI' ? 'Revisi' : 'Proses' }}
+                </span>
+              </button>
+            </template>
+          </div>
         </div>
 
         <!-- Ruang Kendali PPK -->

@@ -1,11 +1,14 @@
 <!-- File: frontend/src/components/PembantuPptkAssignmentBar.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
+import { computed } from "vue";
+
 const DEVELOPER_ID_OULTRA29 = "Oultra29";
 
-defineProps<{
+const props = defineProps<{
   namaPengguna: string;
   nipPengguna: string;
   bidangKode: string;
+  peranKode?: string;
   daftarPaket: any[];
   paketTerpilihId: string;
   paketAktif: any;
@@ -18,6 +21,24 @@ const emit = defineEmits<{
   (e: "pilih-paket", id: string): void;
   (e: "buka-verifikasi"): void;
 }>();
+
+const labelPeranTampil = computed(() => {
+  const kode = String(props.peranKode || "").toUpperCase();
+  if (!kode || kode === "PENYEDIA_JASA" || kode === "PENYEDIA" || kode.includes("PENYEDIA")) {
+    return "Penyedia Jasa";
+  }
+  if (kode === "KONSULTAN_PENGAWAS" || kode === "KONSULTAN" || kode.includes("KONSULTAN")) {
+    return "Konsultan Pengawas";
+  }
+  if (kode === "PENGAWAS_LAPANGAN" || kode === "PENGAWAS" || kode.includes("PEMBANTU_PPTK")) {
+    return "Pembantu PPTK";
+  }
+  if (kode === "PPTK") return "PPTK";
+  if (kode === "PPK") return "PPK";
+  if (kode === "KPA") return "KPA";
+  if (kode === "PA") return "PA";
+  return kode;
+});
 </script>
 
 <template>
@@ -31,10 +52,11 @@ const emit = defineEmits<{
           <span
             class="rounded-[4px] bg-blue-900 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white"
           >
-            Pembantu PPTK &bull; {{ bidangKode }}
+            {{ labelPeranTampil }} &bull; {{ bidangKode }}
           </span>
           <span class="text-xs font-bold text-slate-700">
-            {{ namaPengguna }} <span class="font-mono text-slate-500">({{ nipPengguna }})</span>
+            {{ namaPengguna }}
+            <span v-if="nipPengguna" class="font-mono text-slate-500">({{ nipPengguna }})</span>
           </span>
         </div>
         <p class="mt-1 text-xs text-slate-600">

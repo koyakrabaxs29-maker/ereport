@@ -40,7 +40,7 @@ export function useWorkspaceRoleOultra29() {
     const u = authStore.state.user;
     return {
       namaLengkap: u?.namaLengkap || u?.nama || 'Pengguna e-Report',
-      nip: u?.nip || '198405122010011008',
+      nip: u?.nip || '',
       peranKode: authStore.peranAktif.value,
       bidangKode: authStore.bidangAktif.value,
     };

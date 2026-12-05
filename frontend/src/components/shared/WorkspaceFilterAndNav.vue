@@ -1,8 +1,16 @@
 <!-- File: frontend/src/components/WorkspaceFilterAndNav.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
+import { computed } from "vue";
+
 const DEVELOPER_ID_OULTRA29 = "Oultra29";
 
-defineProps<{
+export interface TahapAlurBadgeNavOultra29 {
+  kode: string;
+  label: string;
+  status: "ACC" | "REVISI" | "MENUNGGU";
+}
+
+const props = defineProps<{
   isAuthenticated: boolean;
   isPA: boolean;
   daftarBidangTampil: Array<{
@@ -22,6 +30,7 @@ defineProps<{
   bolehKelolaAkun: boolean;
   bolehKelolaPPK?: boolean;
   peranPengguna?: string;
+  daftarLaporan?: any[];
 }>();
 
 const emit = defineEmits<{
@@ -33,6 +42,60 @@ const emit = defineEmits<{
 
 const INACTIVE_TAB_CLASS =
   "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900";
+
+const daftarBadgeAlur = computed<TahapAlurBadgeNavOultra29[]>(() => {
+  const list = Array.isArray(props.daftarLaporan) ? props.daftarLaporan : [];
+  const adaRevisi = list.some(
+    (l: any) => String(l?.statusVerifikasi || "").toUpperCase() === "PERLU_PERBAIKAN",
+  );
+  const adaDisetujuiPpk = list.some(
+    (l: any) => String(l?.statusVerifikasi || "").toUpperCase() === "DISETUJUI_PPK",
+  );
+  const adaDitinjauPptk = list.some(
+    (l: any) => String(l?.statusVerifikasi || "").toUpperCase() === "DITINJAU_PPTK",
+  );
+  const adaTerkirim = list.some(
+    (l: any) => String(l?.statusVerifikasi || "").toUpperCase() === "TERKIRIM",
+  );
+
+  return [
+    {
+      kode: "KONSULTAN",
+      label: "Konsultan Pengawas",
+      status: adaDitinjauPptk || adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+    },
+    {
+      kode: "KONTRAKTOR",
+      label: "Kontraktor",
+      status: adaRevisi ? "REVISI" : adaTerkirim || adaDitinjauPptk || adaDisetujuiPpk ? "ACC" : "MENUNGGU",
+    },
+    {
+      kode: "PEMBANTU_PPTK",
+      label: "Pembantu PPTK",
+      status: adaDitinjauPptk || adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+    },
+    {
+      kode: "PPTK",
+      label: "PPTK",
+      status: adaDitinjauPptk || adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+    },
+    {
+      kode: "PPK",
+      label: "PPK",
+      status: adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+    },
+  ];
+});
+
+function kelasBadgeAlur(status: "ACC" | "REVISI" | "MENUNGGU"): string {
+  if (status === "ACC") {
+    return "border-emerald-600 bg-emerald-600 text-white shadow-2xs";
+  }
+  if (status === "REVISI") {
+    return "border-amber-500 bg-amber-400 text-amber-950 shadow-2xs";
+  }
+  return "border-sky-600 bg-sky-600 text-white shadow-2xs";
+}
 </script>
 
 <template>
@@ -143,34 +206,50 @@ const INACTIVE_TAB_CLASS =
           <span>Kirim Laporan</span>
         </button>
 
-        <!-- Verifikasi PPTK / PPK -->
-        <button
+        <!-- Verifikasi Berjenjang (Badge Terpisah per Tahap - Oultra29) -->
+        <div
           v-if="bolehPantauDetailLaporan || bolehKirimLaporan"
-          type="button"
-          class="rounded-[4px] border px-5 py-2.5 text-xs font-extrabold transition duration-150 flex items-center gap-2 sm:text-sm"
+          class="rounded-[4px] border px-3 py-1.5 flex flex-wrap items-center gap-1.5 transition duration-150"
           :class="
             modeWorkspace === 'VERIFIKASI_PPTK'
-              ? 'border-emerald-600 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-md ring-2 ring-emerald-300'
-              : INACTIVE_TAB_CLASS
+              ? 'border-sky-600 bg-sky-50/90 shadow-sm ring-2 ring-sky-200'
+              : 'border-slate-200 bg-slate-50/90'
           "
-          @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
         >
-          <span
-            v-if="modeWorkspace === 'VERIFIKASI_PPTK'"
-            class="h-2 w-2 rounded-full bg-white animate-pulse"
-          />
-          <span>{{
-            ['PENYEDIA_JASA', 'PENYEDIA'].includes(String(peranPengguna || '').toUpperCase())
-              ? 'Verifikasi Konsultan Pengawas &rarr; PPTK / PPK'
-              : 'Verifikasi PPTK / PPK'
-          }}</span>
-          <span
-            v-if="jumlahNotifikasi > 0"
-            class="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-2xs"
+          <button
+            type="button"
+            class="text-xs font-extrabold text-slate-800 hover:text-sky-700 px-1.5 py-1 flex items-center gap-1.5 cursor-pointer"
+            @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
           >
-            {{ jumlahNotifikasi }}
-          </span>
-        </button>
+            <span
+              v-if="modeWorkspace === 'VERIFIKASI_PPTK'"
+              class="h-2 w-2 rounded-full bg-sky-600 animate-pulse"
+            />
+            <span>Verifikasi</span>
+            <span
+              v-if="jumlahNotifikasi > 0"
+              class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950 shadow-2xs"
+            >
+              {{ jumlahNotifikasi }}
+            </span>
+          </button>
+
+          <template v-for="(tahap, idx) in daftarBadgeAlur" :key="tahap.kode">
+            <span v-if="idx > 0" class="text-[11px] font-bold text-slate-400">→</span>
+            <button
+              type="button"
+              class="rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition hover:opacity-90 cursor-pointer flex items-center gap-1"
+              :class="kelasBadgeAlur(tahap.status)"
+              :title="`${tahap.label}: ${tahap.status === 'ACC' ? 'Sudah ACC / Disetujui' : tahap.status === 'REVISI' ? 'Perlu Revisi' : 'Menunggu Verifikasi'}`"
+              @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
+            >
+              <span>{{ tahap.label }}</span>
+              <span class="text-[9px] font-black uppercase opacity-95">
+                ({{ tahap.status === 'ACC' ? 'ACC' : tahap.status === 'REVISI' ? 'Revisi' : 'Proses' }})
+              </span>
+            </button>
+          </template>
+        </div>
 
         <!-- Ruang Kendali PPK -->
         <button

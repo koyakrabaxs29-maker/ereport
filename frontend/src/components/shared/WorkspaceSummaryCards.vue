@@ -1,4 +1,4 @@
-<!-- File: frontend/src/components/WorkspaceSummaryCards.vue | Developer ID: Oultra29 -->
+<!-- File: frontend/src/components/shared/WorkspaceSummaryCards.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 const DEVELOPER_ID_OULTRA29 = 'Oultra29';
 
@@ -31,7 +31,7 @@ defineProps<{
     <div class="rounded-none bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 px-6 py-5 text-white shadow-md">
       <div class="flex items-center justify-between">
         <p class="text-xs font-extrabold uppercase tracking-wider text-amber-100">Menunggu Verifikasi</p>
-        <span class="bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">PPTK / PPK</span>
+        <span class="bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">Berjenjang</span>
       </div>
       <p class="mt-2 text-3xl font-black">
         {{ jumlahNotifikasi }} <span class="text-sm font-semibold text-amber-100">Laporan</span>

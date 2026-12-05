@@ -163,7 +163,7 @@ export function useVerifikasiPptk(
     );
   });
 
-  function targetPejabatSetelahKonsultan(_jenisLaporan: string): string {
+  function targetPejabatSetelahKonsultan(jenisLaporan: string): string {
     const role = String(props.peranVerifikator || "").toUpperCase();
     if (role.includes("PPTK") && !role.includes("PEMBANTU")) {
       return "PPK Mengetahui";
@@ -171,7 +171,13 @@ export function useVerifikasiPptk(
     if (role.includes("PEMBANTU") || role.includes("PENGAWAS")) {
       return "PPTK";
     }
-    return "Pembantu PPTK / Pengawas Lapangan";
+    const j = String(jenisLaporan || "").toUpperCase();
+    const kePembantu =
+      j === "HARIAN" ||
+      j === "MINGGUAN_NAKER" ||
+      j === "LAPORAN_HARIAN" ||
+      j === "LAPORAN_MINGGUAN_TENAGA_KERJA";
+    return kePembantu ? "Pembantu PPTK / Pengawas Lapangan" : "PPTK";
   }
 
   const labelTombolSetuju = computed(() => {
@@ -179,7 +185,7 @@ export function useVerifikasiPptk(
       return "TTE Penyedia & Kirim ke Konsultan Pengawas";
     }
     if (isKonsultanPengawas.value) {
-      return "TTE Konsultan Pengawas & Kirim ke Pembantu PPTK";
+      return "TTE Konsultan Pengawas & Teruskan Verifikasi";
     }
     const role = String(props.peranVerifikator || "").toUpperCase();
     if (role.includes("PPK")) return "TTE & Pengesahan Final (PPK Mengetahui)";

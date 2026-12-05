@@ -202,20 +202,28 @@ export function useVerifikasiPptk(
 
   const laporanTersaring = computed(() => {
     return props.daftarLaporan.filter((lap) => {
+      const statusUpper = String(lap.statusVerifikasi || "").toUpperCase();
+      if (isKonsultanPengawas.value) {
+        const sudahDiprosesKonsultan =
+          ["DITINJAU_PPTK", "DISETUJUI_PPK", "PERLU_PERBAIKAN"].includes(
+            statusUpper,
+          ) || Boolean((lap as any).tandaTanganKonsultan);
+        if (sudahDiprosesKonsultan) {
+          return false;
+        }
+      }
       if (isPembantuPptk.value && !isDokumenWewenangPembantuPptk(lap)) {
         return false;
       }
       if (filterStatus.value === "SEMUA") return true;
       if (filterStatus.value === "MENUNGGU") {
-        return lap.statusVerifikasi === "TERKIRIM";
+        return statusUpper === "TERKIRIM";
       }
       if (filterStatus.value === "DISETUJUI") {
-        return ["DITINJAU_PPTK", "DISETUJUI_PPK"].includes(
-          lap.statusVerifikasi,
-        );
+        return ["DITINJAU_PPTK", "DISETUJUI_PPK"].includes(statusUpper);
       }
       if (filterStatus.value === "REVISI") {
-        return lap.statusVerifikasi === "PERLU_PERBAIKAN";
+        return statusUpper === "PERLU_PERBAIKAN";
       }
       return true;
     });

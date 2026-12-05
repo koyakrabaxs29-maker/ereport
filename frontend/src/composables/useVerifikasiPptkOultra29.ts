@@ -125,22 +125,25 @@ export function useVerifikasiPptkOultra29(
     }
     const role = String(props.peranVerifikator || "").toUpperCase();
     if (role.includes("DIREKTUR") && role.includes("KONSULTAN")) {
-      return "TTE Pengesahan (Direktur Konsultan Pengawas)";
+      return "TTE Konsultan & Kirim ke Pembantu PPTK";
     }
     if (role.includes("SUPERVISI")) {
-      return "TTE & Teruskan ke Direktur Konsultan (Supervisi Engineering)";
+      return "TTE Konsultan & Kirim ke Pembantu PPTK (Supervisi)";
     }
     if (role.includes("INSPECTOR") || role.includes("INSPEKTOR")) {
-      return "Verifikasi, TTE & Teruskan ke Supervisi Eng. (Inspector)";
+      return "TTE Konsultan & Kirim ke Pembantu PPTK (Inspector)";
     }
     if (role.includes("KONSULTAN")) {
-      return "Verifikasi, TTE & Teruskan Tahap Konsultan";
+      return "TTE Konsultan Pengawas & Kirim ke Pembantu PPTK";
     }
-    if (role.includes("PPK")) return "TTE & Sahkan (PPK)";
-    if (role.includes("PPTK") && !role.includes("PEMBANTU")) {
-      return "TTE & Teruskan ke PPK (PPTK)";
+    if (role.includes("PPK")) return "TTE & Pengesahan Final (PPK)";
+    if (role.includes("PEMBANTU") || role.includes("PENGAWAS")) {
+      return "Verifikasi Pembantu PPTK & Teruskan ke PPTK";
     }
-    return "TTE & Teruskan Tahap Berikutnya";
+    if (role.includes("PPTK")) {
+      return "TTE PPTK & Teruskan ke PPK";
+    }
+    return "TTE & Teruskan ke Pembantu PPTK → PPTK → PPK";
   });
 
   const laporanTersaring = computed(() => {
@@ -202,13 +205,13 @@ export function useVerifikasiPptkOultra29(
   function labelStatusVerifikasi(status: string): string {
     switch (status) {
       case "DISETUJUI_PPK":
-        return "TTE PPK (Mengetahui) - Selesai";
+        return "Selesai — TTE Final PPK";
       case "DITINJAU_PPTK":
-        return "Terverifikasi / TTE PPTK - Menunggu TTE PPK";
+        return "Dalam Alur Konsultan → Pembantu PPTK → PPTK → PPK";
       case "PERLU_PERBAIKAN":
-        return "Perlu Perbaikan (Kirim Ulang ke Konsultan Pengawas)";
+        return "Kembali ke Kontraktor (Perbaikan → Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)";
       case "TERKIRIM":
-        return "TTE Penyedia Jasa - Dikirim ke Konsultan Pengawas (Pemeriksaan, Verifikasi & TTE)";
+        return "Tahap Konsultan Pengawas (Kembali ke Kontraktor / Kirim ke Pembantu PPTK → PPTK → PPK)";
       default:
         return status;
     }
@@ -233,7 +236,7 @@ export function useVerifikasiPptkOultra29(
         (catatanPerLaporan[laporan.id] || "").trim() ||
         (statusVerifikasi === "DISETUJUI"
           ? `Diverifikasi & disetujui oleh ${props.peranVerifikator} (${props.namaVerifikator}) - ${DEVELOPER_ID_OULTRA29}`
-          : "Dikembalikan untuk revisi teknis."),
+          : "Dikembalikan ke Kontraktor untuk perbaikan (selanjutnya: Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)."),
     });
   }
 

@@ -514,25 +514,11 @@ export class LaporanServiceOultra29 {
     );
     const tahapBerikutnya =
       input.statusVerifikasi === 'REVISI'
-        ? 'PENYEDIA_JASA_PERBAIKAN_TAHAP_4'
+        ? 'KEMBALI_KE_KONTRAKTOR_PERBAIKAN_OULTRA29'
         : isPenyedia
           ? 'KONSULTAN_PENGAWAS_PEMERIKSAAN_VERIFIKASI_TTE'
           : isKonsultan
-            ? (() => {
-                const jenisUpper = String(laporan.jenisLaporan ?? '').toUpperCase();
-                const templateSpecUpper = JSON.stringify(spesifikasiLama).toUpperCase();
-                if (
-                  jenisUpper === 'BULANAN' ||
-                  templateSpecUpper.includes('TIME_SCHEDULE') ||
-                  templateSpecUpper.includes('PERKEMBANGAN_KEGIATAN')
-                ) {
-                  return 'PPK_MENGETAHUI_TTE_TAHAP_8';
-                }
-                if (jenisUpper === 'MINGGUAN_BOBOT') {
-                  return 'PPTK_CHECKING_TTE_TAHAP_6_7';
-                }
-                return 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5';
-              })()
+            ? 'KIRIM_KE_PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5'
             : isPembantuAtauPengawasLapangan
               ? 'PPTK_CHECKING_TTE_TAHAP_6_7'
               : !isPpk

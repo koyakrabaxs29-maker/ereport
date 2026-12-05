@@ -349,7 +349,7 @@ function resolveUrlGambarFormat(urlFile: string): string {
         v-if="lap.statusVerifikasi === 'PERLU_PERBAIKAN'"
         class="rounded border border-rose-300 bg-rose-100 px-2 py-0.5 font-bold text-rose-900"
       >
-        REVISI (Alur Dihentikan)
+        KEMBALI KE KONTRAKTOR (REVISI)
       </span>
     </div>
 
@@ -528,7 +528,7 @@ function resolveUrlGambarFormat(urlFile: string): string {
           Catatan TTE / Verifikasi &amp; Arahan Teknis ({{ peranVerifikator }})
         </label>
         <p class="mt-0.5 text-[11px] text-sky-800">
-          Aksi TTE Penyedia Jasa otomatis mengirim laporan ke Konsultan Pengawas untuk diperiksa, diverifikasi &amp; di-TTE.
+          Alur: Konsultan Pengawas → Kembali ke Kontraktor (bila revisi) → Kirim ke Pembantu PPTK → PPTK → PPK.
         </p>
         <input
           :value="catatan"
@@ -548,7 +548,7 @@ function resolveUrlGambarFormat(urlFile: string): string {
           :disabled="verifyingId === lap.id"
           @click="emit('aksi', lap, 'REVISI')"
         >
-          {{ verifyingId === lap.id ? "Memproses..." : "Minta Revisi" }}
+          {{ verifyingId === lap.id ? "Memproses..." : "Kembali ke Kontraktor (Revisi)" }}
         </button>
 
         <button

@@ -78,6 +78,36 @@ export interface PayloadKirimVerifikasi {
   tandaTanganKonsultan?: boolean;
 }
 
+export function isDokumenWewenangPembantuPptk(lap: ItemLaporanVerifikasi): boolean {
+  const jenis = String(lap?.jenisLaporan || "").toUpperCase();
+  const spec =
+    lap?.dataTemplateSpesifik && typeof lap.dataTemplateSpesifik === "object"
+      ? (lap.dataTemplateSpesifik as Record<string, any>)
+      : {};
+  const asli = String(spec.jenisTemplateAsli || spec.jenisTemplate || "").toUpperCase();
+  return (
+    jenis === "HARIAN" ||
+    jenis === "MINGGUAN_NAKER" ||
+    asli === "LAPORAN_HARIAN" ||
+    asli === "LAPORAN_MINGGUAN_TENAGA_KERJA"
+  );
+}
+
+export function isDokumenBulananAtauTimeScheduleClient(lap: ItemLaporanVerifikasi): boolean {
+  const jenis = String(lap?.jenisLaporan || "").toUpperCase();
+  const spec =
+    lap?.dataTemplateSpesifik && typeof lap.dataTemplateSpesifik === "object"
+      ? (lap.dataTemplateSpesifik as Record<string, any>)
+      : {};
+  const asli = String(spec.jenisTemplateAsli || spec.jenisTemplate || "").toUpperCase();
+  return (
+    jenis === "BULANAN" ||
+    asli === "LAPORAN_BULANAN" ||
+    asli === "TIME_SCHEDULE" ||
+    asli === "LAPORAN_PENGENDALIAN_EVALUASI"
+  );
+}
+
 export function isPeranKonsultanPengawas(peran?: string): boolean {
   const role = String(peran || "").toUpperCase();
   return [
@@ -110,6 +140,20 @@ export function useVerifikasiPptk(
   const isKonsultanPengawas = computed(() =>
     isPeranKonsultanPengawas(props.peranVerifikator),
   );
+
+  const isPembantuPptk = computed(() => {
+    if (isPenyediaJasa.value || isKonsultanPengawas.value) return false;
+    const role = String(props.peranVerifikator || "").toUpperCase();
+    return role.includes("PEMBANTU") || role.includes("PENGAWAS");
+  });
+
+  function bisaMemverifikasiLaporanItem(lap: ItemLaporanVerifikasi): boolean {
+    if (!bisaMemverifikasi.value) return false;
+    if (isPembantuPptk.value) {
+      return isDokumenWewenangPembantuPptk(lap);
+    }
+    return true;
+  }
 
   const bisaMemverifikasi = computed(() => {
     if (isPenyediaJasa.value || isKonsultanPengawas.value) return true;
@@ -150,6 +194,9 @@ export function useVerifikasiPptk(
 
   const laporanTersaring = computed(() => {
     return props.daftarLaporan.filter((lap) => {
+      if (isPembantuPptk.value && !isDokumenWewenangPembantuPptk(lap)) {
+        return false;
+      }
       if (filterStatus.value === "SEMUA") return true;
       if (filterStatus.value === "MENUNGGU") {
         return lap.statusVerifikasi === "TERKIRIM";
@@ -280,6 +327,8 @@ export function useVerifikasiPptk(
     badgeStatusClass,
     labelStatusVerifikasi,
     kirimAksiVerifikasi,
+    isPembantuPptk,
+    bisaMemverifikasiLaporanItem,
     bukaPreviewFoto,
     tutupPreviewFoto,
   };

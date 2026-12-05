@@ -31,6 +31,7 @@ const {
   hapusAkunPembantuPptk,
   nonaktifkanAkunPembantuPptk,
   prosesApprovalAkhirPpk,
+  cekPrasyaratAccPptkUntukPpk,
   formatRupiah,
 } = useModulPpk(() => emit("updated"));
 </script>
@@ -87,6 +88,7 @@ const {
       :laporan-menunggu-approval-ppk="laporanMenungguApprovalPpk"
       :catatan-ppk-map="catatanPpkMap"
       :verifying-id="laporanStore.state.verifyingId"
+      :cek-prasyarat-ppk="cekPrasyaratAccPptkUntukPpk"
       @update:catatan="(id: string, val: string) => (catatanPpkMap[id] = val)"
       @proses-approval="prosesApprovalAkhirPpk"
     />

@@ -28,6 +28,7 @@ import {
   tebakMimeType,
   ekstrakPeriodeAngka,
   ekstrakKodeBidangPaket,
+  tentukanAntreanAwalLaporan,
 } from './laporan.helpers';
 
 export {
@@ -193,6 +194,11 @@ export class LaporanServiceOultra29 {
         uraianPekerjaan: input.ringkasanPekerjaan,
         kendalaLapangan: input.kendalaDanSolusi ?? null,
         rencanaTindakLanjut: rencanaTindakLanjutDariSpesifik,
+        dataTemplateSpesifik: {
+          ...(input.dataTemplateSpesifik || {}),
+          jenisTemplateAsli: input.jenisTemplate,
+          antreanTujuanAwal: tentukanAntreanAwalLaporan(input.jenisTemplate),
+        },
         statusVerifikasi: 'TERKIRIM' as StatusVerifikasiPrisma,
         pelaporUserId: input.pelaporUserId,
         publicChainId: laporanPublicChainId,

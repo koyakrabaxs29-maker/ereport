@@ -200,12 +200,86 @@ export function useModulPpk(onDataUpdated: () => void) {
     }
   }
 
+  function isLaporanMingguanKemajuanDiAccPptk(lap: any): boolean {
+    const jenis = String(lap?.jenisLaporan || "").toUpperCase();
+    const spec =
+      lap?.dataTemplateSpesifik && typeof lap.dataTemplateSpesifik === "object"
+        ? lap.dataTemplateSpesifik
+        : {};
+    const asli = String(spec.jenisTemplateAsli || spec.jenisTemplate || "").toUpperCase();
+    const isKemajuanMingguan =
+      jenis === "MINGGUAN_BOBOT" ||
+      asli === "LAPORAN_MINGGUAN" ||
+      asli === "LAPORAN_PERKEMBANGAN_KEGIATAN";
+    if (!isKemajuanMingguan) return false;
+    const wf = spec.tteWorkflow && typeof spec.tteWorkflow === "object" ? spec.tteWorkflow : {};
+    const verPptk =
+      spec.verifikasiPptk && typeof spec.verifikasiPptk === "object" ? spec.verifikasiPptk : {};
+    return (
+      Boolean(wf.ttePptk) ||
+      verPptk.status === "DISETUJUI" ||
+      lap?.statusVerifikasi === "DISETUJUI_PPK"
+    );
+  }
+
+  function cekPrasyaratAccPptkUntukPpk(lap: any): {
+    terpenuhi: boolean;
+    pesan: string;
+  } {
+    const jenis = String(lap?.jenisLaporan || "").toUpperCase();
+    const spec =
+      lap?.dataTemplateSpesifik && typeof lap.dataTemplateSpesifik === "object"
+        ? lap.dataTemplateSpesifik
+        : {};
+    const asli = String(spec.jenisTemplateAsli || spec.jenisTemplate || "").toUpperCase();
+    const butuhAccKemajuan =
+      jenis === "BULANAN" ||
+      asli === "LAPORAN_BULANAN" ||
+      asli === "TIME_SCHEDULE" ||
+      asli === "LAPORAN_PENGENDALIAN_EVALUASI";
+
+    if (!butuhAccKemajuan) {
+      return { terpenuhi: true, pesan: "" };
+    }
+
+    const paketId = String(lap?.paketId || lap?.paket?.id || "");
+    const adaAcc = (laporanStore.state.daftarLaporan || []).some(
+      (item: any) =>
+        String(item?.paketId || item?.paket?.id || "") === paketId &&
+        isLaporanMingguanKemajuanDiAccPptk(item),
+    );
+
+    if (adaAcc) {
+      return { terpenuhi: true, pesan: "" };
+    }
+
+    return {
+      terpenuhi: false,
+      pesan:
+        "Menunggu ACC PPTK pada Laporan Mingguan Kemajuan Pekerjaan paket ini sebelum PPK dapat menandatangani Laporan Bulanan / Time Schedule.",
+    };
+  }
+
   async function prosesApprovalAkhirPpk(
     laporan: any,
     statusVerifikasi: "DISETUJUI" | "REVISI",
   ) {
     pesanSukses.value = "";
     pesanError.value = "";
+    if (statusVerifikasi === "DISETUJUI") {
+      const cek = cekPrasyaratAccPptkUntukPpk(laporan);
+      if (!cek.terpenuhi) {
+        pesanError.value = cek.pesan;
+        return;
+      }
+    }
+    if (statusVerifikasi === "DISETUJUI") {
+      const cek = cekPrasyaratAccPptkUntukPpk(laporan);
+      if (!cek.terpenuhi) {
+        pesanError.value = cek.pesan;
+        return;
+      }
+    }
     const catatan = (catatanPpkMap[laporan.id] || "").trim();
     const namaPpk =
       authStore.state.user?.namaLengkap || "Pejabat Pembuat Komitmen";
@@ -267,6 +341,7 @@ export function useModulPpk(onDataUpdated: () => void) {
     hapusAkunPembantuPptk,
     nonaktifkanAkunPembantuPptk,
     prosesApprovalAkhirPpk,
+    cekPrasyaratAccPptkUntukPpk,
     formatRupiah,
   };
 }

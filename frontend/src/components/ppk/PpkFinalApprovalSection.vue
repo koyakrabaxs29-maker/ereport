@@ -2,16 +2,22 @@
 <script setup lang="ts">
 import { DEVELOPER_ID_OULTRA29 } from "../../composables/useModulPpk";
 
-defineProps<{
+const props = defineProps<{
   laporanMenungguApprovalPpk: any[];
   catatanPpkMap: Record<string, string>;
   verifyingId: string;
+  cekPrasyaratPpk?: (lap: any) => { terpenuhi: boolean; pesan: string };
 }>();
 
 const emit = defineEmits<{
   (e: "update:catatan", laporanId: string, val: string): void;
   (e: "proses-approval", lap: any, status: "DISETUJUI" | "REVISI"): void;
 }>();
+
+function statusPrasyarat(lap: any): { terpenuhi: boolean; pesan: string } {
+  if (!props.cekPrasyaratPpk) return { terpenuhi: true, pesan: "" };
+  return props.cekPrasyaratPpk(lap);
+}
 </script>
 
 <template>
@@ -21,7 +27,7 @@ const emit = defineEmits<{
         Antrean Pengesahan Akhir Laporan (Lolos Verifikasi PPTK)
       </h3>
       <p class="text-xs text-slate-500">
-        Menampilkan laporan berstatus <strong>DITINJAU_PPTK</strong> (sudah melalui Konsultan Pengawas, Pembantu PPTK/Pengawas Lapangan &amp; TTE PPTK) yang siap di-TTE oleh PPK sebagai pihak <strong>Mengetahui</strong>.
+        Menampilkan laporan berstatus <strong>DITINJAU_PPTK</strong> yang siap di-TTE oleh PPK sebagai pihak <strong>Mengetahui</strong> (Laporan Bulanan &amp; Time Schedule mensyaratkan ACC PPTK pada Laporan Mingguan Kemajuan Pekerjaan).
       </p>
     </div>
 
@@ -65,6 +71,13 @@ const emit = defineEmits<{
           {{ lap.uraianPekerjaan }}
         </p>
 
+        <div
+          v-if="!statusPrasyarat(lap).terpenuhi"
+          class="rounded-[4px] border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900"
+        >
+          {{ statusPrasyarat(lap).pesan }}
+        </div>
+
         <div class="flex flex-col md:flex-row gap-3 items-end pt-2 border-t border-slate-200">
           <div class="flex-1 w-full">
             <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">
@@ -90,8 +103,9 @@ const emit = defineEmits<{
             </button>
             <button
               type="button"
-              :disabled="verifyingId === lap.id"
-              class="rounded-[4px] border border-emerald-400/50 bg-emerald-700/90 hover:bg-emerald-800 backdrop-blur-md text-white font-bold px-4 py-2 transition cursor-pointer"
+              :disabled="verifyingId === lap.id || !statusPrasyarat(lap).terpenuhi"
+              :title="!statusPrasyarat(lap).terpenuhi ? statusPrasyarat(lap).pesan : ''"
+              class="rounded-[4px] border border-emerald-400/50 bg-emerald-700/90 hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed backdrop-blur-md text-white font-bold px-4 py-2 transition cursor-pointer"
               @click="emit('proses-approval', lap, 'DISETUJUI')"
             >
               {{ verifyingId === lap.id ? "Menandatangani (TTE)..." : "TTE Mengetahui (PPK)" }}

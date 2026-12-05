@@ -4,8 +4,10 @@ import type { HasilRantaiIdOultra29 } from '../../security/chain-id.strong';
 
 export const JENIS_TEMPLATE_LAPORAN_OULTRA29 = [
   'LAPORAN_HARIAN',
+  'LAPORAN_MINGGUAN_TENAGA_KERJA',
   'LAPORAN_MINGGUAN',
   'LAPORAN_BULANAN',
+  'TIME_SCHEDULE',
   'LAPORAN_PERKEMBANGAN_KEGIATAN',
   'LAPORAN_PENGENDALIAN_EVALUASI',
 ] as const;
@@ -107,13 +109,52 @@ export function mapJenisLaporanPrisma(
   switch (jenis) {
     case 'LAPORAN_HARIAN':
       return 'HARIAN';
+    case 'LAPORAN_MINGGUAN_TENAGA_KERJA':
+      return 'MINGGUAN_NAKER';
     case 'LAPORAN_MINGGUAN':
     case 'LAPORAN_PERKEMBANGAN_KEGIATAN':
       return 'MINGGUAN_BOBOT';
     case 'LAPORAN_BULANAN':
+    case 'TIME_SCHEDULE':
     case 'LAPORAN_PENGENDALIAN_EVALUASI':
       return 'BULANAN';
   }
+}
+
+export function isWewenangPembantuPptk(
+  jenisLaporan?: string | null,
+  jenisTemplateAsli?: string | null,
+): boolean {
+  const j = String(jenisLaporan || '').toUpperCase();
+  const t = String(jenisTemplateAsli || '').toUpperCase();
+  return (
+    j === 'HARIAN' ||
+    j === 'MINGGUAN_NAKER' ||
+    t === 'LAPORAN_HARIAN' ||
+    t === 'LAPORAN_MINGGUAN_TENAGA_KERJA'
+  );
+}
+
+export function isDokumenBulananAtauTimeSchedule(
+  jenisLaporan?: string | null,
+  jenisTemplateAsli?: string | null,
+): boolean {
+  const j = String(jenisLaporan || '').toUpperCase();
+  const t = String(jenisTemplateAsli || '').toUpperCase();
+  return (
+    j === 'BULANAN' ||
+    t === 'LAPORAN_BULANAN' ||
+    t === 'TIME_SCHEDULE' ||
+    t === 'LAPORAN_PENGENDALIAN_EVALUASI'
+  );
+}
+
+export function tentukanAntreanAwalLaporan(
+  jenis: JenisTemplateLaporanOultra29,
+): 'PEMBANTU_PPTK' | 'PPTK' {
+  return isWewenangPembantuPptk(mapJenisLaporanPrisma(jenis), jenis)
+    ? 'PEMBANTU_PPTK'
+    : 'PPTK';
 }
 
 export function mapScopeTemplateOultra29(
@@ -122,10 +163,14 @@ export function mapScopeTemplateOultra29(
   switch (jenis) {
     case 'LAPORAN_HARIAN':
       return 'HARIAN_OULTRA29';
+    case 'LAPORAN_MINGGUAN_TENAGA_KERJA':
+      return 'MINGGUAN_NAKER_OULTRA29';
     case 'LAPORAN_MINGGUAN':
       return 'MINGGUAN_OULTRA29';
     case 'LAPORAN_BULANAN':
       return 'BULANAN_OULTRA29';
+    case 'TIME_SCHEDULE':
+      return 'TIME_SCHEDULE_OULTRA29';
     case 'LAPORAN_PERKEMBANGAN_KEGIATAN':
       return 'PERKEMBANGAN_KEGIATAN_OULTRA29';
     case 'LAPORAN_PENGENDALIAN_EVALUASI':

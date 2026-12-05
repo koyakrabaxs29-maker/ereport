@@ -25,7 +25,7 @@ export function tentukanModeDefaultPeran(peran: string): string {
   if (peran === 'PPK') return 'MODUL_PPK';
   if (peran === 'PPTK') return 'VERIFIKASI_PPTK';
   if (['PENYEDIA_JASA', 'PENYEDIA'].includes(peran)) return 'INPUT_LAPORAN';
-  if (['KONSULTAN_PENGAWAS', 'KONSULTAN', 'PENGAWAS_LAPANGAN', 'PENGAWAS'].includes(peran)) {
+  if (['KONSULTAN_PENGAWAS', 'DIREKTUR_KONSULTAN_PENGAWAS', 'KONSULTAN', 'PENGAWAS_LAPANGAN', 'PEMBANTU_PPTK', 'PENGAWAS'].includes(peran)) {
     return 'VERIFIKASI_PPTK';
   }
   return 'VERIFIKASI_PPTK';

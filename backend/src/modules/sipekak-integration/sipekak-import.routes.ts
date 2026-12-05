@@ -1,20 +1,20 @@
-import type { FastifyInstance } from 'fastify';
-import { PrismaClient } from '@prisma/client';
-import { SipEkakImportServiceOultra29 } from './sipekak-import.service';
-import { SipEkakImportControllerOultra29 } from './sipekak-import.controller';
+// File: backend/src/modules/sipekak-integration/sipekak-import.routes.ts | Developer ID: Oultra29
+
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 export async function sipekakImportRoutesOultra29(
   fastify: FastifyInstance,
-  options?: { prisma?: PrismaClient },
 ): Promise<void> {
-  const prismaInstance =
-    options?.prisma ??
-    (fastify as FastifyInstance & { prisma?: PrismaClient }).prisma ??
-    new PrismaClient();
+  const balasDinonaktifkan = async (_req: FastifyRequest, reply: FastifyReply) => {
+    return reply.code(410).send({
+      ok: false,
+      terkirim: false,
+      status: 'SINKRONISASI_SIPKAK_DIPUTUS',
+      message:
+        'Endpoint impor paket SIPeKaK telah dinonaktifkan (Oultra29); kelola data paket langsung di e-Report.',
+    });
+  };
 
-  const service = new SipEkakImportServiceOultra29(prismaInstance);
-  const controller = new SipEkakImportControllerOultra29(service);
-
-  fastify.post('/api/v1/sipekak/impor-paket', controller.imporPaket);
-  fastify.patch('/api/v1/sipekak/paket/:paketId/jenjang', controller.tetapkanJenjang);
+  fastify.post('/api/v1/sipekak/impor-paket', balasDinonaktifkan);
+  fastify.patch('/api/v1/sipekak/paket/:paketId/jenjang', balasDinonaktifkan);
 }

@@ -18,12 +18,11 @@ export async function queryDaftarPaketPekerjaan(
     return [];
   }
 
+  const targetBidang = kodeBidang?.trim().toUpperCase();
   const rows = await db.paketPekerjaan.findMany({
     include: { bidang: true },
     orderBy: { createdAt: 'desc' },
   });
-
-  const targetBidang = kodeBidang?.trim().toUpperCase();
 
   return rows
     .map((pkt: Record<string, any>) => ({
@@ -39,7 +38,7 @@ export async function queryDaftarPaketPekerjaan(
     .filter((item: { kodeBidang: string }) =>
       targetBidang ? item.kodeBidang === targetBidang : true,
     );
-  }
+}
 
 export async function queryDaftarLaporan(
   filter: FilterDaftarLaporanInput = {},
@@ -51,6 +50,7 @@ export async function queryDaftarLaporan(
     return [];
   }
 
+  const targetBidang = filter.kodeBidang?.trim().toUpperCase();
   const where: Record<string, unknown> = {};
   if (filter.statusVerifikasi) {
     where.statusVerifikasi = filter.statusVerifikasi;
@@ -67,6 +67,18 @@ export async function queryDaftarLaporan(
     }
   }
 
+  if (targetBidang && targetBidang !== 'SEMUA') {
+    where.paket = {
+      is: {
+        bidang: {
+          is: {
+            kodeBidang: targetBidang,
+          },
+        },
+      },
+    };
+  }
+
   const rows = await db.laporanProgress.findMany({
     where,
     include: {
@@ -78,8 +90,6 @@ export async function queryDaftarLaporan(
     orderBy: { tanggalLaporan: 'desc' },
   });
 
-  const targetBidang = filter.kodeBidang?.trim().toUpperCase();
-
   return rows
     .map((lap: Record<string, any>) => ({
       ...lap,
@@ -87,9 +97,11 @@ export async function queryDaftarLaporan(
       dokumentasi: Array.isArray(lap.dokumentasi) ? lap.dokumentasi : [],
     }))
     .filter((item: { kodeBidang: string }) =>
-      targetBidang ? item.kodeBidang === targetBidang : true,
+      targetBidang && targetBidang !== 'SEMUA'
+        ? item.kodeBidang === targetBidang
+        : true,
     );
-  }
+}
 
 export async function queryDaftarLaporanPerPaket(
   paketId: string,
@@ -97,4 +109,4 @@ export async function queryDaftarLaporanPerPaket(
   cariPaketFn?: (db: Record<string, any>, ref: string) => Promise<any>,
 ) {
   return queryDaftarLaporan({ paketId }, prismaClient, cariPaketFn);
-  }
+}

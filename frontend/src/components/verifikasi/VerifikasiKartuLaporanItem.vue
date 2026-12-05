@@ -1,11 +1,11 @@
-<!-- File: frontend/src/components/verifikasi/VerifikasiKartuLaporanItem.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
+import { computed } from "vue";
 import ChainBadgeIndicator from "../shared/ChainBadgeIndicator.vue";
 import LaporanPrintPreviewSection from "../laporan/LaporanPrintPreviewSection.vue";
 import VerifikasiKartuDokumentasi from "./VerifikasiKartuDokumentasi.vue";
 import { useVerifikasiKartuLaporanItem } from "../../composables/useVerifikasiKartuLaporanItem";
 import {
-  DEVELOPER_ID_OULTRA29,
+  isPeranKonsultanPengawas,
   type ItemDokumentasiLaporan,
   type ItemLaporanVerifikasi,
 } from "../../composables/useVerifikasiPptk";
@@ -40,13 +40,18 @@ const {
   dataBulananFormat,
   resolveUrlGambarFormat,
 } = useVerifikasiKartuLaporanItem(props);
+
+const jabatanPeninjauAktif = computed(() =>
+  isPeranKonsultanPengawas(props.peranVerifikator)
+    ? "Konsultan Pengawas"
+    : props.peranVerifikator || "Pengawas Lapangan",
+);
 </script>
 
 <template>
   <article
     class="rounded-xl border border-slate-200 bg-slate-50/60 p-5 shadow-xs transition hover:border-sky-300"
   >
-    <!-- Baris Atas: Identitas Laporan & Status -->
     <div
       class="flex flex-col gap-2 border-b border-slate-200 pb-3 md:flex-row md:items-start md:justify-between"
     >
@@ -84,7 +89,7 @@ const {
       <div class="flex flex-col items-start md:items-end gap-1">
         <ChainBadgeIndicator
           v-if="lap.publicChainId || lap.chainHash"
-          :chain-id="lap.publicChainId || 'CHAIN-LAP-OULTRA29'"
+          :chain-id="lap.publicChainId || 'CHAIN-LAPORAN'"
           :chain-hash="lap.chainHash || ''"
         />
         <span class="text-[11px] font-mono text-slate-400">
@@ -93,24 +98,38 @@ const {
       </div>
     </div>
 
-    <!-- Indikator Alur TTE Berjenjang Laporan Harian -->
     <div
       class="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px]"
     >
-      <span class="font-bold text-slate-600 mr-1">Alur TTE Harian:</span>
+      <span class="font-bold text-slate-600 mr-1">Alur 5 Tahap:</span>
       <span class="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900">
-1. Pengawas Lapangan &rarr; 2. Pelaksana &rarr; 3. Direktur Penyedia
+        1. Penyedia
       </span>
       <span class="text-slate-400">&rarr;</span>
       <span
         class="rounded border px-2 py-0.5 font-semibold"
         :class="
-          ['DITINJAU_PPTK', 'DISETUJUI_PPK'].includes(lap.statusVerifikasi)
+          lap.statusVerifikasi === 'TERKIRIM'
             ? 'bg-sky-100 border-sky-300 text-sky-900'
-            : 'bg-slate-50 border-slate-200 text-slate-500'
+            : ['DITINJAU_PPTK', 'DISETUJUI_PPK'].includes(lap.statusVerifikasi)
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-slate-50 border-slate-200 text-slate-500'
         "
       >
-4. Inspector &rarr; 5. Supervisi Eng.
+        2. Konsultan Pengawas
+      </span>
+      <span class="text-slate-400">&rarr;</span>
+      <span
+        class="rounded border px-2 py-0.5 font-semibold"
+        :class="
+          lap.statusVerifikasi === 'DITINJAU_PPTK'
+            ? 'bg-sky-100 border-sky-300 text-sky-900'
+            : lap.statusVerifikasi === 'DISETUJUI_PPK'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-slate-50 border-slate-200 text-slate-500'
+        "
+      >
+        3. Pembantu PPTK / Pengawas Lapangan &rarr; 4. PPTK
       </span>
       <span class="text-slate-400">&rarr;</span>
       <span
@@ -121,17 +140,16 @@ const {
             : 'bg-slate-50 border-slate-200 text-slate-500'
         "
       >
-6. Direktur Konsultan (TTE Akhir)
+        5. PPK Mengetahui
       </span>
       <span
         v-if="lap.statusVerifikasi === 'PERLU_PERBAIKAN'"
         class="rounded border border-rose-300 bg-rose-100 px-2 py-0.5 font-bold text-rose-900"
       >
-        KEMBALI KE KONTRAKTOR (REVISI)
+        KEMBALI KE PENYEDIA (REVISI)
       </span>
     </div>
 
-    <!-- Ringkasan Progres & Uraian -->
     <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div class="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
         <span class="text-[11px] font-medium uppercase text-slate-500">
@@ -187,10 +205,9 @@ const {
       </div>
     </div>
 
-    <!-- Toggle & Lembar Format Laporan Kontraktor -->
     <div class="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2">
       <span class="text-xs font-bold text-sky-950">
-        Format Lembar Laporan Kontraktor ({{ formKontraktor.jenisTemplate }}) — Realisasi {{ formKontraktor.progresFisik.toFixed(2) }}%
+        Format Lembar Laporan ({{ formKontraktor.jenisTemplate }}) — Realisasi {{ formKontraktor.progresFisik.toFixed(2) }}%
       </span>
       <button
         type="button"
@@ -229,7 +246,7 @@ const {
         :dokumentasi-list="dokumentasiFormat"
         :nama-pelapor="detailHarianFormat.pengawasLapangan"
         :nip-pelapor="''"
-        :jabatan-pelapor="'Pengawas Lapangan'"
+        :jabatan-pelapor="jabatanPeninjauAktif"
         :resolve-url-gambar="resolveUrlGambarFormat"
         :metadata-kontrak="metadataKontrakFormat"
         :detail-laporan-harian="detailHarianFormat"
@@ -237,14 +254,12 @@ const {
       />
     </div>
 
-    <!-- Galeri Dokumentasi Lapangan -->
     <VerifikasiKartuDokumentasi
       :dokumentasi="lap.dokumentasi || []"
       :resolve-url-foto="resolveUrlFoto"
       @buka-foto="emit('buka-foto', $event)"
     />
 
-    <!-- Panel Aksi Verifikasi PPTK / PPK -->
     <div
       v-if="bisaMemverifikasi"
       class="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-3.5 md:flex-row md:items-end"
@@ -256,12 +271,12 @@ const {
           Catatan TTE / Verifikasi &amp; Arahan Teknis ({{ peranVerifikator }})
         </label>
         <p class="mt-0.5 text-[11px] text-sky-800">
-          Alur: Konsultan Pengawas → Kembali ke Kontraktor (bila revisi) → Kirim ke Pembantu PPTK → PPTK → PPK.
+          Alur: Penyedia &rarr; Konsultan Pengawas &rarr; Pembantu PPTK/Pengawas Lapangan &rarr; PPTK &rarr; PPK Mengetahui (Revisi kembali ke Penyedia).
         </p>
         <input
           :value="catatan"
           type="text"
-          placeholder="Contoh: Volume pekerjaan sesuai kurva S, lanjutkan tahap pengecoran berikutnya..."
+          placeholder="Contoh: Volume pekerjaan sesuai kurva S, lanjutkan ke Pembantu PPTK / Pengawas Lapangan..."
           class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-sky-600 focus:outline-none"
           @input="
             emit('update:catatan', ($event.target as HTMLInputElement).value)
@@ -276,7 +291,7 @@ const {
           :disabled="verifyingId === lap.id"
           @click="emit('aksi', lap, 'REVISI')"
         >
-          {{ verifyingId === lap.id ? "Memproses..." : "Kembali ke Kontraktor (Revisi)" }}
+          {{ verifyingId === lap.id ? "Memproses..." : "Kembalikan Revisi (Penyedia)" }}
         </button>
 
         <button

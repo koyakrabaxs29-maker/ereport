@@ -222,6 +222,8 @@ export function useModulPpk(onDataUpdated: () => void) {
           (statusVerifikasi === "DISETUJUI"
             ? `Disahkan Final oleh PPK (${namaPpk}) - ${DEVELOPER_ID_OULTRA29}`
             : `Dikembalikan PPK (${namaPpk}) untuk perbaikan dokumen teknis.`),
+          tahapAlur: "PPK_MENGETAHUI",
+          tandaTanganKonsultan: false,
       });
       pesanSukses.value =
         statusVerifikasi === "DISETUJUI"

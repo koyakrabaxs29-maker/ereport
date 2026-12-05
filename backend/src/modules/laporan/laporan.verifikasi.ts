@@ -1,10 +1,5 @@
-/**
- * File: backend/src/modules/laporan/laporan.verifikasi.ts
- * Developer ID: Oultra29 | Modul verifikasi berjenjang & TTE laporan DPUPR Karimun
- */
 import {
   buatNodeRantaiKuatOultra29,
-  type HasilRantaiIdOultra29,
 } from '../../security/chain-id.strong';
 import type {
   StatusVerifikasiPrisma,
@@ -16,22 +11,23 @@ export async function prosesVerifikasiLaporanBerjenjang(
   prismaClient: Record<string, any>,
 ) {
   const db = prismaClient;
-  const laporan = await db.laporanProgress.findUnique({
-    where: { id: input.laporanId },
-    include: { paket: true },
-  });
+  const jalankanVerifikasi = async (tx: Record<string, any>) => {
+    const laporan = await tx.laporanProgress.findUnique({
+      where: { id: input.laporanId },
+      include: { paket: true },
+    });
 
   if (!laporan) {
     throw new Error(`Laporan dengan ID '${input.laporanId}' tidak ditemukan.`);
   }
 
-  // Urutan operasional Oultra29: Penyedia -> Konsultan Pengawas -> Pembantu PPTK/Pengawas Lapangan -> PPTK -> PPK Mengetahui
+  // Urutan operasional 5 tahap: Penyedia -> Konsultan Pengawas -> Pembantu PPTK/Pengawas Lapangan -> PPTK -> PPK Mengetahui
   if (
     input.statusVerifikasi === 'REVISI' &&
     (!input.catatanVerifikator || !input.catatanVerifikator.trim())
   ) {
     throw new Error(
-      'Catatan verifikator wajib diisi saat mengembalikan laporan untuk revisi (Oultra29).',
+      'Catatan verifikator wajib diisi saat mengembalikan laporan untuk revisi.',
     );
   }
 
@@ -66,12 +62,34 @@ export async function prosesVerifikasiLaporanBerjenjang(
 
   if (
     input.statusVerifikasi === 'DISETUJUI' &&
+    isKonsultan &&
+    laporan.statusVerifikasi === 'DISETUJUI_PPK'
+  ) {
+    throw new Error(
+      'Laporan yang sudah disahkan PPK Mengetahui tidak dapat diverifikasi ulang oleh Konsultan Pengawas.',
+    );
+  }
+
+  const isPptkMurni = !isPenyedia && !isKonsultan && !isPembantuAtauPengawasLapangan && !isPpk;
+
+  if (
+    input.statusVerifikasi === 'DISETUJUI' &&
+    (isPembantuAtauPengawasLapangan || isPptkMurni || isPpk) &&
+    ['TERKIRIM', 'PERLU_PERBAIKAN', 'DRAFT'].includes(String(laporan.statusVerifikasi || ''))
+  ) {
+    throw new Error(
+      'Laporan harus melalui verifikasi Konsultan Pengawas terlebih dahulu sebelum diproses oleh Pembantu PPTK/Pengawas Lapangan, PPTK, atau PPK.',
+    );
+  }
+
+  if (
+    input.statusVerifikasi === 'DISETUJUI' &&
     isPpk &&
     laporan.statusVerifikasi !== 'DITINJAU_PPTK' &&
     laporan.statusVerifikasi !== 'DISETUJUI_PPK'
   ) {
     throw new Error(
-      'PPK hanya dapat memberikan TTE Mengetahui setelah laporan melewati peninjauan/TTE PPTK (Oultra29).',
+      'PPK Mengetahui hanya dapat memberikan TTE setelah laporan melewati tahapan sebelumnya hingga PPTK.',
     );
   }
 
@@ -89,9 +107,11 @@ export async function prosesVerifikasiLaporanBerjenjang(
       ? (laporan.dataTemplateSpesifik as Record<string, unknown>)
       : {};
   const workflowLama =
-    spesifikasiLama.tteWorkflowOultra29 &&
-    typeof spesifikasiLama.tteWorkflowOultra29 === 'object'
-      ? (spesifikasiLama.tteWorkflowOultra29 as Record<string, unknown>)
+    (spesifikasiLama.tteWorkflow && typeof spesifikasiLama.tteWorkflow === 'object'
+      ? spesifikasiLama.tteWorkflow
+      : spesifikasiLama.tteWorkflowOultra29) &&
+    typeof ((spesifikasiLama.tteWorkflow || spesifikasiLama.tteWorkflowOultra29) as Record<string, unknown>) === 'object'
+      ? ((spesifikasiLama.tteWorkflow || spesifikasiLama.tteWorkflowOultra29) as Record<string, unknown>)
       : {};
 
   const ttePenyediaAktif = Boolean(isPenyedia && input.statusVerifikasi === 'DISETUJUI');
@@ -123,22 +143,61 @@ export async function prosesVerifikasiLaporanBerjenjang(
               signedByRole: input.verifikatorRole,
               signedAt: timestampNow,
               forwardedTo: 'KONSULTAN_PENGAWAS',
-              developerId: 'Oultra29',
             },
           }
         : {}),
-      tteWorkflowOultra29: {
+      ...(isKonsultan
+        ? {
+            verifikasiKonsultanPengawas: {
+              status: input.statusVerifikasi,
+              signed: tandaTanganAktif,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo:
+                input.statusVerifikasi === 'REVISI'
+                  ? 'PENYEDIA'
+                  : 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN',
+            },
+          }
+        : {}),
+      ...(isPembantuAtauPengawasLapangan
+        ? {
+            verifikasiPembantuPptk: {
+              status: input.statusVerifikasi,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPTK',
+            },
+          }
+        : {}),
+      ...(isPptkMurni
+        ? {
+            verifikasiPptk: {
+              status: input.statusVerifikasi,
+              signed: ttePptkAktif,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPK_MENGETAHUI',
+            },
+          }
+        : {}),
+      tteWorkflow: {
         ...workflowLama,
         lastStatus: statusPrisma,
         lastActorUserId: input.verifikatorUserId,
         lastActorRole: input.verifikatorRole,
-        lastTahapAlur: tahap ?? null,
+        lastTahapAlur: tahap ?? (isKonsultan ? 'KONSULTAN_PENGAWAS' : null),
         lastCatatan: input.catatanVerifikator ?? null,
         updatedAt: timestampNow,
         tandaTanganKonsultan: tandaTanganAktif || Boolean(workflowLama.tandaTanganKonsultan),
         ttePptk: ttePptkAktif || Boolean(workflowLama.ttePptk),
         ttePpkMengetahui: ttePpkAktif || Boolean(workflowLama.ttePpkMengetahui),
-        developerId: 'Oultra29',
       },
     },
   };
@@ -155,31 +214,30 @@ export async function prosesVerifikasiLaporanBerjenjang(
     dataUpdate.jumlahTenagaKerja = input.jumlahTenagaKerja;
   }
 
-
   const tahapBerikutnya =
     input.statusVerifikasi === 'REVISI'
-      ? 'KEMBALI_KE_KONTRAKTOR_PERBAIKAN_OULTRA29'
+      ? 'KEMBALI_KE_PENYEDIA_PERBAIKAN'
       : isPenyedia
-        ? 'KONSULTAN_PENGAWAS_PEMERIKSAAN_VERIFIKASI_TTE'
+        ? 'KONSULTAN_PENGAWAS_VERIFIKASI_TTE'
         : isKonsultan
-          ? 'KIRIM_KE_PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5'
+          ? 'KIRIM_KE_PEMBANTU_PPTK_PENGAWAS_LAPANGAN'
           : isPembantuAtauPengawasLapangan
-            ? 'PPTK_CHECKING_TTE_TAHAP_6_7'
+            ? 'PPTK_CHECKING_TTE'
             : !isPpk
-              ? 'PPK_MENGETAHUI_TTE_TAHAP_8'
+              ? 'PPK_MENGETAHUI_TTE'
               : 'SELESAI_TTE_PPK_MENGETAHUI';
 
   const rantaiVerifikasi = buatNodeRantaiKuatOultra29({
     scopeKode: `${input.kodeBidang}-VER-${input.verifikatorRole}`,
     entitasTipe: 'VERIFIKASI_LAPORAN',
     entityId: input.laporanId,
-    prevChainHash: laporan.chainHash ?? 'GENESIS-OULTRA29',
+    prevChainHash: laporan.chainHash ?? 'GENESIS-EREPORT',
     payloadRingkas: `STATUS:${statusPrisma}|TAHAP:${tahapBerikutnya}|VERIFIKATOR:${input.verifikatorUserId}|TTE_PENYEDIA:${ttePenyediaAktif}|TTD_KONSULTAN:${tandaTanganAktif}|TTE_PPTK:${ttePptkAktif}|TTE_PPK:${ttePpkAktif}|CATATAN:${input.catatanVerifikator ?? '-'}`,
   });
 
   dataUpdate.chainHash = rantaiVerifikasi.chainHash;
 
-  const updated = await db.laporanProgress.update({
+  const updated = await tx.laporanProgress.update({
     where: { id: input.laporanId },
     data: dataUpdate,
   });
@@ -188,8 +246,11 @@ export async function prosesVerifikasiLaporanBerjenjang(
     laporan: updated,
     catatanVerifikator: input.catatanVerifikator ?? null,
     rantaiVerifikasi,
-    developerId: 'Oultra29' as const,
   };
+  };
+
+  if (typeof db.$transaction === 'function') {
+    return db.$transaction((tx: Record<string, any>) => jalankanVerifikasi(tx));
   }
-
-
+  return jalankanVerifikasi(db);
+}

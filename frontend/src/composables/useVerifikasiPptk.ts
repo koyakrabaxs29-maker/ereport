@@ -1,9 +1,3 @@
-// ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Modul                : Composable Verifikasi Berjenjang PPTK / PPK
-// ============================================================================
-
 import { computed, reactive, ref } from "vue";
 
 export const DEVELOPER_ID_OULTRA29 = "Oultra29";
@@ -61,7 +55,9 @@ export interface ItemLaporanVerifikasi {
   dokumentasi?: ItemDokumentasiLaporan[];
 }
 
-export interface VerifikasiPropsOultra29 {
+export type VerifikasiPropsOultra29 = VerifikasiProps;
+
+export interface VerifikasiProps {
   daftarLaporan: ItemLaporanVerifikasi[];
   kodeBidangAktif?: string;
   peranVerifikator?: string;
@@ -73,14 +69,31 @@ export interface VerifikasiPropsOultra29 {
   successMessage?: string;
 }
 
+export interface PayloadKirimVerifikasi {
+  laporanId: string;
+  kodeBidang: string;
+  statusVerifikasi: "DISETUJUI" | "REVISI";
+  catatanVerifikator: string;
+  tahapAlur?: string;
+  tandaTanganKonsultan?: boolean;
+}
+
+export function isPeranKonsultanPengawas(peran?: string): boolean {
+  const role = String(peran || "").toUpperCase();
+  return [
+    "KONSULTAN_PENGAWAS",
+    "KONSULTAN",
+    "DIREKTUR_KONSULTAN_PENGAWAS",
+    "INSPECTOR",
+    "INSPEKTOR",
+    "SUPERVISI_ENGINEERING",
+    "SUPERVISI",
+  ].some((r) => role.includes(r));
+}
+
 export function useVerifikasiPptk(
-  props: Readonly<Required<VerifikasiPropsOultra29>>,
-  onKirimVerifikasi: (payload: {
-    laporanId: string;
-    kodeBidang: string;
-    statusVerifikasi: "DISETUJUI" | "REVISI";
-    catatanVerifikator: string;
-  }) => void,
+  props: Readonly<VerifikasiProps>,
+  onKirimVerifikasi: (payload: PayloadKirimVerifikasi) => void,
 ) {
   const filterStatus = ref<"SEMUA" | "MENUNGGU" | "DISETUJUI" | "REVISI">(
     "SEMUA",
@@ -94,54 +107,43 @@ export function useVerifikasiPptk(
     return ["PENYEDIA", "KONTRAKTOR", "PELAKSANA"].some((r) => role.includes(r));
   });
 
+  const isKonsultanPengawas = computed(() =>
+    isPeranKonsultanPengawas(props.peranVerifikator),
+  );
+
   const bisaMemverifikasi = computed(() => {
-    if (isPenyediaJasa.value) return true;
+    if (isPenyediaJasa.value || isKonsultanPengawas.value) return true;
     const role = String(props.peranVerifikator || "").toUpperCase();
-    return ["KONSULTAN", "PENGAWAS", "PEMBANTU", "PPTK", "PPK", "KPA", "PA", "ADMIN"].some((r) =>
+    return ["PENGAWAS", "PEMBANTU", "PPTK", "PPK", "KPA", "PA", "ADMIN"].some((r) =>
       role.includes(r),
     );
   });
 
-  // Alur TTE Berjenjang Laporan Harian:
-  // Penyedia Jasa: Pengawas Lapangan -> Pelaksana Lapangan -> Direktur Penyedia Jasa
-  // Konsultan Pengawas: Inspector -> Supervisi Engineering -> Direktur Konsultan Pengawas (jika tidak ada revisi)
-  function targetPejabatSetelahKonsultan(jenisLaporan: string): string {
-    const jenis = String(jenisLaporan || "").toUpperCase();
-    if (jenis.includes("BULANAN") || jenis.includes("SCHEDULE") || jenis.includes("PERKEMBANGAN")) {
-      return "PPK (Diketahui)";
+  function targetPejabatSetelahKonsultan(_jenisLaporan: string): string {
+    const role = String(props.peranVerifikator || "").toUpperCase();
+    if (role.includes("PPTK") && !role.includes("PEMBANTU")) {
+      return "PPK Mengetahui";
     }
-    if (jenis.includes("MINGGUAN") && (jenis.includes("BOBOT") || jenis.includes("KEMAJUAN") || jenis.includes("PROGRES"))) {
-      return "PPTK (Disetujui)";
+    if (role.includes("PEMBANTU") || role.includes("PENGAWAS")) {
+      return "PPTK";
     }
-    if (jenis.includes("MINGGUAN") && (jenis.includes("NAKER") || jenis.includes("TENAGA"))) {
-      return "Pembantu PPTK (Disetujui)";
-    }
-    return "Pembantu PPTK (Disetujui)";
+    return "Pembantu PPTK / Pengawas Lapangan";
   }
 
   const labelTombolSetuju = computed(() => {
     if (isPenyediaJasa.value) {
-      return "TTE & Kirim ke Konsultan Pengawas (Penyedia Jasa)";
+      return "TTE Penyedia & Kirim ke Konsultan Pengawas";
     }
-    const role = String(props.peranVerifikator || "").toUpperCase();
-    if (role.includes("DIREKTUR") && role.includes("KONSULTAN")) {
-      return "TTE Konsultan & Kirim ke Pembantu PPTK";
-    }
-    if (role.includes("SUPERVISI")) {
-      return "TTE Konsultan & Kirim ke Pembantu PPTK (Supervisi)";
-    }
-    if (role.includes("INSPECTOR") || role.includes("INSPEKTOR")) {
-      return "TTE Konsultan & Kirim ke Pembantu PPTK (Inspector)";
-    }
-    if (role.includes("KONSULTAN")) {
+    if (isKonsultanPengawas.value) {
       return "TTE Konsultan Pengawas & Kirim ke Pembantu PPTK";
     }
-    if (role.includes("PPK")) return "TTE & Pengesahan Final (PPK)";
+    const role = String(props.peranVerifikator || "").toUpperCase();
+    if (role.includes("PPK")) return "TTE & Pengesahan Final (PPK Mengetahui)";
     if (role.includes("PEMBANTU") || role.includes("PENGAWAS")) {
       return "Verifikasi Pembantu PPTK & Teruskan ke PPTK";
     }
     if (role.includes("PPTK")) {
-      return "TTE PPTK & Teruskan ke PPK";
+      return "TTE PPTK & Teruskan ke PPK Mengetahui";
     }
     return "TTE & Teruskan ke Pembantu PPTK → PPTK → PPK";
   });
@@ -185,7 +187,7 @@ export function useVerifikasiPptk(
     ) {
       return raw;
     }
-    const base = props.apiBaseUrl.replace(/\/+$/, "");
+    const base = String(props.apiBaseUrl || "http://127.0.0.1:4000").replace(/\/+$/, "");
     return `${base}${raw.startsWith("/") ? raw : `/${raw}`}`;
   }
 
@@ -205,13 +207,13 @@ export function useVerifikasiPptk(
   function labelStatusVerifikasi(status: string): string {
     switch (status) {
       case "DISETUJUI_PPK":
-        return "Selesai — TTE Final PPK";
+        return "Selesai — TTE PPK Mengetahui";
       case "DITINJAU_PPTK":
-        return "Dalam Alur Konsultan → Pembantu PPTK → PPTK → PPK";
+        return "Tahap Lanjutan (Pembantu PPTK / Pengawas Lapangan → PPTK → PPK)";
       case "PERLU_PERBAIKAN":
-        return "Kembali ke Kontraktor (Perbaikan → Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)";
+        return "Kembali ke Penyedia (Revisi → Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)";
       case "TERKIRIM":
-        return "Tahap Konsultan Pengawas (Kembali ke Kontraktor / Kirim ke Pembantu PPTK → PPTK → PPK)";
+        return "Menunggu Verifikasi & TTE Konsultan Pengawas";
       default:
         return status;
     }
@@ -224,19 +226,28 @@ export function useVerifikasiPptk(
     const catatan = (catatanPerLaporan[laporan.id] || "").trim();
     if (statusVerifikasi === "REVISI" && !catatan) {
       catatanPerLaporan[laporan.id] =
-        "Mohon lengkapi bukti dokumentasi lapangan dan bobot realisasi.";
+        "Mohon lengkapi bukti dokumentasi lapangan, volume, dan kesesuaian progres.";
     }
+
+    const catatanFinal =
+      (catatanPerLaporan[laporan.id] || "").trim() ||
+      (statusVerifikasi === "DISETUJUI"
+        ? `Diverifikasi & disetujui oleh ${props.peranVerifikator} (${props.namaVerifikator}) untuk diteruskan ke ${targetPejabatSetelahKonsultan(laporan.jenisLaporan)}.`
+        : "Dikembalikan ke Penyedia untuk revisi sebelum diteruskan kembali ke Konsultan Pengawas.");
+
     onKirimVerifikasi({
       laporanId: laporan.id,
       kodeBidang: String(
         laporan.kodeBidang || props.kodeBidangAktif || "SDA",
       ).toUpperCase(),
       statusVerifikasi,
-      catatanVerifikator:
-        (catatanPerLaporan[laporan.id] || "").trim() ||
-        (statusVerifikasi === "DISETUJUI"
-          ? `Diverifikasi & disetujui oleh ${props.peranVerifikator} (${props.namaVerifikator}) secara berjenjang`
-          : "Dikembalikan ke Kontraktor untuk perbaikan (selanjutnya: Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)."),
+      catatanVerifikator: catatanFinal,
+      ...(isKonsultanPengawas.value
+        ? {
+            tahapAlur: "KONSULTAN_PENGAWAS",
+            tandaTanganKonsultan: statusVerifikasi === "DISETUJUI",
+          }
+        : {}),
     });
   }
 
@@ -259,6 +270,7 @@ export function useVerifikasiPptk(
     fotoPreviewUrl,
     fotoPreviewJudul,
     isPenyediaJasa,
+    isKonsultanPengawas,
     bisaMemverifikasi,
     labelTombolSetuju,
     targetPejabatSetelahKonsultan,

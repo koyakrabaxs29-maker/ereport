@@ -1,23 +1,44 @@
-// File: frontend/src/stores/useLaporanStore.js | Developer ID: Oultra29
-import { reactive, computed } from 'vue';
+import { computed, reactive } from 'vue';
 import { apiRequestOultra29 } from '../services/apiClient';
 import { useAuthStoreOultra29 } from './useAuthStore';
 
-const state = reactive({
-  daftarLaporan: [],
-  loading: false,
-  submitting: false,
-  verifyingId: '',
-  error: '',
-  lastSuccessMessage: '',
-});
+// Developer ID: Oultra29 | Store laporan & verifikasi berjenjang DPUPR Karimun
+function normalisasiBarisLaporan(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return list.map((lap) => ({
+    ...lap,
+    dokumentasi: Array.isArray(lap.dokumentasi) ? lap.dokumentasi : [],
+  }));
+}
+
+function ekstrakLaporanDariRespons(res) {
+  if (!res || typeof res !== 'object') return null;
+  if (res.data?.laporan && typeof res.data.laporan === 'object') return res.data.laporan;
+  if (res.laporan && typeof res.laporan === 'object') return res.laporan;
+  if (res.data && typeof res.data === 'object' && !Array.isArray(res.data) && res.data.id) {
+    return res.data;
+  }
+  return null;
+}
 
 export function useLaporanStoreOultra29() {
   const auth = useAuthStoreOultra29();
+  let fetchSeq = 0;
+
+  const state = reactive({
+    daftarLaporan: [],
+    loading: false,
+    submitting: false,
+    verifyingId: '',
+    error: '',
+    lastSuccessMessage: '',
+  });
 
   const laporanMenungguVerifikasi = computed(() =>
     state.daftarLaporan.filter((lap) =>
-      ['TERKIRIM', 'DITINJAU_PPTK', 'PERLU_PERBAIKAN'].includes(lap.statusVerifikasi),
+      ['TERKIRIM', 'MENUNGGU_VERIFIKASI', 'DITINJAU_KONSULTAN', 'DITINJAU_PPTK'].includes(
+        lap.statusVerifikasi,
+      ),
     ),
   );
 
@@ -27,7 +48,23 @@ export function useLaporanStoreOultra29() {
     ),
   );
 
+  function upsertLaporanLokal(laporanBaru) {
+    if (!laporanBaru || !laporanBaru.id) return false;
+    const normalized = normalisasiBarisLaporan([laporanBaru])[0];
+    const idx = state.daftarLaporan.findIndex((item) => item.id === normalized.id);
+    if (idx >= 0) {
+      state.daftarLaporan[idx] = {
+        ...state.daftarLaporan[idx],
+        ...normalized,
+      };
+    } else {
+      state.daftarLaporan.unshift(normalized);
+    }
+    return true;
+  }
+
   async function muatDaftarLaporan(filter = {}) {
+    const seq = ++fetchSeq;
     state.loading = true;
     state.error = '';
     try {
@@ -43,18 +80,22 @@ export function useLaporanStoreOultra29() {
         baseUrl: auth.state.apiBaseUrl,
       });
 
-      const rows = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-      state.daftarLaporan = rows.map((lap) => ({
-        ...lap,
-        dokumentasi: Array.isArray(lap.dokumentasi) ? lap.dokumentasi : [],
-      }));
+      if (seq !== fetchSeq) {
+        return state.daftarLaporan;
+      }
 
+      const rows = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+      state.daftarLaporan = normalisasiBarisLaporan(rows);
       return state.daftarLaporan;
     } catch (err) {
-      state.error = err instanceof Error ? err.message : 'Gagal memuat daftar laporan.';
+      if (seq === fetchSeq) {
+        state.error = err instanceof Error ? err.message : 'Gagal memuat daftar laporan.';
+      }
       throw err;
     } finally {
-      state.loading = false;
+      if (seq === fetchSeq) {
+        state.loading = false;
+      }
     }
   }
 
@@ -75,6 +116,7 @@ export function useLaporanStoreOultra29() {
   }
 
   async function kirimLaporanBaru(payload) {
+    if (state.submitting) return null;
     state.submitting = true;
     state.error = '';
     state.lastSuccessMessage = '';
@@ -88,10 +130,13 @@ export function useLaporanStoreOultra29() {
 
       state.lastSuccessMessage =
         res?.message || 'Laporan pekerjaan berhasil dikirim dan tersinkronisasi.';
-      await muatDaftarLaporan({
-        paketId: payload.paketId,
-        kodeBidang: payload.kodeBidang,
-      });
+      const laporanTersimpan = ekstrakLaporanDariRespons(res);
+      if (!upsertLaporanLokal(laporanTersimpan)) {
+        await muatDaftarLaporan({
+          paketId: payload.paketId,
+          kodeBidang: payload.kodeBidang,
+        });
+      }
       return res;
     } catch (err) {
       state.error = err instanceof Error ? err.message : 'Gagal mengirim laporan pekerjaan.';
@@ -106,7 +151,10 @@ export function useLaporanStoreOultra29() {
     kodeBidang,
     statusVerifikasi,
     catatanVerifikator,
+    tahapAlur,
+    tandaTanganKonsultan,
   }) {
+    if (!laporanId || state.verifyingId === laporanId) return null;
     state.verifyingId = laporanId;
     state.error = '';
     state.lastSuccessMessage = '';
@@ -119,6 +167,10 @@ export function useLaporanStoreOultra29() {
             kodeBidang,
             statusVerifikasi,
             catatanVerifikator,
+            ...(tahapAlur ? { tahapAlur } : {}),
+            ...(typeof tandaTanganKonsultan === 'boolean'
+              ? { tandaTanganKonsultan }
+              : {}),
           },
           token: auth.state.accessToken,
           baseUrl: auth.state.apiBaseUrl,
@@ -127,7 +179,10 @@ export function useLaporanStoreOultra29() {
 
       state.lastSuccessMessage =
         res?.message || `Status verifikasi laporan diperbarui (${statusVerifikasi}).`;
-      await muatDaftarLaporan({ kodeBidang });
+      const laporanDiperbarui = ekstrakLaporanDariRespons(res);
+      if (!upsertLaporanLokal(laporanDiperbarui)) {
+        await muatDaftarLaporan({ kodeBidang });
+      }
       return res;
     } catch (err) {
       state.error = err instanceof Error ? err.message : 'Gagal memverifikasi laporan.';
@@ -147,3 +202,4 @@ export function useLaporanStoreOultra29() {
     verifikasiLaporan,
   };
 }
+export const useLaporanStore = useLaporanStoreOultra29;

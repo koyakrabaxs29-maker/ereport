@@ -307,7 +307,7 @@ export function useFormLaporan(
         },
         dokumentasi: dokumentasiList.value,
         detailRealisasiItem: detailRealisasiItem.value,
-        dataTemplateSpesifik: { metadataKontrak: metadataKontrak.value, detailTenagaBahanAlat: detailTenagaBahanAlat.value },
+        dataTemplateSpesifik: { metadataKontrak: metadataKontrak.value, detailTenagaBahanAlat: detailTenagaBahanAlat.value, dataBulanan: ((form as unknown as Record<string, any>).dataBulanan ?? null), dataTimeSchedule: ((form as unknown as Record<string, any>).dataTimeSchedule ?? null) },
         rantaiIdLaporan: {
           chainId: rantaiTerbaruOultra29.value,
           prevChainHash:

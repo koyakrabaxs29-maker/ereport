@@ -59,13 +59,9 @@ export function useWorkspaceRole() {
 
   const bolehKirimLaporan = computed(() =>
     authStore.isAuthenticated.value &&
-    ['PENYEDIA_JASA', 'PENYEDIA'].includes(penggunaAktif.value.peranKode),
-  );
-
-  const bolehPantauDetailLaporan = computed(() =>
-    authStore.isAuthenticated.value &&
     ['KPA', 'PPK', 'PPTK'].includes(penggunaAktif.value.peranKode),
   );
+  const bolehPantauDetailLaporan = computed(() => authStore.isAuthenticated.value && !authStore.isPA.value);
 
   const bolehKelolaAkun = computed(() =>
     authStore.isAuthenticated.value &&

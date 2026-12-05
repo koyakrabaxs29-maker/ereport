@@ -101,6 +101,13 @@ const judulDokumenAktif = computed(() => {
   if (isFormatTenagaKerja.value) {
     return "LAPORAN MINGGUAN TENAGA KERJA, BAHAN & PERALATAN";
   }
+  if (isTimeSchedule.value) {
+    return "TIME SCHEDULE";
+  }
+  const jt = String(props.form.jenisTemplate || "").toUpperCase();
+  if (jt === "BULANAN" || jt === "LAPORAN_BULANAN") {
+    return "LAPORAN BULANAN";
+  }
   return (
     props.infoTemplateAktif?.judulResmi || "LAPORAN MINGGUAN KEMAJUAN PEKERJAAN"
   );
@@ -145,7 +152,7 @@ const { cetakDokumenLaporan } = usePrintLaporan(isTimeSchedule);
       />
 
       <PrintLaporanBulanan
-        v-else-if="form.jenisTemplate === 'LAPORAN_BULANAN'"
+        v-else-if="['LAPORAN_BULANAN', 'BULANAN'].includes(String(form.jenisTemplate || '').toUpperCase())"
         :form="form"
         :info-bidang-aktif="infoBidangAktif"
         :nama-pelapor="namaPelapor"

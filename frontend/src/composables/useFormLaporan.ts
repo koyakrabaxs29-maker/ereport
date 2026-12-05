@@ -344,7 +344,7 @@ export function useFormLaporan(
 
       hapusDraftKategoriOultra29(form.jenisTemplate);
       hasilTerakhir.value = dataJson;
-      statusPesan.value = `Laporan ${form.nomorLaporan} berhasil dikirim & disinkronkan (${DEVELOPER_ID_OULTRA29}).`;
+      statusPesan.value = `Laporan ${form.nomorLaporan} berhasil dikirim & disinkronkan.`;
       onSubmitted(dataJson);
     } catch (err) {
       errorPesan.value =

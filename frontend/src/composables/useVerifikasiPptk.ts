@@ -235,7 +235,7 @@ export function useVerifikasiPptk(
       catatanVerifikator:
         (catatanPerLaporan[laporan.id] || "").trim() ||
         (statusVerifikasi === "DISETUJUI"
-          ? `Diverifikasi & disetujui oleh ${props.peranVerifikator} (${props.namaVerifikator}) - ${DEVELOPER_ID_OULTRA29}`
+          ? `Diverifikasi & disetujui oleh ${props.peranVerifikator} (${props.namaVerifikator}) secara berjenjang`
           : "Dikembalikan ke Kontraktor untuk perbaikan (selanjutnya: Konsultan Pengawas → Pembantu PPTK → PPTK → PPK)."),
     });
   }

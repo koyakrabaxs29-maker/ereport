@@ -14,7 +14,7 @@ import {
   type PrismaClient,
 } from '@prisma/client';
 import { z } from 'zod';
-import { buatNodeRantaiKuatOultra29 } from '../../security/oultra29-chain-id.strong';
+import { buatNodeRantaiKuatOultra29 } from '../../security/chain-id.strong';
 import {
   kirimKemajuanKeSipkakOtomatis,
   susunEventIdOultra29,

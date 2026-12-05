@@ -5,11 +5,11 @@ import {
   verifikasiPasswordArgon2idOultra29,
   verifikasiTokenSesiOultra29,
   verifikasiTotpOultra29,
-} from '../../security/oultra29-auth.crypto';
+} from '../../security/auth.crypto';
 import {
   buatNodeRantaiKuatOultra29,
   type HasilRantaiIdOultra29,
-} from '../../security/oultra29-chain-id.strong';
+} from '../../security/chain-id.strong';
 
 const refreshTokenFallbackStore = new Map<
   string,

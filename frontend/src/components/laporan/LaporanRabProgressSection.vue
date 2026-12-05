@@ -1,8 +1,8 @@
 <!-- File: frontend/src/components/laporan/LaporanRabProgressSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
-import RabItemTableOultra29 from "./RabItemTableOultra29.vue";
-import RabMetadataFormOultra29 from "./RabMetadataFormOultra29.vue";
+import RabItemTable from "./RabItemTable.vue";
+import RabMetadataForm from "./RabMetadataForm.vue";
 import {
   bulatkan2DesimalOultra29,
   DEVELOPER_ID_OULTRA29,
@@ -10,11 +10,11 @@ import {
   type BarisKalkulasiRabOultra29,
   type ItemRabInputOultra29,
   type MetadataKontrakOultra29,
-} from "./laporanSharedOultra29";
+} from "./laporanShared";
 import {
-  useLaporanRabProgressOultra29,
+  useLaporanRabProgress,
   type RiwayatMingguSelesaiOultra29,
-} from "../../composables/useLaporanRabProgressOultra29";
+} from "../../composables/useLaporanRabProgress";
 
 export type {
   BarisKalkulasiRabOultra29,
@@ -53,7 +53,7 @@ const {
   bukaArsipMinggu,
   tambahBaris,
   hapusBaris,
-} = useLaporanRabProgressOultra29(computed(() => props));
+} = useLaporanRabProgress(computed(() => props));
 
 watch(
   [barisKalkulasi, metadata, totalNilaiKontrak],
@@ -102,7 +102,6 @@ onMounted(() => void muatRabDariServer());
 
 <template>
   <div
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="border border-slate-300 rounded-[4px] bg-slate-50/70 p-4 space-y-4 text-xs"
   >
     <div
@@ -164,8 +163,8 @@ onMounted(() => void muatRabDariServer());
       {{ errorRab }}
     </div>
 
-    <RabMetadataFormOultra29 :metadata="metadata" />
-    <RabItemTableOultra29
+    <RabMetadataForm :metadata="metadata" />
+    <RabItemTable
       :items="items"
       :baris-kalkulasi="barisKalkulasi"
       :total-nilai-kontrak="totalNilaiKontrak"

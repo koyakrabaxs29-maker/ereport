@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/akun/TabelDaftarAkunSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkunOultra29';
+import { DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkun';
 
 defineProps<{
   loading: boolean;
@@ -13,7 +13,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="overflow-x-auto border border-slate-200">
+  <div class="overflow-x-auto border border-slate-200">
     <table class="w-full text-left text-xs border-collapse">
       <thead class="bg-slate-100 text-slate-800 uppercase font-bold border-b border-slate-200">
         <tr>

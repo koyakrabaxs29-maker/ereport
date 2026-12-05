@@ -43,7 +43,6 @@ const labelPeranTampil = computed(() => {
 
 <template>
   <section
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="print:hidden w-full border-y border-sky-200 bg-gradient-to-r from-sky-50/90 via-white to-blue-50/70 px-5 py-4 sm:px-8 space-y-3"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">

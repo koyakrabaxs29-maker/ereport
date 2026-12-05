@@ -94,7 +94,6 @@ function handleLogoutBurger() {
 
 <template>
   <header
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="sticky top-0 left-0 right-0 z-50 w-full max-w-full bg-gradient-to-r from-slate-950 via-sky-900 to-teal-800 text-white shadow-lg transition-shadow duration-300"
     :class="isScrolled ? 'shadow-xl' : 'shadow-lg'"
   >

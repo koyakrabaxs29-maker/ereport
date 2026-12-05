@@ -4,21 +4,21 @@ import { computed } from "vue";
 import type {
   ItemDokumentasiOultra29,
   JenisTemplateLaporanDPUPR,
-} from "../../composables/useFormLaporanOultra29";
-import { usePrintLaporanOultra29 } from "../../composables/usePrintLaporanOultra29";
-import PrintDokumentasiLampiranOultra29 from "./PrintDokumentasiLampiranOultra29.vue";
-import PrintHeaderMetadataOultra29 from "./PrintHeaderMetadataOultra29.vue";
-import PrintLaporanBulananOultra29 from "./PrintLaporanBulananOultra29.vue";
-import PrintLaporanHarianOultra29 from "./PrintLaporanHarianOultra29.vue";
-import PrintTabelKemajuanOultra29 from "./PrintTabelKemajuanOultra29.vue";
-import PrintTabelTenagaKerjaOultra29 from "./PrintTabelTenagaKerjaOultra29.vue";
-import PrintTandaTanganOultra29 from "./PrintTandaTanganOultra29.vue";
-import PrintTimeScheduleOultra29 from "./PrintTimeScheduleOultra29.vue";
+} from "../../composables/useFormLaporan";
+import { usePrintLaporan } from "../../composables/usePrintLaporan";
+import PrintDokumentasiLampiran from "./PrintDokumentasiLampiran.vue";
+import PrintHeaderMetadata from "./PrintHeaderMetadata.vue";
+import PrintLaporanBulanan from "./PrintLaporanBulanan.vue";
+import PrintLaporanHarian from "./PrintLaporanHarian.vue";
+import PrintTabelKemajuan from "./PrintTabelKemajuan.vue";
+import PrintTabelTenagaKerja from "./PrintTabelTenagaKerja.vue";
+import PrintTandaTangan from "./PrintTandaTangan.vue";
+import PrintTimeSchedule from "./PrintTimeSchedule.vue";
 import {
   DEVELOPER_ID_OULTRA29,
   type BarisKalkulasiRabOultra29,
   type MetadataKontrakOultra29,
-} from "./laporanSharedOultra29";
+} from "./laporanShared";
 
 export interface DetailLaporanHarianOultra29 {
   catatanHariIni?: string;
@@ -106,11 +106,11 @@ const judulDokumenAktif = computed(() => {
   );
 });
 
-const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
+const { cetakDokumenLaporan } = usePrintLaporan(isTimeSchedule);
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="space-y-3">
+  <div class="space-y-3">
     <div
       :class="[
         'w-full mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-800 text-white rounded-[4px] shadow-sm print:hidden',
@@ -134,7 +134,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         isTimeSchedule ? 'max-w-[13in]' : 'max-w-[8.5in]',
       ]"
     >
-      <PrintLaporanHarianOultra29
+      <PrintLaporanHarian
         v-if="isFormatLaporanHarian"
         :judul-dokumen-aktif="judulDokumenAktif"
         :form="form"
@@ -144,7 +144,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         :detail-laporan-harian="detailLaporanHarian"
       />
 
-      <PrintLaporanBulananOultra29
+      <PrintLaporanBulanan
         v-else-if="form.jenisTemplate === 'LAPORAN_BULANAN'"
         :form="form"
         :info-bidang-aktif="infoBidangAktif"
@@ -153,7 +153,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         :data-bulanan="dataBulanan"
       />
 
-      <PrintTimeScheduleOultra29
+      <PrintTimeSchedule
         v-else-if="isTimeSchedule"
         :form="form"
         :info-bidang-aktif="infoBidangAktif"
@@ -163,7 +163,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
       />
 
       <template v-else>
-        <PrintHeaderMetadataOultra29
+        <PrintHeaderMetadata
           :judul-dokumen="judulDokumenAktif"
           :nama-paket-fallback="form.namaPaket"
           :tanggal-laporan-fallback="form.tanggalLaporan"
@@ -172,15 +172,15 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
           :longitude="form.longitude"
           :metadata-kontrak="metadataKontrak"
         />
-        <PrintTabelKemajuanOultra29
+        <PrintTabelKemajuan
           v-if="!isFormatTenagaKerja"
           :baris-rab-cetak="barisRabCetak"
         />
-        <PrintTabelTenagaKerjaOultra29
+        <PrintTabelTenagaKerja
           v-else
           :daftar-tenaga="detailTenagaBahanAlat?.daftarTenaga || []"
         />
-        <PrintTandaTanganOultra29
+        <PrintTandaTangan
           :metadata-kontrak="metadataKontrak"
           :default-nama-pptk="infoBidangAktif.kepalaBidang"
           :default-nip-pptk="infoBidangAktif.nipKabid"
@@ -189,7 +189,7 @@ const { cetakDokumenLaporan } = usePrintLaporanOultra29(isTimeSchedule);
         />
       </template>
 
-      <PrintDokumentasiLampiranOultra29
+      <PrintDokumentasiLampiran
         :dokumentasi-list="dokumentasiList"
         :resolve-url-gambar="resolveUrlGambar"
       />

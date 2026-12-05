@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/akun/ModalKelolaAkunPopup.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DAFTAR_BIDANG_AKUN, DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkunOultra29';
+import { DAFTAR_BIDANG_AKUN, DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkun';
 
 defineProps<{
   popupAkunTerpilih: any | null;
@@ -31,7 +31,6 @@ const emit = defineEmits<{
 <template>
   <div
     v-if="popupAkunTerpilih"
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4"
   >
     <!-- TAMPILAN 1: MENU PILIHAN EDIT / DELETE / CANCEL -->

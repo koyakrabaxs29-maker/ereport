@@ -279,7 +279,7 @@ watch(
 </script>
 
 <template>
-  <div :data-dev-id="'Oultra29'" class="border border-slate-300 rounded-[4px] bg-white p-4 space-y-4 text-xs text-slate-900">
+  <div class="border border-slate-300 rounded-[4px] bg-white p-4 space-y-4 text-xs text-slate-900">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-2.5">
       <div>
         <span class="text-[11px] font-mono uppercase font-bold text-blue-900">Format Standar • FRM-DPUPR-KRM-03</span>
@@ -311,7 +311,7 @@ watch(
               </div>
     </div>
 
-    <div :data-dev-id="'Oultra29'" class="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700">
+    <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700">
       <div>
         <span class="font-semibold text-slate-900">Data pekerjaan & tanggal otomatis dari input PPK/Paket:</span>
         <span class="ml-1 font-medium text-blue-900">{{ pekerjaan || '-' }}</span>

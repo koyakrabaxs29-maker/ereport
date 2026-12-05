@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/verifikasi/VerifikasiPreviewFotoModal.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DEVELOPER_ID_OULTRA29 } from "../../composables/useVerifikasiPptkOultra29";
+import { DEVELOPER_ID_OULTRA29 } from "../../composables/useVerifikasiPptk";
 
 defineProps<{
   fotoPreviewUrl: string;
@@ -15,7 +15,6 @@ const emit = defineEmits<{
 <template>
   <div
     v-if="fotoPreviewUrl"
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
     @click.self="emit('tutup')"
   >

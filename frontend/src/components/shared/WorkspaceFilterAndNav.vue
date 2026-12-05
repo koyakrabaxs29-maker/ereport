@@ -99,7 +99,7 @@ function kelasBadgeAlur(status: "ACC" | "REVISI" | "MENUNGGU"): string {
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="w-full space-y-4">
+  <div class="w-full space-y-4">
     <!-- Bilah Filter Bidang Teknis Full-Width -->
     <section
       class="w-full border-y border-slate-200 bg-white px-5 py-3.5 sm:px-8 space-y-2.5"

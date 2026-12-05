@@ -115,7 +115,7 @@ export function useAuthStoreOultra29() {
         token = `penyedia-jasa-session-Oultra29-${Date.now()}`;
       }
       const userPenyedia = {
-        id: 'penyedia-jasa-Oultra29',
+        id: 'penyedia-jasa',
         namaLengkap: namaPenyedia,
         nama: namaPenyedia,
         role: 'PENYEDIA_JASA',

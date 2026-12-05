@@ -3,8 +3,8 @@
 <script setup lang="ts">
 import {
   DEVELOPER_ID_OULTRA29,
-  useManajemenAkunOultra29,
-} from "../../composables/useManajemenAkunOultra29";
+  useManajemenAkun,
+} from "../../composables/useManajemenAkun";
 import FormRegistrasiAkunSection from "../akun/FormRegistrasiAkunSection.vue";
 import TabelDaftarAkunSection from "../akun/TabelDaftarAkunSection.vue";
 import ModalKelolaAkunPopup from "../akun/ModalKelolaAkunPopup.vue";
@@ -29,13 +29,12 @@ const {
   daftarkanAkunBaru,
   simpanPerubahanAkun,
   hapusAkunTerpilih,
-} = useManajemenAkunOultra29();
+} = useManajemenAkun();
 </script>
 
 <template>
   <section
     v-if="bolehKelolaAkun"
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full box-border bg-white border-y border-slate-200 px-8 py-6 space-y-6"
   >
     <div

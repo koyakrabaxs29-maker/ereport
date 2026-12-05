@@ -8,7 +8,7 @@ import '@fastify/jwt';
 import { PeranPengguna, KodeBidang } from '@prisma/client';
 
 export interface JwtUserPayload {
-  // Properti standar oultra29-auth.guard.ts
+  // Properti standar auth.guard.ts
   sub: string;
   nip?: string | null;
   role: string;

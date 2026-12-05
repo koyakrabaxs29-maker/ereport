@@ -1,7 +1,7 @@
 <!-- File: frontend/src/components/laporan/LaporanDokumentasiSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
 import { ref } from "vue";
-import type { ItemDokumentasiOultra29 } from "../../composables/useFormLaporanOultra29";
+import type { ItemDokumentasiOultra29 } from "../../composables/useFormLaporan";
 
 const DEVELOPER_ID_OULTRA29 = "Oultra29";
 
@@ -37,7 +37,7 @@ function handleFileChange(event: Event) {
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="border-t border-slate-200 pt-4 space-y-3">
+  <div class="border-t border-slate-200 pt-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-sm font-extrabold text-slate-900">

@@ -3,11 +3,11 @@
 <script setup lang="ts">
 import {
   DEVELOPER_ID_OULTRA29,
-  useVerifikasiPptkOultra29,
+  useVerifikasiPptk,
   type ItemDokumentasiLaporan,
   type ItemLaporanVerifikasi,
   type VerifikasiPropsOultra29,
-} from "../../composables/useVerifikasiPptkOultra29";
+} from "../../composables/useVerifikasiPptk";
 import VerifikasiHeaderFilterSection from "../verifikasi/VerifikasiHeaderFilterSection.vue";
 import VerifikasiKartuLaporanItem from "../verifikasi/VerifikasiKartuLaporanItem.vue";
 import VerifikasiPreviewFotoModal from "../verifikasi/VerifikasiPreviewFotoModal.vue";
@@ -55,12 +55,11 @@ const {
   kirimAksiVerifikasi,
   bukaPreviewFoto,
   tutupPreviewFoto,
-} = useVerifikasiPptkOultra29(props, (payload) => emit("verifikasi", payload));
+} = useVerifikasiPptk(props, (payload) => emit("verifikasi", payload));
 </script>
 
 <template>
   <section
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="rounded-none border-x-0 border border-slate-200 bg-white shadow-sm overflow-hidden"
   >
     <VerifikasiHeaderFilterSection

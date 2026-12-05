@@ -42,7 +42,6 @@ const menuBawah = computed(() => {
   <nav
     class="o29-mobile-nav"
     aria-label="Navigasi utama layar ponsel"
-    data-developer-id="Oultra29"
   >
     <button
       v-for="item in menuBawah"

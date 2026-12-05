@@ -3,8 +3,8 @@
 <script setup lang="ts">
 import {
   DEVELOPER_ID_OULTRA29,
-  useModulPpkOultra29,
-} from "../../composables/useModulPpkOultra29";
+  useModulPpk,
+} from "../../composables/useModulPpk";
 import PpkRingkasanKontrakSection from "../ppk/PpkRingkasanKontrakSection.vue";
 import PpkFinalApprovalSection from "../ppk/PpkFinalApprovalSection.vue";
 
@@ -32,13 +32,12 @@ const {
   nonaktifkanAkunPembantuPptk,
   prosesApprovalAkhirPpk,
   formatRupiah,
-} = useModulPpkOultra29(() => emit("updated"));
+} = useModulPpk(() => emit("updated"));
 </script>
 
 <template>
   <section
     v-if="authStore.isAuthenticated.value"
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full box-border bg-white border-y border-slate-200 px-8 py-6 space-y-6"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">

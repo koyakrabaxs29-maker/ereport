@@ -1,6 +1,6 @@
 // File: backend/src/modules/laporan/laporan.helpers.ts
 // Developer ID: Oultra29 | Tipe & Helper Murni Modul Laporan DPUPR Karimun
-import type { HasilRantaiIdOultra29 } from '../../security/oultra29-chain-id.strong';
+import type { HasilRantaiIdOultra29 } from '../../security/chain-id.strong';
 
 export const JENIS_TEMPLATE_LAPORAN_OULTRA29 = [
   'LAPORAN_HARIAN',

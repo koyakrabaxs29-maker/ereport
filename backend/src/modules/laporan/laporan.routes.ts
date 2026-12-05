@@ -6,7 +6,7 @@ import {
   type StatusVerifikasiPrisma,
 } from './laporan.service';
 import { LaporanControllerOultra29 } from './laporan.controller';
-import { buatGuardJwtDanRbacOultra29 } from '../../security/oultra29-auth.guard';
+import { buatGuardJwtDanRbacOultra29 } from '../../security/auth.guard';
 
 type KodeBidangValid = 'BM' | 'BK' | 'CK' | 'SDA' | 'TR';
 const KODE_BIDANG_SET = new Set<KodeBidangValid>(['BM', 'BK', 'CK', 'SDA', 'TR']);

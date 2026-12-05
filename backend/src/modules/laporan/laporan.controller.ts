@@ -104,7 +104,7 @@ function normalisasiPayloadLaporanOultra29(rawBody: unknown): Record<string, unk
     paketId = kodeBidang === 'SDA' ? 'SDA-2026-001' : paketId;
   }
 
-  // Normalisasi angka progres (mendukung format useFormLaporanOultra29 maupun kanonik)
+  // Normalisasi angka progres (mendukung format useFormLaporan maupun kanonik)
   const progresRealisasi = Number(
     src.progresRealisasiPersen ?? src.progresFisik ?? 0,
   );

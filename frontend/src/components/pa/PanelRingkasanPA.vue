@@ -17,7 +17,6 @@ const DAFTAR_BIDANG_MAKRO = [
 
 <template>
   <section
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full box-border bg-white border-y border-slate-200 px-8 py-6 space-y-5"
   >
     <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-3">

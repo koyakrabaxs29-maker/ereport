@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/paket/FormPenugasanPengawasSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DEVELOPER_ID_OULTRA29 } from "../../composables/useInputPaketOultra29";
+import { DEVELOPER_ID_OULTRA29 } from "../../composables/useInputPaket";
 
 defineProps<{
   formPenugasanLapangan: {
@@ -20,7 +20,6 @@ const emit = defineEmits<{
 
 <template>
   <form
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     @submit.prevent="emit('submit')"
     class="bg-amber-50/70 border border-amber-200 p-5 space-y-4 text-xs"
   >

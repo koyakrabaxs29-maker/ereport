@@ -3,7 +3,7 @@
 import {
   DEVELOPER_ID_OULTRA29,
   type ItemLaporanVerifikasi,
-} from "../../composables/useVerifikasiPptkOultra29";
+} from "../../composables/useVerifikasiPptk";
 
 type FilterTabType = "SEMUA" | "MENUNGGU" | "DISETUJUI" | "REVISI";
 
@@ -24,7 +24,6 @@ const emit = defineEmits<{
 
 <template>
   <div
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 px-6 py-5 text-white"
   >
     <div

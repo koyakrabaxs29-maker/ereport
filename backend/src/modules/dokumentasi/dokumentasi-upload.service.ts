@@ -4,7 +4,7 @@ import { extname, join, resolve } from 'node:path';
 import {
   buatNodeRantaiKuatOultra29,
   type HasilRantaiIdOultra29,
-} from '../../security/oultra29-chain-id.strong';
+} from '../../security/chain-id.strong';
 
 export type KodeBidangUploadOultra29 = 'BM' | 'BK' | 'CK' | 'SDA' | 'TR';
 

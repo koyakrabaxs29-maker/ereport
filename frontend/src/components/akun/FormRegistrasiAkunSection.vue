@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/akun/FormRegistrasiAkunSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DAFTAR_BIDANG_AKUN, DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkunOultra29';
+import { DAFTAR_BIDANG_AKUN, DEVELOPER_ID_OULTRA29 } from '../../composables/useManajemenAkun';
 
 defineProps<{
   form: {
@@ -22,7 +22,6 @@ const emit = defineEmits<{
 
 <template>
   <form
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     @submit.prevent="emit('submit')"
     class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end text-xs"
   >

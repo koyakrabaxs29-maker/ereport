@@ -12,7 +12,6 @@ defineProps<{
 
 <template>
   <section
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full px-5 sm:px-8 grid grid-cols-1 gap-4 md:grid-cols-3"
   >
     <div class="rounded-none bg-gradient-to-br from-sky-600 via-blue-600 to-indigo-700 px-6 py-5 text-white shadow-md">

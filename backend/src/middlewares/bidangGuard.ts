@@ -19,7 +19,7 @@ export interface ResolvedBidangContext {
 
 /**
  * Mengekstrak dan menormalkan konteks pengguna & bidang dari payload JWT
- * (mendukung format oultra29-auth.guard.ts maupun auth.routes.ts).
+ * (mendukung format auth.guard.ts maupun auth.routes.ts).
  */
 export async function resolveUserBidangContext(
   payload: JwtUserPayload
@@ -29,7 +29,7 @@ export async function resolveUserBidangContext(
   const kodeBidang = (payload.kodeBidang ?? payload.bidangKode ?? null) as KodeBidang | null;
   let bidangId = payload.bidangId ?? null;
 
-  // Jika token berasal dari oultra29-auth.guard.ts (hanya membawa bidangKode),
+  // Jika token berasal dari auth.guard.ts (hanya membawa bidangKode),
   // ambil bidangId dari database agar filter relasi Prisma selalu akurat.
   if (!bidangId && kodeBidang) {
     const bidang = await prisma.bidangUnit.findUnique({

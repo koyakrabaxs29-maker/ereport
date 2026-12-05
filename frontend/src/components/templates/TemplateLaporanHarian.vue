@@ -3,10 +3,10 @@
 <script setup>
 import {
   DEVELOPER_ID_OULTRA29,
-  useTemplateLaporanHarianOultra29,
-} from '../../composables/useTemplateLaporanHarianOultra29';
-import LaporanHarianFormOultra29 from './LaporanHarianFormOultra29.vue';
-import LaporanHarianPreviewOultra29 from './LaporanHarianPreviewOultra29.vue';
+  useTemplateLaporanHarian,
+} from '../../composables/useTemplateLaporanHarian';
+import LaporanHarianForm from './LaporanHarianForm.vue';
+import LaporanHarianPreview from './LaporanHarianPreview.vue';
 
 const props = defineProps({
   paket: { type: Object, required: true },
@@ -26,11 +26,11 @@ const {
   tambahBarisBahan,
   cetakDokumenHarian,
   submitHarian,
-} = useTemplateLaporanHarianOultra29(props, emit);
+} = useTemplateLaporanHarian(props, emit);
 </script>
 
 <template>
-  <section :data-dev-id="DEVELOPER_ID_OULTRA29" class="lh-wrap">
+  <section class="lh-wrap">
     <div class="lh-toolbar print:hidden">
       <div class="lh-toolbar-title">
         <span class="lh-badge">LAPORAN HARIAN</span>
@@ -60,7 +60,7 @@ const {
     </div>
 
     <!-- Mode Form Isian Pembantu PPTK -->
-    <LaporanHarianFormOultra29
+    <LaporanHarianForm
       v-if="bisaInput && modeTampilan === 'FORM'"
       :form="form"
       :total-tenaga-kerja="totalTenagaKerja"
@@ -69,7 +69,7 @@ const {
     />
 
     <!-- Mode Pratinjau & Cetak Resmi Sesuai Format Laporan Harian -->
-    <LaporanHarianPreviewOultra29
+    <LaporanHarianPreview
       v-else
       :form="form"
       :baris-uraian-pekerjaan="barisUraianPekerjaan"

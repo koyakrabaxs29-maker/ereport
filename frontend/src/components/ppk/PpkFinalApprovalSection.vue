@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/ppk/PpkFinalApprovalSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DEVELOPER_ID_OULTRA29 } from "../../composables/useModulPpkOultra29";
+import { DEVELOPER_ID_OULTRA29 } from "../../composables/useModulPpk";
 
 defineProps<{
   laporanMenungguApprovalPpk: any[];
@@ -15,7 +15,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="space-y-4">
+  <div class="space-y-4">
     <div class="border-b border-slate-200 pb-2">
       <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">
         Antrean Pengesahan Akhir Laporan (Lolos Verifikasi PPTK)

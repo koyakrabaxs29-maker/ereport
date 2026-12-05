@@ -5,7 +5,7 @@
 import {
   buatNodeRantaiKuatOultra29,
   type HasilRantaiIdOultra29,
-} from '../../security/oultra29-chain-id.strong';
+} from '../../security/chain-id.strong';
 import type {
   StatusVerifikasiPrisma,
   VerifikasiBerjenjangInput,

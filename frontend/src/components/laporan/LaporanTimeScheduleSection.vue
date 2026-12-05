@@ -3,15 +3,15 @@
 import {
   DEVELOPER_ID_OULTRA29,
   formatAngkaOultra29,
-} from "./laporanSharedOultra29";
+} from "./laporanShared";
 import {
   mingguRomawi,
   romawiBulan,
   segmenSkalaKurvaOultra29,
-  useLaporanTimeScheduleOultra29,
+  useLaporanTimeSchedule,
   type BarisTimeScheduleOultra29,
   type DataTimeScheduleOultra29,
-} from "../../composables/useLaporanTimeScheduleOultra29";
+} from "../../composables/useLaporanTimeSchedule";
 
 export type { BarisTimeScheduleOultra29, DataTimeScheduleOultra29 };
 
@@ -72,11 +72,10 @@ const {
   hapusBulanKolomOultra29,
   tabelKurvaBoxRefOultra29,
   skalaKurvaTicksOultra29,
-} = useLaporanTimeScheduleOultra29(props, emit);
+} = useLaporanTimeSchedule(props, emit);
 </script>
 <template>
   <div
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="border-0 bg-white/95 p-2 text-xs text-slate-900 space-y-1"
   >
     <div
@@ -99,7 +98,6 @@ const {
     </div>
 
     <div
-      :data-dev-id="DEVELOPER_ID_OULTRA29"
       class="overflow-x-auto rounded-xl bg-slate-50/70 border-y border-slate-200/80 px-3 py-2.5 text-[11px] tabular-nums"
     >
       <div class="flex items-stretch gap-3 min-w-max">

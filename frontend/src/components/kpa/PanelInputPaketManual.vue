@@ -3,8 +3,8 @@
 <script setup lang="ts">
 import {
   DEVELOPER_ID_OULTRA29,
-  useInputPaketOultra29,
-} from "../../composables/useInputPaketOultra29";
+  useInputPaket,
+} from "../../composables/useInputPaket";
 import FormInputPekerjaanKpaSection from "../paket/FormInputPekerjaanKpaSection.vue";
 import FormPenugasanPengawasSection from "../paket/FormPenugasanPengawasSection.vue";
 import TabelDaftarPaketSection from "../paket/TabelDaftarPaketSection.vue";
@@ -29,13 +29,12 @@ const {
   daftarPaketTanggungJawab,
   simpanPekerjaanKpa,
   tetapkanPengawasLapangan,
-} = useInputPaketOultra29(() => emit("paket-updated"));
+} = useInputPaket(() => emit("paket-updated"));
 </script>
 
 <template>
   <section
     v-if="authStore.isAuthenticated.value"
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full box-border bg-white border-y border-slate-200 px-8 py-6 space-y-6"
   >
     <div

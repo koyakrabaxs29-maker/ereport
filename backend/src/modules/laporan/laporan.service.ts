@@ -10,7 +10,7 @@ import type { PrismaClient } from '@prisma/client';
 import {
   buatNodeRantaiKuatOultra29,
   type HasilRantaiIdOultra29,
-} from '../../security/oultra29-chain-id.strong';
+} from '../../security/chain-id.strong';
 import { pushProgresKeSipekakOultra29 } from '../sipekak-integration/sipekak-progress-push.service';
 import {
   JENIS_TEMPLATE_LAPORAN_OULTRA29,

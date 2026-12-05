@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 // ============================================================================
 
 import { PrismaClient } from '@prisma/client';
-import { buatNodeRantaiKuatOultra29 } from '../../security/oultra29-chain-id.strong';
+import { buatNodeRantaiKuatOultra29 } from '../../security/chain-id.strong';
 
 export interface InputItemRabOultra29 {
   urutan?: number;

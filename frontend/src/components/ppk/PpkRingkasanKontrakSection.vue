@@ -1,6 +1,6 @@
 <!-- File: frontend/src/components/ppk/PpkRingkasanKontrakSection.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { DEVELOPER_ID_OULTRA29 } from "../../composables/useModulPpkOultra29";
+import { DEVELOPER_ID_OULTRA29 } from "../../composables/useModulPpk";
 
 defineProps<{
   daftarPaketPpk: any[];
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="space-y-6">
+  <div class="space-y-6">
     <!-- Metrik Kontrak & Approval PPK -->
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div class="rounded-[4px] border border-slate-200 bg-slate-50 p-4">

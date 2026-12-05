@@ -2,13 +2,13 @@
 <script setup lang="ts">
 import ChainBadgeIndicator from "../shared/ChainBadgeIndicator.vue";
 import LaporanPrintPreviewSection from "../laporan/LaporanPrintPreviewSection.vue";
-import VerifikasiKartuDokumentasiOultra29 from "./VerifikasiKartuDokumentasiOultra29.vue";
-import { useVerifikasiKartuLaporanItemOultra29 } from "../../composables/useVerifikasiKartuLaporanItemOultra29";
+import VerifikasiKartuDokumentasi from "./VerifikasiKartuDokumentasi.vue";
+import { useVerifikasiKartuLaporanItem } from "../../composables/useVerifikasiKartuLaporanItem";
 import {
   DEVELOPER_ID_OULTRA29,
   type ItemDokumentasiLaporan,
   type ItemLaporanVerifikasi,
-} from "../../composables/useVerifikasiPptkOultra29";
+} from "../../composables/useVerifikasiPptk";
 
 const props = defineProps<{
   lap: ItemLaporanVerifikasi;
@@ -39,12 +39,11 @@ const {
   detailHarianFormat,
   dataBulananFormat,
   resolveUrlGambarFormat,
-} = useVerifikasiKartuLaporanItemOultra29(props);
+} = useVerifikasiKartuLaporanItem(props);
 </script>
 
 <template>
   <article
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="rounded-xl border border-slate-200 bg-slate-50/60 p-5 shadow-xs transition hover:border-sky-300"
   >
     <!-- Baris Atas: Identitas Laporan & Status -->
@@ -94,7 +93,7 @@ const {
       </div>
     </div>
 
-    <!-- Indikator Alur TTE Berjenjang Laporan Harian (Oultra29) -->
+    <!-- Indikator Alur TTE Berjenjang Laporan Harian -->
     <div
       class="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px]"
     >
@@ -188,7 +187,7 @@ const {
       </div>
     </div>
 
-    <!-- Toggle & Lembar Format Laporan Kontraktor (Oultra29) -->
+    <!-- Toggle & Lembar Format Laporan Kontraktor -->
     <div class="mt-3 flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2">
       <span class="text-xs font-bold text-sky-950">
         Format Lembar Laporan Kontraktor ({{ formKontraktor.jenisTemplate }}) — Realisasi {{ formKontraktor.progresFisik.toFixed(2) }}%
@@ -239,7 +238,7 @@ const {
     </div>
 
     <!-- Galeri Dokumentasi Lapangan -->
-    <VerifikasiKartuDokumentasiOultra29
+    <VerifikasiKartuDokumentasi
       :dokumentasi="lap.dokumentasi || []"
       :resolve-url-foto="resolveUrlFoto"
       @buka-foto="emit('buka-foto', $event)"

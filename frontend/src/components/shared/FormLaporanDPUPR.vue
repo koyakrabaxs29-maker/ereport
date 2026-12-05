@@ -1,23 +1,23 @@
 <!-- File: frontend/src/components/FormLaporanDPUPR.vue -->
 <!-- Developer ID: Oultra29 | Komponen Induk Form Laporan Pekerjaan DPUPR Kabupaten Karimun -->
 <script setup lang="ts">
-import { usePayloadGabunganFormLaporanOultra29 } from "./payloadGabunganFormLaporanOultra29";
-import BagianIdentitasKontrakFormOultra29 from "./BagianIdentitasKontrakFormOultra29.vue";
-import HeaderFormLaporanOultra29 from "./HeaderFormLaporanOultra29.vue";
-import { useStateHarianFormLaporanOultra29 } from "../../composables/stateHarianFormLaporanOultra29";
+import { usePayloadGabunganFormLaporanOultra29 } from "./payloadGabunganFormLaporan";
+import BagianIdentitasKontrakForm from "./BagianIdentitasKontrakForm.vue";
+import HeaderFormLaporan from "./HeaderFormLaporan.vue";
+import { useStateHarianFormLaporanOultra29 } from "../../composables/stateHarianFormLaporan";
 import { computed, reactive, ref , watch } from "vue";
 import {
   DEVELOPER_ID_OULTRA29,
   DAFTAR_BIDANG_LAPORAN,
   DAFTAR_TEMPLATE_LAPORAN,
-  useFormLaporanOultra29,
+  useFormLaporan,
   type KodeBidangDPUPR,
-} from "../../composables/useFormLaporanOultra29";
+} from "../../composables/useFormLaporan";
 import LaporanDokumentasiSection from "../laporan/LaporanDokumentasiSection.vue";
 import LaporanRabProgressSection from "../laporan/LaporanRabProgressSection.vue";
 import LaporanTenagaKerjaSection from "../laporan/LaporanTenagaKerjaSection.vue";
 import LaporanTimeScheduleSection from "../laporan/LaporanTimeScheduleSection.vue";
-import FormLaporanRincianHarianOultra29 from "./FormLaporanRincianHarianOultra29.vue";
+import FormLaporanRincianHarian from "./FormLaporanRincianHarian.vue";
 import LaporanPrintPreviewSection from "../laporan/LaporanPrintPreviewSection.vue";
 import LaporanBulananSection from "../laporan/LaporanBulananSection.vue";
 import {
@@ -26,7 +26,7 @@ import {
   tambahSatuHariKalenderOultra29,
   useJadwalTimeScheduleDpuprOultra29,
   useRingkasanBulananDpuprOultra29,
-} from "../../composables/useFormLaporanDpuprOultra29";
+} from "../../composables/useFormLaporanDpupr";
 
 interface Props {
   apiBaseUrl?: string;
@@ -75,7 +75,7 @@ const {
   metadataKontrak,
   detailTenagaBahanAlat,
   cetakDokumenResmi,
-} = useFormLaporanOultra29(props, (payload) => emit("submitted", payload));
+} = useFormLaporan(props, (payload) => emit("submitted", payload));
 
 const isLanjutHariBerikutnyaOultra29 = ref(false);
 
@@ -176,7 +176,7 @@ const {
   detailLaporanHarianGabunganOultra29,
   dataBulananGabunganOultra29,
   dataTimeScheduleGabunganOultra29,
-} = useModePayloadFormLaporanOultra29({
+} = useModePayloadFormLaporan({
   form,
   barisRabCetak,
   metadataKontrak,
@@ -195,12 +195,11 @@ const {
 });
 
 // Developer ID: Oultra29 | Composable mode & payload gabungan
-import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayloadFormLaporanOultra29";
+import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormLaporan";
 </script>
 
 <template>
   <div
-    :data-dev-id="DEVELOPER_ID_OULTRA29"
     class="w-full box-border px-0 py-6 space-y-6 overflow-x-hidden"
   >
     <!-- Panel Input Form Terintegrasi (Disembunyikan saat Cetak PDF) -->
@@ -208,7 +207,7 @@ import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayl
       class="print:hidden w-full box-border bg-white border-y border-slate-200 rounded-none shadow-sm px-8 py-6 space-y-5"
     >
       <!-- Header Aksi & Bagian 1: Pemilihan Bidang/Kategori [Oultra29] -->
-      <HeaderFormLaporanOultra29
+      <HeaderFormLaporan
         :info-template-aktif="infoTemplateAktif"
         :is-mode-laporan-harian="isModeLaporanHarian"
         :is-submitting="isSubmitting"
@@ -225,7 +224,7 @@ import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayl
       />
 
       <!-- Bagian 2-3B: Identitas Kontrak, Lokasi, Penyedia, Konsultan & Pejabat [Oultra29] -->
-      <BagianIdentitasKontrakFormOultra29
+      <BagianIdentitasKontrakForm
         :form="form"
         :pejabat-sistem-oultra29="pejabatSistemOultra29"
         :is-mode-tenaga-kerja="isModeTenagaKerja"
@@ -262,7 +261,6 @@ import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayl
       <!-- Form Laporan Bulanan Kemajuan Pekerjaan (Oultra29 - Agregasi 4/5 Minggu = 1 Bulan) -->
       <LaporanBulananSection
         v-show="isModeLaporanBulanan && !isModeLaporanHarian && !isModeTimeSchedule"
-        :data-dev-id="'Oultra29'"
         :progres-fisik="Number(form.progresFisik || 0)"
         :nama-paket="form.namaPaket"
         :lokasi-kegiatan="form.lokasiKegiatan"
@@ -278,7 +276,7 @@ import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayl
         @update:data-bulanan="(payload: any) => { bulananSyncOultra29.payload = payload; }"
       />
 
-      <!-- 4C. FORM DINAMIS: TIME SCHEDULE (Oultra29) -->
+      <!-- 4C. FORM DINAMIS: TIME SCHEDULE -->
       <LaporanTimeScheduleSection
         v-show="isModeTimeSchedule"
         :progres-fisik="Number(form.progresFisik || 0)"
@@ -295,7 +293,7 @@ import { useModePayloadFormLaporanOultra29 } from "../../composables/useModePayl
         @update:data-time-schedule="(payload: any) => { timeScheduleSyncOultra29.payload = payload; }"
       />
 
-      <FormLaporanRincianHarianOultra29
+      <FormLaporanRincianHarian
         v-model:tanggal-picker-harian="tanggalPickerHarian"
         v-model:jam-mulai-harian="jamMulaiHarian"
         v-model:jam-selesai-harian="jamSelesaiHarian"

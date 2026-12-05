@@ -14,7 +14,7 @@ import PanelManajemenAkun from '../components/kpa/PanelManajemenAkun.vue';
 import PanelInputPaketManual from '../components/kpa/PanelInputPaketManual.vue';
 import PanelRuangKendaliPPK from '../components/ppk/PanelRuangKendaliPPK.vue';
 import { computed, ref } from 'vue';
-import { useWorkspaceRoleOultra29 } from '../composables/useWorkspaceRoleOultra29';
+import { useWorkspaceRole } from '../composables/useWorkspaceRole';
 
 const DEVELOPER_ID_OULTRA29 = 'Oultra29';
 
@@ -45,7 +45,7 @@ const {
   tanganiLaporanTerkirim,
   tanganiVerifikasiPPTK,
   sinkronTabDenganNavigasiBawah,
-} = useWorkspaceRoleOultra29();
+} = useWorkspaceRole();
 
 const jenisFormPembantuPptk = ref<'HARIAN' | 'FORM_DPUPR'>('HARIAN');
 const riwayatLaporanHarianAktif = computed(() => {
@@ -64,7 +64,7 @@ const riwayatLaporanHarianAktif = computed(() => {
 </script>
 
 <template>
-  <div :data-dev-id="DEVELOPER_ID_OULTRA29" class="min-h-screen w-full pb-20">
+  <div class="min-h-screen w-full pb-20">
     <!-- Hero Banner Full-Width -->
     <RoleAdaptiveHeader
       :jumlah-notifikasi="jumlahNotifikasi"

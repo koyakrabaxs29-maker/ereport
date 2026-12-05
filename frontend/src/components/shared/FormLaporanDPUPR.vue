@@ -1,4 +1,4 @@
-﻿<!-- File: frontend/src/components/FormLaporanDPUPR.vue -->
+<!-- File: frontend/src/components/FormLaporanDPUPR.vue -->
 <!-- Developer ID: Oultra29 | Komponen Induk Form Laporan Pekerjaan DPUPR Kabupaten Karimun -->
 <script setup lang="ts">
 import { computed, reactive, ref , watch } from "vue";
@@ -217,26 +217,60 @@ const getStorageKeyTenagaKerjaOultra29 = (): string => {
   return `ereport_oultra29_tenaga_kerja_${bidang}_${paket}`;
 };
 
-const muatTemplateTenagaKerjaOultra29 = () => {
-  if (typeof window === "undefined") return;
+let sedangMemuatTenagaKerjaOultra29 = false;
+
+const simpanDraftTenagaKerjaOultra29 = (tandaiStatus = false) => {
+  if (typeof window === "undefined" || sedangMemuatTenagaKerjaOultra29) return;
   try {
-    const raw = window.localStorage.getItem(getStorageKeyTenagaKerjaOultra29());
-    tenagaKerjaHarian.splice(0, tenagaKerjaHarian.length);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      parsed.forEach((item) => {
-        const keahlian = String(item?.keahlian || "").trim();
-        if (keahlian) {
-          tenagaKerjaHarian.push({
-            keahlian,
-            jumlah: Number(item?.jumlah ?? 0) || 0,
-          });
-        }
-      });
+    const dataDraft = tenagaKerjaHarian
+      .map((item) => ({
+        keahlian: String(item.keahlian || "").trim(),
+        jumlah: Number(item.jumlah ?? 0) || 0,
+      }))
+      .filter((item) => item.keahlian.length > 0 || item.jumlah > 0);
+
+    if (dataDraft.length === 0) {
+      window.localStorage.removeItem(getStorageKeyTenagaKerjaOultra29());
+      if (tandaiStatus) statusPekerjaHarianOultra29.value = "";
+      return;
+    }
+
+    window.localStorage.setItem(
+      getStorageKeyTenagaKerjaOultra29(),
+      JSON.stringify(dataDraft),
+    );
+    if (tandaiStatus) {
+      statusPekerjaHarianOultra29.value = "Tersimpan otomatis";
     }
   } catch {
-    // Abaikan error storage tidak valid
+    // Abaikan error penyimpanan lokal tenaga kerja
+  }
+};
+
+const muatTemplateTenagaKerjaOultra29 = () => {
+  if (typeof window === "undefined") return;
+  sedangMemuatTenagaKerjaOultra29 = true;
+  try {
+    const raw = window.localStorage.getItem(getStorageKeyTenagaKerjaOultra29());
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      tenagaKerjaHarian.splice(0, tenagaKerjaHarian.length);
+      for (const item of parsed) {
+        const keahlian = String(item?.keahlian || "").trim();
+        const jumlah = Number(item?.jumlah ?? 0) || 0;
+        if (keahlian || jumlah > 0) {
+          tenagaKerjaHarian.push({
+            keahlian: keahlian ? keahlian.toUpperCase() : "",
+            jumlah,
+          });
+        }
+      }
+    }
+  } catch {
+    // Abaikan error parse template tenaga kerja
+  } finally {
+    sedangMemuatTenagaKerjaOultra29 = false;
   }
 };
 
@@ -346,6 +380,22 @@ watch(
   (tglForm: string) => {
     if (tglForm && tglForm !== tanggalPickerHarian.value) {
       tanggalPickerHarian.value = tglForm;
+    }
+  },
+);
+watch(
+  tenagaKerjaHarian,
+  () => {
+    simpanDraftTenagaKerjaOultra29(false);
+  },
+  { deep: true },
+);
+
+watch(
+  () => form.jenisTemplate,
+  (_baru, lama) => {
+    if (lama === "LAPORAN_HARIAN") {
+      simpanDraftTenagaKerjaOultra29(false);
     }
   },
 );

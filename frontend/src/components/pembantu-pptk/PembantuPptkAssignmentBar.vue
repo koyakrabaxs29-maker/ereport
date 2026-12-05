@@ -54,10 +54,7 @@ const labelPeranTampil = computed(() => {
           >
             {{ labelPeranTampil }} &bull; {{ bidangKode }}
           </span>
-          <span class="text-xs font-bold text-slate-700">
-            {{ namaPengguna }}
-            <span v-if="nipPengguna" class="font-mono text-slate-500">({{ nipPengguna }})</span>
-          </span>
+
         </div>
         <p class="mt-1 text-xs text-slate-600">
           Paket Aktif:

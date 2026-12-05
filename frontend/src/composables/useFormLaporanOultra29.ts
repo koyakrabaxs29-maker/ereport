@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // Sistem e-Report DPUPR Kabupaten Karimun
 // Developer Identifier : Oultra29
 // Modul                : Composable Utama Form Laporan DPUPR (Koordinator)
@@ -78,9 +78,96 @@ export function useFormLaporanOultra29(
   });
 
   // Simpan perubahan kategori/jenis template agar tidak berubah tak terduga saat refresh (Oultra29)
+  // Penyimpanan draft per kategori laporan agar isian tidak hilang saat berpindah kategori (Oultra29)
+  const draftPerKategoriOultra29 = new Map<string, Record<string, any>>();
+  let sedangMemulihkanDraftOultra29 = false;
+
+  function buatKunciDraftKategoriOultra29(templateKode: JenisTemplateLaporanDPUPR | string = form.jenisTemplate): string {
+    const paketKey = String(form.paketId || form.kodeBidang || "DEFAULT");
+    return `OULTRA29_DRAFT_LAPORAN_V1:${paketKey}:${String(templateKode || "DEFAULT")}`;
+  }
+
+  function simpanDraftKategoriOultra29(templateKode = form.jenisTemplate) {
+    if (!templateKode || sedangMemulihkanDraftOultra29) return;
+    const key = buatKunciDraftKategoriOultra29(templateKode);
+    const snapshot = {
+      nomorLaporan: form.nomorLaporan,
+      tanggalLaporan: form.tanggalLaporan,
+      lokasiKegiatan: form.lokasiKegiatan,
+      latitude: form.latitude,
+      longitude: form.longitude,
+      progresFisik: form.progresFisik,
+      realisasiKeuanganPersen: form.realisasiKeuanganPersen,
+      tenagaKerjaPria: form.tenagaKerjaPria,
+      tenagaKerjaWanita: form.tenagaKerjaWanita,
+      uraianPekerjaan: form.uraianPekerjaan,
+      kendalaDanMitigasi: form.kendalaDanMitigasi,
+      catatanEvaluasiPptk: form.catatanEvaluasiPptk,
+      nomorSpkKontrak: form.nomorSpkKontrak,
+      tanggalSpkKontrak: form.tanggalSpkKontrak,
+      namaPenyediaJasa: form.namaPenyediaJasa,
+      namaDirekturPenyedia: form.namaDirekturPenyedia,
+      namaPelaksanaTeknis: form.namaPelaksanaTeknis,
+      namaPengawasLapangan: form.namaPengawasLapangan,
+      namaKonsultanPengawas: form.namaKonsultanPengawas,
+      namaDirekturKonsultan: form.namaDirekturKonsultan,
+      namaSupervisiEngineering: form.namaSupervisiEngineering,
+      namaInspector: form.namaInspector,
+    };
+    draftPerKategoriOultra29.set(key, snapshot);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(key, JSON.stringify(snapshot));
+      } catch {
+        // Abaikan jika penyimpanan sesi penuh/diblokir
+      }
+    }
+  }
+
+  function pulihkanDraftKategoriOultra29(templateKode: string) {
+    if (!templateKode) return;
+    const key = buatKunciDraftKategoriOultra29(templateKode);
+    let snapshot = draftPerKategoriOultra29.get(key);
+    if (!snapshot && typeof window !== "undefined") {
+      try {
+        const raw = window.sessionStorage.getItem(key);
+        if (raw) snapshot = JSON.parse(raw);
+      } catch {
+        snapshot = undefined;
+      }
+    }
+    if (!snapshot) return;
+
+    sedangMemulihkanDraftOultra29 = true;
+    try {
+      Object.assign(form, snapshot);
+    } finally {
+      sedangMemulihkanDraftOultra29 = false;
+    }
+  }
+
+  function hapusDraftKategoriOultra29(templateKode = form.jenisTemplate) {
+    if (!templateKode) return;
+    const key = buatKunciDraftKategoriOultra29(templateKode);
+    draftPerKategoriOultra29.delete(key);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.removeItem(key);
+      } catch {
+        // Abaikan error penyimpanan sesi
+      }
+    }
+  }
+
   watch(
     () => form.jenisTemplate,
-    (tplBaru) => {
+    (tplBaru, tplLama) => {
+      if (tplLama && tplLama !== tplBaru) {
+        simpanDraftKategoriOultra29(tplLama);
+      }
+      if (tplBaru) {
+        pulihkanDraftKategoriOultra29(tplBaru);
+      }
       if (typeof window !== "undefined" && tplBaru) {
         try {
           window.localStorage.setItem("ereport_oultra29_jenis_template", String(tplBaru));
@@ -144,6 +231,27 @@ export function useFormLaporanOultra29(
     hapusDokumentasi,
     resolveUrlGambar,
   } = useLaporanDokumentasiOultra29(props, form, statusPesan, errorPesan);
+
+  watch(
+    () => [
+      form.nomorLaporan,
+      form.tanggalLaporan,
+      form.lokasiKegiatan,
+      form.latitude,
+      form.longitude,
+      form.progresFisik,
+      form.realisasiKeuanganPersen,
+      form.tenagaKerjaPria,
+      form.tenagaKerjaWanita,
+      form.uraianPekerjaan,
+      form.kendalaDanMitigasi,
+      form.catatanEvaluasiPptk,
+    ],
+    () => {
+      simpanDraftKategoriOultra29(form.jenisTemplate);
+    },
+    { deep: true },
+  );
 
   const infoBidangAktif = computed(() => DAFTAR_BIDANG_LAPORAN[form.kodeBidang]);
   const infoTemplateAktif = computed(
@@ -234,6 +342,7 @@ export function useFormLaporanOultra29(
         );
       }
 
+      hapusDraftKategoriOultra29(form.jenisTemplate);
       hasilTerakhir.value = dataJson;
       statusPesan.value = `Laporan ${form.nomorLaporan} berhasil dikirim & disinkronkan (${DEVELOPER_ID_OULTRA29}).`;
       onSubmitted(dataJson);

@@ -43,6 +43,16 @@ const emit = defineEmits<{
 const INACTIVE_TAB_CLASS =
   "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900";
 
+const adaLaporanTerverifikasiTte = computed(() => {
+  const list = Array.isArray(props.daftarLaporan) ? props.daftarLaporan : [];
+  return list.some((l: any) => {
+    const st = String(l?.statusVerifikasi || "").toUpperCase();
+    return (
+      ["DITINJAU_PPTK", "DISETUJUI_PPK"].includes(st) ||
+      Boolean(l?.ttePenyediaJasa || l?.tandaTanganKonsultan || l?.ttePptk || l?.ttePpk)
+    );
+  });
+});
 const daftarBadgeAlur = computed<TahapAlurBadgeNavOultra29[]>(() => {
   const list = Array.isArray(props.daftarLaporan) ? props.daftarLaporan : [];
   const adaRevisi = list.some(
@@ -145,13 +155,6 @@ function kelasBadgeAlur(status: "ACC" | "REVISI" | "MENUNGGU"): string {
               {{ pkt.kodePaket }} — {{ pkt.namaPaket }}
             </option>
           </select>
-          <button
-            type="button"
-            class="rounded-[4px] bg-sky-100 px-3 py-1.5 text-xs font-extrabold text-sky-800 hover:bg-sky-200 transition"
-            @click="emit('sinkronkan')"
-          >
-            Sinkronkan API
-          </button>
         </div>
       </div>
 
@@ -221,14 +224,24 @@ function kelasBadgeAlur(status: "ACC" | "REVISI" | "MENUNGGU"): string {
             class="rounded-lg px-3.5 py-2 text-xs font-extrabold tracking-wide transition duration-150 flex items-center gap-2 cursor-pointer sm:text-sm"
             :class="
               modeWorkspace === 'VERIFIKASI_PPTK'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100/90 text-slate-800 hover:bg-slate-200/80 hover:text-slate-950'
+                ? adaLaporanTerverifikasiTte
+                  ? 'bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-300'
+                  : 'bg-slate-900 text-white shadow-xs'
+                : adaLaporanTerverifikasiTte
+                  ? 'border border-emerald-500 bg-emerald-600 text-white shadow-2xs hover:bg-emerald-700'
+                  : 'bg-slate-100/90 text-slate-800 hover:bg-slate-200/80 hover:text-slate-950'
             "
             @click="emit('ubah-mode', 'VERIFIKASI_PPTK')"
           >
             <span
               class="h-2 w-2 rounded-full"
-              :class="modeWorkspace === 'VERIFIKASI_PPTK' ? 'bg-emerald-400 animate-pulse' : 'bg-sky-600'"
+              :class="
+                adaLaporanTerverifikasiTte
+                  ? 'bg-emerald-200 animate-pulse'
+                  : modeWorkspace === 'VERIFIKASI_PPTK'
+                    ? 'bg-emerald-400 animate-pulse'
+                    : 'bg-sky-600'
+              "
             />
             <span>Verifikasi</span>
             <span

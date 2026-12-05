@@ -53,6 +53,15 @@ const adaLaporanTerverifikasiTte = computed(() => {
     );
   });
 });
+const isKonsultanNav = computed(() => {
+  const role = String(props.peranPengguna || "").toUpperCase();
+  return (
+    role.includes("KONSULTAN") ||
+    role === "KONSULTAN_PENGAWAS" ||
+    role === "DIREKTUR_KONSULTAN_PENGAWAS"
+  );
+});
+
 const daftarBadgeAlur = computed<TahapAlurBadgeNavOultra29[]>(() => {
   const list = Array.isArray(props.daftarLaporan) ? props.daftarLaporan : [];
   const adaRevisi = list.some(
@@ -67,6 +76,42 @@ const daftarBadgeAlur = computed<TahapAlurBadgeNavOultra29[]>(() => {
   const adaTerkirim = list.some(
     (l: any) => String(l?.statusVerifikasi || "").toUpperCase() === "TERKIRIM",
   );
+  const adaDisetujui = adaDitinjauPptk || adaDisetujuiPpk;
+
+  if (isKonsultanNav.value) {
+    if (String(props.modeWorkspace || "").toUpperCase() === "INPUT_LAPORAN") {
+      return [
+        {
+          kode: "KIRIM_LAPORAN_KONSULTAN",
+          label: "Kirim Laporan",
+          status: adaTerkirim || adaDisetujui ? "ACC" : "MENUNGGU",
+        },
+        {
+          kode: "VERIFIKASI_PPTK_KONSULTAN",
+          label: "Verifikasi PPTK",
+          status: adaDitinjauPptk || adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+        },
+        {
+          kode: "VERIFIKASI_PPK_KONSULTAN",
+          label: "Verifikasi PPK",
+          status: adaDisetujuiPpk ? "ACC" : adaRevisi ? "REVISI" : "MENUNGGU",
+        },
+      ];
+    }
+
+    return [
+      {
+        kode: "REVISI_KONTRAKTOR",
+        label: "Revisi Kontraktor",
+        status: adaRevisi ? "REVISI" : "MENUNGGU",
+      },
+      {
+        kode: "DISETUJUI_KONSULTAN",
+        label: "Disetujui",
+        status: adaDisetujui ? "ACC" : "MENUNGGU",
+      },
+    ];
+  }
 
   return [
     {

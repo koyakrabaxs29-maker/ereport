@@ -1213,14 +1213,7 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
               <span>Peralatan Kerja</span>
               <textarea v-model="peralatanKerjaHarian" rows="3" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" />
             </label>
-            <label class="block text-xs font-semibold text-slate-700 space-y-1">
-              <span>Diperiksa Oleh (Inspektor / Konsultan)</span>
-              <input v-model="namaInspektorHarian" type="text" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" placeholder="Nama Lengkap Inspektor" />
-            </label>
-            <label class="block text-xs font-semibold text-slate-700 space-y-1">
-              <span>Dibuat Oleh (Pelaksana Lapangan)</span>
-              <input v-model="namaPelaksanaHarian" type="text" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" placeholder="Nama Lengkap Pelaksana Lapangan" />
-            </label>
+
           </div>
         </div>
       </div>

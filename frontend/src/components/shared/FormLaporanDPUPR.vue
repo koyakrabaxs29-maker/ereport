@@ -51,6 +51,7 @@ const {
   isSubmitting,
   statusPesan,
   errorPesan,
+  hasilTerakhir,
   infoBidangAktif,
   infoTemplateAktif,
   ambilKoordinatGps,
@@ -64,6 +65,55 @@ const {
   detailTenagaBahanAlat,
   cetakDokumenResmi,
 } = useFormLaporanOultra29(props, (payload) => emit("submitted", payload));
+
+const isLanjutHariBerikutnyaOultra29 = ref(false);
+
+const tambahSatuHariKalenderOultra29 = (tglStr: string): string => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(tglStr || "").trim());
+  if (!match) return tglStr;
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  dt.setUTCDate(dt.getUTCDate() + 1);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+const naikkanNomorLaporanOultra29 = (nomorSaatIni: string): string => {
+  const raw = String(nomorSaatIni || "").trim();
+  if (!raw) return "";
+  const match = /^(.*?)(\d+)(\D*)$/.exec(raw);
+  if (!match) return raw;
+  const [, prefix, angkaStr, suffix] = match;
+  const berikutnya = String(Number(angkaStr) + 1).padStart(angkaStr.length, "0");
+  return `${prefix}${berikutnya}${suffix}`;
+};
+
+const kirimDanLanjutHariBerikutnyaOultra29 = async () => {
+  if (isSubmitting.value || isUploadingFoto.value || isLanjutHariBerikutnyaOultra29.value) return;
+  isLanjutHariBerikutnyaOultra29.value = true;
+  try {
+    await kirimLaporanKeServer();
+    if (errorPesan.value || !hasilTerakhir.value) return;
+
+    const tglBerikutnya = tambahSatuHariKalenderOultra29(form.tanggalLaporan);
+    if (tglBerikutnya) {
+      form.tanggalLaporan = tglBerikutnya;
+      tanggalPickerHarian.value = tglBerikutnya;
+      catatanHarianKhusus.value = formatCatatanOtomatisOultra29(tglBerikutnya);
+    }
+
+    const nomorBerikutnya = naikkanNomorLaporanOultra29(form.nomorLaporan);
+    if (nomorBerikutnya) {
+      form.nomorLaporan = nomorBerikutnya;
+    }
+
+    simpanDraftTenagaKerjaOultra29(false);
+    statusPesan.value = `Laporan tersimpan. Form dilanjutkan ke tanggal ${form.tanggalLaporan} (${DEVELOPER_ID_OULTRA29}).`;
+  } finally {
+    isLanjutHariBerikutnyaOultra29.value = false;
+  }
+};
 
 const pejabatSistemOultra29 = computed(() => {
   const pkt = (props.paketAktif || {}) as Record<string, any>;
@@ -623,8 +673,17 @@ const _jadwalTimeScheduleComputedOultra29 = computed(() => {
         </div>
         <div class="flex items-center gap-2">
           <button
+            v-if="isModeLaporanHarian"
             type="button"
-            :disabled="isSubmitting || isUploadingFoto"
+            :disabled="isSubmitting || isUploadingFoto || isLanjutHariBerikutnyaOultra29"
+            @click="kirimDanLanjutHariBerikutnyaOultra29"
+            class="px-3.5 py-2 rounded-[4px] border border-emerald-500/40 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
+          >
+            {{ isLanjutHariBerikutnyaOultra29 ? "Memproses..." : "Kirim & Lanjut Hari Berikutnya" }}
+          </button>
+          <button
+            type="button"
+            :disabled="isSubmitting || isUploadingFoto || isLanjutHariBerikutnyaOultra29"
             @click="kirimLaporanKeServer"
             class="px-4 py-2 rounded-[4px] border border-blue-400/40 bg-blue-900/95 hover:bg-blue-800 backdrop-blur-md disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
           >

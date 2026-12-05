@@ -1,16 +1,14 @@
 <!-- File: frontend/src/components/laporan/RabItemTableOultra29.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { computed } from "vue";
 import {
-  bulatkan2DesimalOultra29,
-  bulatkanRupiahOultra29,
   DEVELOPER_ID_OULTRA29,
-  evaluasiRumusVolumeOultra29,
   formatAngkaOultra29,
   formatRupiahOultra29,
   type BarisKalkulasiRabOultra29,
   type ItemRabInputOultra29,
 } from "./laporanSharedOultra29";
+import { useRabItemTableOultra29 } from "../../composables/useRabItemTableOultra29";
 
 const props = defineProps<{
   items: ItemRabInputOultra29[];
@@ -29,100 +27,18 @@ const emit = defineEmits<{
   (e: "submit-lanjut-minggu"): void;
 }>();
 
-const draftTeks = reactive<Record<string, string>>({});
-const statusErrorRumus = reactive<Record<string, boolean>>({});
-
-const sudahSelesai100Persen = computed(
-  () => Number(props.totalBobotRealisasi || 0) >= 100,
-);
-
-const kunciSel = (
-  idx: number,
-  field: "volKontrak" | "hargaSatuan" | "mingguIni" | "mingguLalu",
-) => `${idx}-${field}`;
-
-const mulaiEditSel = (
-  idx: number,
-  field: "volKontrak" | "hargaSatuan" | "mingguIni" | "mingguLalu",
-) => {
-  const key = kunciSel(idx, field);
-  const item = props.items[idx];
-  if (!item) return;
-
-  if (field === "volKontrak") {
-    draftTeks[key] = item.volumeKontrak ? String(item.volumeKontrak) : "";
-  } else if (field === "hargaSatuan") {
-    draftTeks[key] = item.hargaSatuanKontrak
-      ? String(item.hargaSatuanKontrak)
-      : "";
-  } else if (field === "mingguIni") {
-    draftTeks[key] =
-      item.rumusMingguIni ||
-      (item.volumeMingguIni ? String(item.volumeMingguIni) : "");
-  } else if (field === "mingguLalu") {
-    draftTeks[key] =
-      item.rumusMingguLalu ||
-      (item.volumeMingguLalu ? String(item.volumeMingguLalu) : "");
-  }
-};
-
-const selesaiEditSel = (
-  idx: number,
-  field: "volKontrak" | "hargaSatuan" | "mingguIni" | "mingguLalu",
-) => {
-  const key = kunciSel(idx, field);
-  const item = props.items[idx];
-  const raw = draftTeks[key];
-  delete draftTeks[key];
-
-  if (!item || raw === undefined) return;
-
-  if (field === "volKontrak") {
-    const parsed = parseFloat(raw.replace(/,/g, "."));
-    item.volumeKontrak = Number.isFinite(parsed)
-      ? bulatkan2DesimalOultra29(Math.max(0, parsed))
-      : 0;
-    return;
-  }
-
-  if (field === "hargaSatuan") {
-    const bersih = raw.replace(/[^0-9.,]/g, "").replace(/,/g, ".");
-    const parsed = parseFloat(bersih);
-    item.hargaSatuanKontrak = Number.isFinite(parsed)
-      ? bulatkanRupiahOultra29(Math.max(0, parsed))
-      : 0;
-    return;
-  }
-
-  const hasil = evaluasiRumusVolumeOultra29(raw);
-  statusErrorRumus[key] = !hasil.valid;
-  if (hasil.valid) {
-    if (field === "mingguIni") {
-      item.volumeMingguIni = hasil.nilai;
-      item.rumusMingguIni = hasil.rumus;
-    } else {
-      item.volumeMingguLalu = hasil.nilai;
-      item.rumusMingguLalu = hasil.rumus;
-    }
-  }
-};
-
-const nilaiTampilSel = (
-  idx: number,
-  field: "volKontrak" | "hargaSatuan" | "mingguIni" | "mingguLalu",
-): string => {
-  const key = kunciSel(idx, field);
-  if (key in draftTeks) return draftTeks[key];
-  const item = props.items[idx];
-  if (!item) return "";
-
-  if (field === "volKontrak") return formatAngkaOultra29(item.volumeKontrak, 2);
-  if (field === "hargaSatuan")
-    return formatRupiahOultra29(item.hargaSatuanKontrak);
-  if (field === "mingguIni")
-    return formatAngkaOultra29(item.volumeMingguIni, 2);
-  return formatAngkaOultra29(item.volumeMingguLalu, 2);
-};
+const {
+  draftTeks,
+  statusErrorRumus,
+  sudahSelesai100Persen,
+  kunciSel,
+  mulaiEditSel,
+  selesaiEditSel,
+  nilaiTampilSel,
+} = useRabItemTableOultra29({
+  items: computed(() => props.items),
+  totalBobotRealisasi: computed(() => props.totalBobotRealisasi),
+});
 </script>
 
 <template>

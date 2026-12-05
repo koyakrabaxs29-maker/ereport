@@ -1,11 +1,12 @@
 <!-- File: frontend/src/components/laporan/PrintTimeScheduleOultra29.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
-import {  ref, computed , onMounted, onBeforeUnmount, watch } from "vue";
+import FooterTteTimeScheduleOultra29 from "./FooterTteTimeScheduleOultra29.vue";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import {
-  bulatkan2DesimalOultra29,
   DEVELOPER_ID_OULTRA29,
   formatAngkaOultra29,
 } from "./laporanSharedOultra29";
+import { usePrintTimeScheduleOultra29 } from "../../composables/usePrintTimeScheduleOultra29";
 
 const props = defineProps<{
   form: {
@@ -23,197 +24,31 @@ const props = defineProps<{
   statusVerifikasi?: string;
 }>();
 
-const rowsData = computed<any[]>(() =>
-  Array.isArray(props.dataTimeSchedule?.rows) ? props.dataTimeSchedule.rows : [],
-);
-
-const itemRowsData = computed<any[]>(() =>
-  rowsData.value.filter((r) => !r?.isHeaderDivisi),
-);
-
-const nomorBarisItem = (idx: number): string => {
-  let hit = 0;
-  for (let i = 0; i <= idx; i++) {
-    const item = rowsData.value[i];
-    if (item?.isHeaderDivisi) {
-      hit = 0;
-    } else {
-      hit += 1;
-      if (i === idx) {
-        return String(item?.nomorUrutDivisi || hit);
-      }
-    }
-  }
-  return String(idx + 1);
-};
-
-const slotAktif = computed<number>(() => {
-  if (typeof props.dataTimeSchedule?.slotAktif === "number") {
-    return Math.min(Math.max(0, totalMingguPrint.value - 1), Math.max(0, props.dataTimeSchedule.slotAktif));
-  }
-  let maxIdx = 0;
-  for (const r of itemRowsData.value) {
-    (r?.mingguPersen || []).forEach((v: any, idx: number) => {
-      if (Number(v || 0) > 0 && idx > maxIdx) maxIdx = idx;
-    });
-  }
-  return maxIdx;
-});
-
-const pelaksanaanPerMinggu = computed<number[]>(() => {
-  if (Array.isArray(props.dataTimeSchedule?.pelaksanaanPerMinggu)) {
-    return props.dataTimeSchedule.pelaksanaanPerMinggu.map((v: any) =>
-      bulatkan2DesimalOultra29(Number(v || 0)),
-    );
-  }
-  return Array.from({ length: totalMingguPrint.value }, (_, mIdx) =>
-    bulatkan2DesimalOultra29(
-      itemRowsData.value.reduce((acc, r) => acc + Number(r?.mingguPersen?.[mIdx] || 0), 0),
-    ),
-  );
-});
-
-const kumulatifPerMinggu = computed<number[]>(() => {
-  if (Array.isArray(props.dataTimeSchedule?.kumulatifPerMinggu)) {
-    return props.dataTimeSchedule.kumulatifPerMinggu.map((v: any, idx: number) =>
-      idx <= slotAktif.value ? bulatkan2DesimalOultra29(Number(v || 0)) : 0,
-    );
-  }
-  let jalan = 0;
-  return pelaksanaanPerMinggu.value.map((val, idx) => {
-    jalan = bulatkan2DesimalOultra29(jalan + Number(val || 0));
-    return idx <= slotAktif.value ? jalan : 0;
-  });
-});
-
-const totalBobotPrint = computed<number>(() => {
-  if (typeof props.dataTimeSchedule?.totalBobot === "number") {
-    return bulatkan2DesimalOultra29(Number(props.dataTimeSchedule.totalBobot || 0));
-  }
-  return bulatkan2DesimalOultra29(
-    itemRowsData.value.reduce((acc, r) => acc + Number(r?.nilaiBobot || 0), 0),
-  );
-});
-
-const romawiBulanPrint = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"] as const;
 const mingguRomawiPrint = ["I", "II", "III", "IV"] as const;
 
-const totalMingguPrint = computed<number>(() => {
-  const dariForm = Number(props.dataTimeSchedule?.totalMingguDinamis || 0);
-  if (dariForm >= 4) return Math.min(156, dariForm);
-  const dariRencana = Array.isArray(props.dataTimeSchedule?.rencanaPerMinggu)
-    ? props.dataTimeSchedule.rencanaPerMinggu.length
-    : 0;
-  if (dariRencana >= 4) return Math.min(156, dariRencana);
-  const dariPelaksanaan = Array.isArray(props.dataTimeSchedule?.pelaksanaanPerMinggu)
-    ? props.dataTimeSchedule.pelaksanaanPerMinggu.length
-    : 0;
-  return Math.max(4, Math.min(156, dariPelaksanaan || 20));
-});
-
-const bulanHeaderPrint = computed(() => {
-  const jumlahBulan = Math.max(1, Math.ceil(totalMingguPrint.value / 4));
-  return Array.from({ length: jumlahBulan }, (_, bIdx) => {
-    const sisaMinggu = totalMingguPrint.value - bIdx * 4;
-    const span = Math.max(1, Math.min(4, sisaMinggu));
-    return {
-      key: `p-bln-${bIdx + 1}`,
-      label: `BULAN ${romawiBulanPrint[bIdx] || (bIdx + 1)}`,
-      colspan: span,
-    };
-  });
-});
-
-const totalSlotPrint = computed<number>(() => totalMingguPrint.value);
-
-const adaRencanaMingguan = computed<boolean>(() =>
-  (Array.isArray(props.dataTimeSchedule?.rencanaPerMinggu) &&
-    props.dataTimeSchedule.rencanaPerMinggu.some((n: any) => Number(n || 0) > 0)) ||
-  itemRowsData.value.some(
-    (r) =>
-      Array.isArray(r?.rencanaMingguPersen) &&
-      r.rencanaMingguPersen.some((n: any) => Number(n || 0) > 0),
-  ),
-);
-
-const rencanaPerMinggu = computed<number[]>(() => {
-  const len = totalSlotPrint.value;
-  if (Array.isArray(props.dataTimeSchedule?.rencanaPerMinggu) && props.dataTimeSchedule.rencanaPerMinggu.length > 0) {
-    return Array.from({ length: len }, (_, idx) => {
-      const rawVal = Number(props.dataTimeSchedule.rencanaPerMinggu[idx] ?? 0);
-      return adaRencanaMingguan.value || idx <= slotAktif.value
-        ? bulatkan2DesimalOultra29(rawVal)
-        : 0;
-    });
-  }
-  const recItem = bulatkan2DesimalOultra29(
-    itemRowsData.value.reduce((s, r) => s + Number(r?.rencanaPersen || 0), 0),
-  );
-  return Array.from({ length: len }, (_, idx) => (idx <= slotAktif.value ? recItem : 0));
-});
-
-const deviasiPerMinggu = computed<number[]>(() =>
-  Array.from({ length: totalMingguPrint.value }, (_, idx) =>
-    idx <= slotAktif.value
-      ? bulatkan2DesimalOultra29(
-          (kumulatifPerMinggu.value[idx] || 0) - (rencanaPerMinggu.value[idx] || 0),
-        )
-      : 0,
-  ),
-);
-
-const totalPelaksanaanAkhir = computed(() =>
-  bulatkan2DesimalOultra29(
-    pelaksanaanPerMinggu.value.reduce((acc, v) => acc + Number(v || 0), 0),
-  ),
-);
-
-const totalKumulatifAkhir = computed(() =>
-  bulatkan2DesimalOultra29(kumulatifPerMinggu.value[slotAktif.value] ?? 0),
-);
-
-const totalRencanaAkhir = computed(() =>
-  bulatkan2DesimalOultra29(
-    adaRencanaMingguan.value
-      ? (rencanaPerMinggu.value[totalMingguPrint.value - 1] ?? 0)
-      : (rencanaPerMinggu.value[slotAktif.value] ?? 0),
-  ),
-);
-
-const totalDeviasiAkhir = computed(() =>
-  bulatkan2DesimalOultra29(
-    (kumulatifPerMinggu.value[slotAktif.value] ?? 0) -
-      (rencanaPerMinggu.value[slotAktif.value] ?? 0),
-  ),
-);
-
-const coordsRencana = computed(() =>
-  rencanaPerMinggu.value
-    .slice(0, adaRencanaMingguan.value ? totalMingguPrint.value : slotAktif.value + 1)
-    .map((val, idx) => {
-      const pct = Math.min(100, Math.max(0, Number(val || 0)));
-      const x = ((idx + 0.5) / Math.max(1, totalMingguPrint.value)) * 400;
-      const y = 160 - (pct / 100) * 160;
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
-    }),
-);
-
-const coordsPelaksanaan = computed(() =>
-  kumulatifPerMinggu.value.slice(0, slotAktif.value + 1).map((val, idx) => {
-    const pct = Math.min(100, Math.max(0, Number(val || 0)));
-    const x = ((idx + 0.5) / Math.max(1, totalMingguPrint.value)) * 400;
-    const y = 160 - (pct / 100) * 160;
-    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
-  }),
-);
-
-const pointsRencanaStr = computed(() =>
-  coordsRencana.value.map((p) => `${p.x},${p.y}`).join(" "),
-);
-
-const pointsPelaksanaanStr = computed(() =>
-  coordsPelaksanaan.value.map((p) => `${p.x},${p.y}`).join(" "),
-);
+const {
+  rowsData,
+  itemRowsData,
+  nomorBarisItem,
+  slotAktif,
+  pelaksanaanPerMinggu,
+  kumulatifPerMinggu,
+  totalBobotPrint,
+  totalMingguPrint,
+  bulanHeaderPrint,
+  totalSlotPrint,
+  adaRencanaMingguan,
+  rencanaPerMinggu,
+  deviasiPerMinggu,
+  totalPelaksanaanAkhir,
+  totalKumulatifAkhir,
+  totalRencanaAkhir,
+  totalDeviasiAkhir,
+  coordsRencana,
+  coordsPelaksanaan,
+  pointsRencanaStr,
+  pointsPelaksanaanStr,
+} = usePrintTimeScheduleOultra29(computed(() => props.dataTimeSchedule));
 
 const grafikBoxRefOultra29 = ref<HTMLElement | null>(null);
 const tinggiGrafikPxOultra29 = ref<number>(160);
@@ -530,63 +365,13 @@ onBeforeUnmount(() => {
         </tfoot>
       </table>
 
-        <div class="pt-6 space-y-4 avoid-page-break">
-      <div
-        v-if="statusVerifikasi"
-        class="mx-auto flex flex-wrap items-center justify-center gap-2 rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-[10px] text-slate-700 print:bg-white"
-      >
-        <span class="font-semibold">Status TTE:</span>
-        <span class="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 font-medium text-amber-900">
-          Penyedia: {{ ["TERKIRIM", "DITINJAU_PPTK", "DISETUJUI_PPK"].includes(String(statusVerifikasi).toUpperCase()) ? "TTE Penyedia -> Konsultan Pengawas" : String(statusVerifikasi).toUpperCase() === "PERLU_PERBAIKAN" ? "Perlu Revisi Penyedia Jasa" : "Draft / Menunggu TTE Penyedia" }}
-        </span>
-        <span class="rounded border border-sky-300 bg-sky-50 px-2 py-0.5 font-medium text-sky-900">
-          Konsultan: {{ ["DITINJAU_PPTK", "DISETUJUI_PPK"].includes(String(statusVerifikasi).toUpperCase()) ? "Diperiksa, Diverifikasi & TTE Konsultan" : String(statusVerifikasi).toUpperCase() === "TERKIRIM" ? "Antrean Periksa, Verifikasi & TTE Konsultan" : "Menunggu TTE Penyedia Jasa" }}
-        </span>
-        <span class="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-900">
-          Pejabat Tujuan (PPK): {{ String(statusVerifikasi).toUpperCase() === "DISETUJUI_PPK" ? "TTE & Pengesahan Selesai" : ["DITINJAU_PPTK"].includes(String(statusVerifikasi).toUpperCase()) ? "Diteruskan Setelah TTE Konsultan" : "Menunggu Verifikasi & TTE Konsultan" }}
-        </span>
-      </div>
-      <div class="grid grid-cols-3 gap-6 text-center text-[10px] avoid-page-break">
-      <div class="space-y-12">
-        <div>
-          <p>Diketahui Oleh,</p>
-          <p class="font-bold uppercase">PEJABAT PEMBUAT KOMITMEN</p>
-        </div>
-        <div>
-          <p class="font-bold underline">
-            {{ metadataKontrak?.namaPpk || dataTimeSchedule?.namaPpk || infoBidangAktif.kepalaBidang || "Nama Lengkap" }}
-          </p>
-          <p>NIP. {{ metadataKontrak?.nipPpk || dataTimeSchedule?.nipPpk || infoBidangAktif.nipKabid || "-" }}</p>
-        </div>
-      </div>
-
-      <div class="space-y-12">
-        <div>
-          <p>Disetujui Oleh,</p>
-          <p class="font-bold uppercase">CV/PT (KONSULTAN PENGAWAS)</p>
-        </div>
-        <div>
-          <p class="font-bold underline">
-            {{ metadataKontrak?.namaDirekturKonsultan || dataTimeSchedule?.namaKonsultan || "Nama Lengkap" }}
-          </p>
-          <p>Direktur</p>
-        </div>
-      </div>
-
-      <div class="space-y-12">
-        <div>
-          <p>Dibuat Oleh,</p>
-          <p class="font-bold uppercase">CV/PT (PENYEDIA JASA)</p>
-        </div>
-        <div>
-          <p class="font-bold underline">
-            {{ metadataKontrak?.namaDirekturPenyedia || dataTimeSchedule?.namaPenyedia || namaPelapor || "Nama Lengkap" }}
-          </p>
-          <p>Direktur</p>
-        </div>
-      </div>
-      </div>
-    </div>
+    <FooterTteTimeScheduleOultra29
+      :status-verifikasi="statusVerifikasi"
+      :metadata-kontrak="metadataKontrak"
+      :data-time-schedule="dataTimeSchedule"
+      :info-bidang-aktif="infoBidangAktif"
+      :nama-pelapor="namaPelapor"
+    />
   </div>
 </div>
 </template>

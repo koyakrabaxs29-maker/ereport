@@ -4,9 +4,9 @@
 // Modul                : Input Pekerjaan Manual & Penugasan (KPA -> PPK & PPTK -> Pengawas)
 // ============================================================================
 
-import { FastifyInstance, FastifyPluginAsync } from 'fastify';
+import { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
+import { handleCreatePaketManual } from './paket.handlers';
 import { z } from 'zod';
-import crypto from 'node:crypto';
 import { KodeBidang, StatusPaket } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import {
@@ -14,30 +14,13 @@ import {
   requireRoles,
   buildBidangScopeFilter,
 } from '../middlewares/bidangGuard';
-
-const DEVELOPER_ID = 'Oultra29';
-
-const createPaketManualSchema = z.object({
-  kodePaket: z.string().min(3, 'Kode pekerjaan minimal 3 karakter').max(64).trim(),
-  namaPaket: z.string().min(5, 'Judul pekerjaan minimal 5 karakter').max(255).trim(),
-  lokasiPekerjaan: z.string().max(255).trim().optional(),
-  tahunAnggaran: z.coerce.number().int().min(2024).max(2035).default(2026),
-  triwulanTarget: z.coerce.number().int().min(1).max(4).optional(),
-  nilaiKontrak: z.coerce.number().nonnegative().default(0),
-  ppkUserId: z.string().uuid('ID PPK tidak valid'),
-  pptkUserId: z.string().uuid('ID PPTK tidak valid'),
-});
-
-const assignPengawasSchema = z.object({
-  pengawasUserId: z.string().uuid('ID Pengawas pekerjaan tidak valid'),
-});
-
-function generateSha256(payload: string): string {
-  return crypto
-    .createHash('sha256')
-    .update(`${DEVELOPER_ID}|${payload}|${new Date().toISOString()}`)
-    .digest('hex');
-}
+import {
+  DEVELOPER_ID_PAKET,
+  createPaketManualSchema,
+  assignPengawasSchema,
+  kendaliPenugasanSchema,
+  generateSha256,
+} from './paket.helpers';
 
 export const paketRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   fastify.addHook('onRequest', verifyAuth);
@@ -107,7 +90,7 @@ export const paketRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
     return reply.send({
       success: true,
-      developerId: DEVELOPER_ID,
+      developerId: DEVELOPER_ID_PAKET,
       data: daftarPaket.map((p) => {
         const pengawasAktif = p.penugasanPengawas[0]?.pengawasUser ?? null;
         return {
@@ -125,125 +108,7 @@ export const paketRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
   // --------------------------------------------------------------------------
   // 2. POST /api/paket/manual - Tahap 1: KPA Input Pekerjaan + Pilih PPK & PPTK
   // --------------------------------------------------------------------------
-  fastify.post(
-    '/manual',
-    { preHandler: [requireRoles(['KPA'])] },
-    async (request, reply) => {
-      const user = request.user;
-      const kpaUserId = user.id ?? user.sub;
-      const bidangId = user.bidangId;
-
-      if (!bidangId) {
-        return reply.status(403).send({
-          success: false,
-          message: 'Akun KPA tidak terikat pada bidang teknis manapun.',
-        });
-      }
-
-      const parsed = createPaketManualSchema.safeParse(request.body);
-      if (!parsed.success) {
-        return reply.status(400).send({
-          success: false,
-          message: 'Data input pekerjaan manual tidak valid.',
-          errors: parsed.error.flatten().fieldErrors,
-        });
-      }
-
-      const {
-        kodePaket,
-        namaPaket,
-        lokasiPekerjaan,
-        tahunAnggaran,
-        triwulanTarget,
-        nilaiKontrak,
-        ppkUserId,
-        pptkUserId,
-      } = parsed.data;
-
-      const duplikat = await prisma.paketPekerjaan.findUnique({
-        where: { kodePaket },
-      });
-      if (duplikat) {
-        return reply.status(409).send({
-          success: false,
-          message: `Kode pekerjaan '${kodePaket}' sudah terdaftar.`,
-        });
-      }
-
-      const targetPpk = await prisma.penggunaEreport.findUnique({
-        where: { id: ppkUserId },
-      });
-      if (
-        !targetPpk ||
-        !targetPpk.isActive ||
-        targetPpk.bidangId !== bidangId ||
-        targetPpk.peranKode !== 'PPK'
-      ) {
-        return reply.status(400).send({
-          success: false,
-          message: 'PPK yang dipilih tidak valid, nonaktif, atau berasal dari bidang lain.',
-        });
-      }
-
-      const targetPptk = await prisma.penggunaEreport.findUnique({
-        where: { id: pptkUserId },
-      });
-      if (
-        !targetPptk ||
-        !targetPptk.isActive ||
-        targetPptk.bidangId !== bidangId ||
-        targetPptk.peranKode !== 'PPTK'
-      ) {
-        return reply.status(400).send({
-          success: false,
-          message: 'PPTK yang dipilih tidak valid, nonaktif, atau berasal dari bidang lain.',
-        });
-      }
-
-      const manualRefId = `MANUAL-${user.kodeBidang ?? 'DPUPR'}-${kodePaket}`;
-      const genesisHash = generateSha256(`GENESIS|${bidangId}|${kodePaket}`);
-      const chainHash = generateSha256(
-        `${genesisHash}|${namaPaket}|PPK:${ppkUserId}|PPTK:${pptkUserId}`,
-      );
-      const publicChainId = `OULTRA29-${user.kodeBidang ?? 'PKT'}-${chainHash.slice(0, 12).toUpperCase()}`;
-
-      const paketBaru = await prisma.paketPekerjaan.create({
-        data: {
-          sipkakPaketId: manualRefId,
-          kodePaket,
-          namaPaket,
-          lokasiPekerjaan: lokasiPekerjaan ?? null,
-          nilaiKontrak,
-          tahunAnggaran,
-          triwulanTarget: triwulanTarget ?? null,
-          bidangId,
-          kpaUserId,
-          ppkUserId: targetPpk.id,
-          pptkUserId: targetPptk.id,
-          statusPaket: StatusPaket.DITUGASKAN_PPTK,
-          publicChainId,
-          prevChainHash: genesisHash,
-          chainHash,
-        },
-        include: {
-          bidang: true,
-          ppkUser: { select: { id: true, nip: true, namaLengkap: true } },
-          pptkUser: { select: { id: true, nip: true, namaLengkap: true } },
-        },
-      });
-
-      return reply.status(201).send({
-        success: true,
-        developerId: DEVELOPER_ID,
-        message: `Pekerjaan "${paketBaru.namaPaket}" berhasil didaftarkan KPA dan ditugaskan ke PPK & PPTK.`,
-        data: {
-          ...paketBaru,
-          ppk: paketBaru.ppkUser,
-          pptk: paketBaru.pptkUser,
-        },
-      });
-    },
-  );
+  fastify.post('/manual', { preHandler: [requireRoles(['KPA'])] }, handleCreatePaketManual);
 
   // --------------------------------------------------------------------------
   // 3. PATCH /api/paket/:id/assign-pengawas - Tahap 2: PPK & PPTK Pilih Pengawas
@@ -365,7 +230,7 @@ export const paketRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
       return reply.send({
         success: true,
-        developerId: DEVELOPER_ID,
+        developerId: DEVELOPER_ID_PAKET,
         message: `Pembantu PPTK / Pengawas Lapangan (${targetPengawas.namaLengkap}) berhasil ditetapkan oleh ${peranKode} untuk pekerjaan "${paketUpdated.namaPaket}".`,
         data: {
           ...paketUpdated,
@@ -497,7 +362,7 @@ export const paketRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
       return reply.send({
         success: true,
-        developerId: DEVELOPER_ID,
+        developerId: DEVELOPER_ID_PAKET,
         message: `Pekerjaan & Pembantu PPTK (${targetPengawas.namaLengkap}) berhasil diperbarui oleh PPK.`,
         data: {
           ...paketUpdated,

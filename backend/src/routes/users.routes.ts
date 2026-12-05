@@ -1,3 +1,4 @@
+import { handleUpdateUserStatusOultra29 } from "./users.helpers";
 // ============================================================================
 // Sistem e-Report DPUPR Kabupaten Karimun
 // Developer Identifier : Oultra29
@@ -6,7 +7,6 @@
 
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import argon2 from 'argon2';
 import { KodeBidang, PeranPengguna } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import {
@@ -14,34 +14,12 @@ import {
   requireRoles,
   buildBidangScopeFilter,
 } from '../middlewares/bidangGuard';
-
-async function hashPasswordOultra29(plainPassword: string): Promise<string> {
-  return argon2.hash(plainPassword);
-}
-
-const listUsersQuerySchema = z.object({
-  peranKode: z.enum(['PA', 'KPA', 'PPK', 'PPTK', 'PENGAWAS_LAPANGAN']).optional(),
-  kodeBidang: z.enum(['BM', 'BK', 'CK', 'SDA', 'TR']).optional(),
-  bidangId: z.string().uuid().optional(),
-  isActive: z
-    .enum(['true', 'false'])
-    .transform((val) => val === 'true')
-    .optional(),
-  search: z.string().trim().min(1).max(100).optional(),
-});
-
-const updateStatusSchema = z.object({
-  isActive: z.boolean(),
-  alasan: z.string().trim().min(3).max(255).optional(),
-});
-
-const editUserSchema = z.object({
-  nip: z.string().transform((v) => v.replace(/\s+/g, '')).pipe(z.string().min(8, 'NIP minimal 8 karakter').max(32, 'NIP maksimal 32 karakter').regex(/^\d+$/, 'NIP hanya boleh berisi angka')),
-  namaLengkap: z.string().trim().min(3, 'Nama lengkap minimal 3 karakter').max(150),
-  kodeBidang: z.enum(['BM', 'BK', 'CK', 'SDA', 'TR']).optional(),
-  isActive: z.boolean().optional(),
-  passwordBaru: z.string().min(8, 'Kata sandi baru minimal 8 karakter').optional().or(z.literal('')),
-});
+import {
+  hashPasswordOultra29,
+  listUsersQuerySchema,
+  updateStatusSchema,
+  editUserSchema,
+} from './users.helpers';
 
 export async function usersRoutes(app: FastifyInstance) {
   // 1. DAFTAR PENGGUNA PER BIDANG (GET /api/users)
@@ -366,86 +344,13 @@ export async function usersRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
       const body = updateStatusSchema.parse(request.body);
-
-      const actorId = request.user.id ?? request.user.sub;
-      const actorPeran = (request.user.peranKode ?? request.user.role) as PeranPengguna;
-      const actorBidangId = request.user.bidangId ?? null;
-
-      if (id === actorId) {
-        return reply.code(400).send({
-          statusCode: 400,
-          message: 'Anda tidak dapat menonaktifkan akun Anda sendiri.',
-        });
-      }
-
-      const targetUser = await prisma.penggunaEreport.findUnique({
-        where: { id },
-        include: { bidang: true },
-      });
-
-      if (!targetUser) {
-        return reply.code(404).send({
-          statusCode: 404,
-          message: 'Akun pengguna tidak ditemukan.',
-        });
-      }
-
-      if (actorPeran === 'PA') {
-        if (targetUser.peranKode !== 'KPA') {
-          return reply.code(403).send({
-            statusCode: 403,
-            message: 'PA hanya berwenang mengaktifkan/menonaktifkan akun KPA.',
-          });
-        }
-      } else if (actorPeran === 'PPK') {
-        if (targetUser.peranKode !== 'PENGAWAS_LAPANGAN') {
-          return reply.code(403).send({
-            statusCode: 403,
-            message: 'PPK hanya berwenang mengubah status aktif akun Pembantu PPTK / Pengawas Lapangan.',
-          });
-        }
-        if (!actorBidangId || targetUser.bidangId !== actorBidangId) {
-          return reply.code(403).send({
-            statusCode: 403,
-            message: 'Pelanggaran Isolasi Bidang: Akun ini milik bidang teknis lain.',
-          });
-        }
-      } else {
-        if (targetUser.peranKode === 'PA' || targetUser.peranKode === 'KPA') {
-          return reply.code(403).send({
-            statusCode: 403,
-            message: 'KPA tidak berwenang mengubah status akun PA atau sesama KPA.',
-          });
-        }
-
-        if (!actorBidangId || targetUser.bidangId !== actorBidangId) {
-          return reply.code(403).send({
-            statusCode: 403,
-            message: `Pelanggaran Isolasi Bidang: KPA ${request.user.kodeBidang} dilarang mengubah akun bidang ${targetUser.bidang?.kodeBidang ?? 'LAIN'}.`,
-          });
-        }
-      }
-
-      const updated = await prisma.penggunaEreport.update({
-        where: { id: targetUser.id },
-        data: { isActive: body.isActive },
-        select: {
-          id: true,
-          nip: true,
-          namaLengkap: true,
-          peranKode: true,
-          isActive: true,
-          bidang: { select: { kodeBidang: true, namaBidang: true } },
-        },
-      });
-
-      return reply.send({
-        developerId: 'Oultra29',
-        message: `Akun ${updated.namaLengkap} (${updated.peranKode}) berhasil ${
-          body.isActive ? 'diaktifkan' : 'dinonaktifkan'
-        }.`,
-        data: updated,
-      });
-    }
+      const result = await handleUpdateUserStatusOultra29(
+        id,
+        body,
+        request.user as any,
+        prisma as any,
+      );
+      return reply.code(result.statusCode).send(result.payload);
+    },
   );
 }

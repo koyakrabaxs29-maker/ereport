@@ -1,180 +1,45 @@
+// File: backend/src/modules/laporan/laporan.service.ts
 // Developer ID: Oultra29 — laporan.service.ts (e-Report DPUPR Kabupaten Karimun)
+import { prosesVerifikasiLaporanBerjenjang } from "./laporan.verifikasi";
+import {
+  queryDaftarLaporan,
+  queryDaftarLaporanPerPaket,
+  queryDaftarPaketPekerjaan,
+} from "./laporan.query";
 import type { PrismaClient } from '@prisma/client';
 import {
   buatNodeRantaiKuatOultra29,
   type HasilRantaiIdOultra29,
 } from '../../security/oultra29-chain-id.strong';
 import { pushProgresKeSipekakOultra29 } from '../sipekak-integration/sipekak-progress-push.service';
+import {
+  JENIS_TEMPLATE_LAPORAN_OULTRA29,
+  type JenisTemplateLaporanOultra29,
+  type JenisLaporanPrisma,
+  type StatusVerifikasiPrisma,
+  type ItemDokumentasiPekerjaanInput,
+  type BuatLaporanPekerjaanInput,
+  type VerifikasiBerjenjangInput,
+  type FilterDaftarLaporanInput,
+  mapJenisLaporanPrisma,
+  mapScopeTemplateOultra29,
+  ekstrakChainIdOultra29,
+  adalahUuidValid,
+  tebakMimeType,
+  ekstrakPeriodeAngka,
+  ekstrakKodeBidangPaket,
+} from './laporan.helpers';
 
-export const JENIS_TEMPLATE_LAPORAN_OULTRA29 = [
-  'LAPORAN_HARIAN',
-  'LAPORAN_MINGGUAN',
-  'LAPORAN_BULANAN',
-  'LAPORAN_PERKEMBANGAN_KEGIATAN',
-  'LAPORAN_PENGENDALIAN_EVALUASI',
-] as const;
-
-export type JenisTemplateLaporanOultra29 =
-  (typeof JENIS_TEMPLATE_LAPORAN_OULTRA29)[number];
-
-export type JenisLaporanPrisma =
-  | 'HARIAN'
-  | 'MINGGUAN_BOBOT'
-  | 'MINGGUAN_NAKER'
-  | 'BULANAN';
-
-export type StatusVerifikasiPrisma =
-  | 'TERKIRIM'
-  | 'DITINJAU_PPTK'
-  | 'DISETUJUI_PPK'
-  | 'PERLU_PERBAIKAN';
-
-export interface ItemDokumentasiPekerjaanInput {
-  judulFoto: string;
-  urlFile: string;
-  tahapProgres: '0%' | '25%' | '50%' | '75%' | '100%' | 'PROGRES';
-  persentaseSaatFoto: number;
-  latitude?: number;
-  longitude?: number;
-  lokasiDeskripsi?: string;
-  waktuPengambilan?: string;
-  keteranganTeknis?: string;
-  mimeType?: string;
-}
-
-export interface BuatLaporanPekerjaanInput {
-  paketId: string;
-  kodeBidang: 'BM' | 'BK' | 'CK' | 'SDA' | 'TR';
-  jenisTemplate: JenisTemplateLaporanOultra29;
-  nomorLaporan: string;
-  periodeLaporan: string;
-  tanggalLaporan: string;
-  progresRencanaPersen: number;
-  progresRealisasiPersen: number;
-  progresKeuanganPersen?: number;
-  ringkasanPekerjaan: string;
-  kendalaDanSolusi?: string;
-  dataTemplateSpesifik: Record<string, unknown>;
-    detailRealisasiItem?: Array<{
-    itemRabId: string;
-    volumePeriodeIni: number;
-    volumePeriodeLalu: number;
-    bobotPeriodeIniPersen: number;
-    bobotPeriodeLaluPersen: number;
-    totalVolumeKumulatif: number;
-    totalBobotKumulatifPersen: number;
-    dataPerhitunganTeknis?: Record<string, unknown> | null;
-  }>;
-  dokumentasiPekerjaan: ItemDokumentasiPekerjaanInput[];
-  pelaporUserId: string;
-  pelaporRole: string;
-}
-
-export interface VerifikasiBerjenjangInput {
-  laporanId: string;
-  kodeBidang: 'BM' | 'BK' | 'CK' | 'SDA' | 'TR';
-  statusVerifikasi: 'DISETUJUI' | 'REVISI';
-  catatanVerifikator?: string;
-  tandaTanganKonsultan?: boolean;
-  ttePptk?: boolean;
-  ttePpkMengetahui?: boolean;
-  tahapAlur?:
-    | 'PENGAWAS_LAPANGAN_PENYEDIA'
-    | 'PELAKSANA_LAPANGAN'
-    | 'DIREKTUR_PENYEDIA_JASA'
-    | 'INSPECTOR'
-    | 'SUPERVISI_ENGINEERING'
-    | 'DIREKTUR_KONSULTAN_PENGAWAS'
-    | 'KONSULTAN_PENGAWAS'
-    | 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN'
-    | 'PPTK'
-    | 'PPK_MENGETAHUI';
-  uraianPekerjaan?: string;
-  kendalaLapangan?: string | null;
-  rencanaTindakLanjut?: string | null;
-  jumlahTenagaKerja?: number | null;
-  verifikatorUserId: string;
-  verifikatorRole: string;
-}
-
-export interface FilterDaftarLaporanInput {
-  paketId?: string;
-  kodeBidang?: 'BM' | 'BK' | 'CK' | 'SDA' | 'TR';
-  statusVerifikasi?: StatusVerifikasiPrisma;
-}
-
-function mapJenisLaporanPrisma(
-  jenis: JenisTemplateLaporanOultra29,
-): JenisLaporanPrisma {
-  switch (jenis) {
-    case 'LAPORAN_HARIAN':
-      return 'HARIAN';
-    case 'LAPORAN_MINGGUAN':
-    case 'LAPORAN_PERKEMBANGAN_KEGIATAN':
-      return 'MINGGUAN_BOBOT';
-    case 'LAPORAN_BULANAN':
-    case 'LAPORAN_PENGENDALIAN_EVALUASI':
-      return 'BULANAN';
-  }
-}
-
-function mapScopeTemplateOultra29(jenis: JenisTemplateLaporanOultra29): string {
-  switch (jenis) {
-    case 'LAPORAN_HARIAN':
-      return 'LAP-HRN';
-    case 'LAPORAN_MINGGUAN':
-      return 'LAP-MGG';
-    case 'LAPORAN_BULANAN':
-      return 'LAP-BLN';
-    case 'LAPORAN_PERKEMBANGAN_KEGIATAN':
-      return 'LAP-PKB';
-    case 'LAPORAN_PENGENDALIAN_EVALUASI':
-      return 'LAP-EVL';
-  }
-}
-
-function ekstrakChainIdOultra29(rantai: HasilRantaiIdOultra29): string {
-  const rec = rantai as unknown as Record<string, unknown>;
-  const nilai =
-    rec.publicChainId ??
-    rec.chainId ??
-    rec.rantaiId ??
-    rec.nodeId ??
-    rec.id ??
-    rantai.chainHash;
-  return String(nilai);
-}
-
-function adalahUuidValid(nilai: string): boolean {
-  return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
-    nilai.trim(),
-  );
-}
-
-function tebakMimeType(urlFile: string, explicit?: string): string {
-  if (explicit && explicit.trim()) return explicit.trim();
-  const clean = urlFile.toLowerCase().split('?')[0];
-  if (clean.endsWith('.png')) return 'image/png';
-  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) return 'image/jpeg';
-  if (clean.endsWith('.webp')) return 'image/webp';
-  return 'image/png';
-}
-
-function ekstrakPeriodeAngka(periodeStr: string): number | null {
-  const match = periodeStr.match(/\d+/);
-  return match ? Number.parseInt(match[0], 10) : null;
-}
-
-function ekstrakKodeBidangPaket(pkt: Record<string, any> | null | undefined): string {
-  if (!pkt) return 'SDA';
-  return String(
-    pkt.bidang?.kode ??
-      pkt.bidang?.kodeBidang ??
-      pkt.kodeBidang ??
-      pkt.kode_bidang ??
-      'SDA',
-  ).toUpperCase();
-}
+export {
+  JENIS_TEMPLATE_LAPORAN_OULTRA29,
+  type JenisTemplateLaporanOultra29,
+  type JenisLaporanPrisma,
+  type StatusVerifikasiPrisma,
+  type ItemDokumentasiPekerjaanInput,
+  type BuatLaporanPekerjaanInput,
+  type VerifikasiBerjenjangInput,
+  type FilterDaftarLaporanInput,
+};
 
 export class LaporanServiceOultra29 {
   constructor(private readonly prisma: PrismaClient) {}
@@ -431,200 +296,29 @@ export class LaporanServiceOultra29 {
   }
 
   public async verifikasiLaporanBerjenjang(input: VerifikasiBerjenjangInput) {
-    const db = this.prisma as unknown as Record<string, any>;
-    const laporan = await db.laporanProgress.findUnique({
-      where: { id: input.laporanId },
-      include: { paket: true },
-    });
-
-    if (!laporan) {
-      throw new Error(`Laporan dengan ID '${input.laporanId}' tidak ditemukan.`);
-    }
-
-    // Tahap 3-8: Verifikasi/ubah/TTD Konsultan, penerusan ke Pembantu PPTK/Pengawas Lapangan, TTE PPTK & TTE PPK Mengetahui (Oultra29)
-    const roleUpper = input.verifikatorRole.toUpperCase();
-    const isPenyedia =
-      roleUpper.includes('PENYEDIA') ||
-      roleUpper.includes('KONTRAKTOR') ||
-      roleUpper.includes('PELAKSANA') ||
-      String(input.tahapAlur ?? '').includes('PENYEDIA') ||
-      input.tahapAlur === 'PELAKSANA_LAPANGAN';
-    const isKonsultan =
-      !isPenyedia &&
-      (roleUpper.includes('KONSULTAN') || input.tahapAlur === 'KONSULTAN_PENGAWAS');
-    const isPpk = roleUpper.includes('PPK') || input.tahapAlur === 'PPK_MENGETAHUI';
-    const isPembantuAtauPengawasLapangan =
-      roleUpper.includes('PEMBANTU') ||
-      roleUpper.includes('PENGAWAS') ||
-      input.tahapAlur === 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN';
-
-    const statusPrisma: StatusVerifikasiPrisma =
-      input.statusVerifikasi === 'REVISI'
-        ? 'PERLU_PERBAIKAN'
-        : isPpk
-          ? 'DISETUJUI_PPK'
-          : isPenyedia
-            ? 'TERKIRIM'
-            : 'DITINJAU_PPTK';
-
-    const spesifikasiLama =
-      laporan.dataTemplateSpesifik && typeof laporan.dataTemplateSpesifik === 'object'
-        ? (laporan.dataTemplateSpesifik as Record<string, unknown>)
-        : {};
-    const ttePenyediaAktif = Boolean(isPenyedia && input.statusVerifikasi === "DISETUJUI");
-      const dataUpdate: Record<string, unknown> = {
-      statusVerifikasi: statusPrisma,
-      ...(ttePenyediaAktif
-        ? {
-            dataTemplateSpesifik: {
-              ...spesifikasiLama,
-              ttePenyediaJasa: {
-                signed: true,
-                signedByUserId: input.verifikatorUserId,
-                signedByRole: input.verifikatorRole,
-                signedAt: new Date().toISOString(),
-                forwardedTo: 'KONSULTAN_PENGAWAS',
-                developerId: 'Oultra29',
-              },
-            },
-          }
-        : {}),
-    };
-    if (typeof input.uraianPekerjaan === 'string' && input.uraianPekerjaan.trim().length > 0) {
-      dataUpdate.uraianPekerjaan = input.uraianPekerjaan.trim();
-    }
-    if (input.kendalaLapangan !== undefined) {
-      dataUpdate.kendalaLapangan = input.kendalaLapangan;
-    }
-    if (input.rencanaTindakLanjut !== undefined) {
-      dataUpdate.rencanaTindakLanjut = input.rencanaTindakLanjut;
-    }
-    if (input.jumlahTenagaKerja !== undefined) {
-      dataUpdate.jumlahTenagaKerja = input.jumlahTenagaKerja;
-    }
-
-    const tandaTanganAktif = isKonsultan
-      ? Boolean(input.tandaTanganKonsultan ?? input.statusVerifikasi === 'DISETUJUI')
-      : Boolean(input.tandaTanganKonsultan);
-    const ttePptkAktif = Boolean(
-      input.ttePptk ?? (!isKonsultan && !isPpk && !isPembantuAtauPengawasLapangan && input.statusVerifikasi === 'DISETUJUI'),
+    return prosesVerifikasiLaporanBerjenjang(
+      input,
+      this.prisma as unknown as Record<string, any>,
     );
-    const ttePpkAktif = Boolean(
-      input.ttePpkMengetahui ?? (isPpk && input.statusVerifikasi === 'DISETUJUI'),
-    );
-    const tahapBerikutnya =
-      input.statusVerifikasi === 'REVISI'
-        ? 'KEMBALI_KE_KONTRAKTOR_PERBAIKAN_OULTRA29'
-        : isPenyedia
-          ? 'KONSULTAN_PENGAWAS_PEMERIKSAAN_VERIFIKASI_TTE'
-          : isKonsultan
-            ? 'KIRIM_KE_PEMBANTU_PPTK_PENGAWAS_LAPANGAN_TAHAP_5'
-            : isPembantuAtauPengawasLapangan
-              ? 'PPTK_CHECKING_TTE_TAHAP_6_7'
-              : !isPpk
-                ? 'PPK_MENGETAHUI_TTE_TAHAP_8'
-                : 'SELESAI_TTE_PPK_MENGETAHUI';
-
-    const rantaiVerifikasi = buatNodeRantaiKuatOultra29({
-      scopeKode: `${input.kodeBidang}-VER-${input.verifikatorRole}`,
-      entitasTipe: 'VERIFIKASI_LAPORAN',
-      entityId: input.laporanId,
-      prevChainHash: laporan.chainHash ?? 'GENESIS-OULTRA29',
-      payloadRingkas: `STATUS:${statusPrisma}|TAHAP:${tahapBerikutnya}|VERIFIKATOR:${input.verifikatorUserId}|TTE_PENYEDIA:${ttePenyediaAktif}|TTD_KONSULTAN:${tandaTanganAktif}|TTE_PPTK:${ttePptkAktif}|TTE_PPK:${ttePpkAktif}|CATATAN:${input.catatanVerifikator ?? '-'}`,
-    });
-
-    dataUpdate.chainHash = rantaiVerifikasi.chainHash;
-
-    const updated = await db.laporanProgress.update({
-      where: { id: input.laporanId },
-      data: dataUpdate,
-    });
-
-    return {
-      laporan: updated,
-      catatanVerifikator: input.catatanVerifikator ?? null,
-      rantaiVerifikasi,
-      developerId: 'Oultra29' as const,
-    };
   }
 
   public async daftarPaketPekerjaan(kodeBidang?: string) {
-    const db = this.prisma as unknown as Record<string, any>;
-    if (!db.paketPekerjaan?.findMany) {
-      return [];
-    }
-
-    const rows = await db.paketPekerjaan.findMany({
-      include: { bidang: true },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    const targetBidang = kodeBidang?.trim().toUpperCase();
-
-    return rows
-      .map((pkt: Record<string, any>) => ({
-        id: String(pkt.id),
-        kodePaket: String(pkt.kodePaket ?? pkt.kode_paket ?? pkt.id),
-        namaPaket: String(
-          pkt.namaPaket ?? pkt.nama_paket ?? pkt.uraianPaket ?? '',
-        ),
-        kodeBidang: ekstrakKodeBidangPaket(pkt),
-        sipekakPaketId: pkt.sipekakPaketId ?? pkt.kodePaketSipekak ?? null,
-        chainHash: pkt.chainHash ?? null,
-      }))
-      .filter((item: { kodeBidang: string }) =>
-        targetBidang ? item.kodeBidang === targetBidang : true,
-      );
+    return queryDaftarPaketPekerjaan(kodeBidang, this.prisma as unknown as Record<string, any>);
   }
 
   public async daftarLaporan(filter: FilterDaftarLaporanInput = {}) {
-    const db = this.prisma as unknown as Record<string, any>;
-    if (!db.laporanProgress?.findMany) {
-      return [];
-    }
-
-    const where: Record<string, unknown> = {};
-    if (filter.statusVerifikasi) {
-      where.statusVerifikasi = filter.statusVerifikasi;
-    }
-
-    if (filter.paketId && filter.paketId.trim()) {
-      const paketRef = filter.paketId.trim();
-      if (adalahUuidValid(paketRef)) {
-        where.paketId = paketRef;
-      } else {
-        const paket = await this.cariPaketPekerjaan(db, paketRef);
-        if (!paket) return [];
-        where.paketId = String(paket.id);
-      }
-    }
-
-    const rows = await db.laporanProgress.findMany({
-      where,
-      include: {
-        ...(db.dokumentasiPekerjaan ? { dokumentasi: true } : {}),
-        paket: {
-          include: { bidang: true },
-        },
-      },
-      orderBy: { tanggalLaporan: 'desc' },
-    });
-
-    const targetBidang = filter.kodeBidang?.trim().toUpperCase();
-
-    return rows
-      .map((lap: Record<string, any>) => ({
-        ...lap,
-        kodeBidang: ekstrakKodeBidangPaket(lap.paket),
-        dokumentasi: Array.isArray(lap.dokumentasi) ? lap.dokumentasi : [],
-      }))
-      .filter((item: { kodeBidang: string }) =>
-        targetBidang ? item.kodeBidang === targetBidang : true,
-      );
+    return queryDaftarLaporan(
+      filter,
+      this.prisma as unknown as Record<string, any>,
+      (db, ref) => this.cariPaketPekerjaan(db, ref),
+    );
   }
 
   public async daftarLaporanPerPaket(paketId: string) {
-    return this.daftarLaporan({ paketId });
+    return queryDaftarLaporanPerPaket(
+      paketId,
+      this.prisma as unknown as Record<string, any>,
+      (db, ref) => this.cariPaketPekerjaan(db, ref),
+    );
   }
 }
-

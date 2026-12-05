@@ -5,6 +5,7 @@ import {
   DEVELOPER_ID_OULTRA29,
   type MetadataKontrakOultra29,
 } from "./laporanSharedOultra29";
+import { usePrintLaporanBulananOultra29 } from "../../composables/usePrintLaporanBulananOultra29";
 
 const props = defineProps<{
   form: {
@@ -23,130 +24,24 @@ const props = defineProps<{
   statusVerifikasi?: string;
 }>();
 
-const kegiatanVal = computed(
-  () =>
-    props.dataBulanan?.kegiatan ||
-    props.metadataKontrak?.namaKegiatan ||
-    props.form.lokasiKegiatan ||
-    "-",
-);
-
-const pekerjaanVal = computed(
-  () =>
-    props.dataBulanan?.pekerjaan ||
-    props.metadataKontrak?.namaPekerjaan ||
-    props.form.namaPaket ||
-    "-",
-);
-
-const instansiVal = computed(
-  () => props.dataBulanan?.instansi || "DPUPR Kabupaten Karimun",
-);
-
-const kontraktorVal = computed(
-  () =>
-    props.dataBulanan?.kontraktor ||
-    props.metadataKontrak?.namaPenyediaJasa ||
-    props.namaPelapor ||
-    "-",
-);
-
-const suratPerjanjianVal = computed(
-  () =>
-    props.dataBulanan?.suratPerjanjianKerja ||
-    props.metadataKontrak?.nomorSpkKontrak ||
-    props.form.nomorLaporan ||
-    "-",
-);
-
-const tanggalSpkVal = computed(
-  () =>
-    props.dataBulanan?.tanggalSpk ||
-    props.metadataKontrak?.tanggalSpkKontrak ||
-    "-",
-);
-
-const waktuPelaksanaanVal = computed(
-  () => props.dataBulanan?.waktuPelaksanaan || "-",
-);
-
-const pekerjaanDimulaiVal = computed(
-  () =>
-    props.dataBulanan?.pekerjaanDimulaiTgl ||
-    props.metadataKontrak?.tanggalMulai ||
-    props.form.tanggalLaporan ||
-    "-",
-);
-
-const pekerjaanSelesaiVal = computed(
-  () =>
-    props.dataBulanan?.pekerjaanSelesaiTgl ||
-    props.metadataKontrak?.tanggalSelesai ||
-    "-",
-);
-
-const bulanKeVal = computed(() => {
-  if (props.dataBulanan?.bulanKe) return props.dataBulanan.bulanKe;
-  const bln = Number(props.metadataKontrak?.bulanKe || 1);
-  const romawi = ["I", "II", "III", "IV", "V", "VI"];
-  return romawi[bln - 1] || String(bln);
-});
-
-const tanggalMulaiMingguanBulan1 = computed(
-  () =>
-    props.dataBulanan?.tanggalPeriodeMulai ||
-    props.metadataKontrak?.tanggalMulai ||
-    props.form.tanggalLaporan ||
-    "-",
-);
-
-const tanggalSelesaiMingguanBulan1 = computed(
-  () =>
-    props.dataBulanan?.tanggalPeriodeSelesai ||
-    props.metadataKontrak?.tanggalSelesai ||
-    "-",
-);
-
-const itemsVal = computed(() => {
-  if (Array.isArray(props.dataBulanan?.items) && props.dataBulanan.items.length > 0) {
-    return props.dataBulanan.items;
-  }
-  return [];
-});
-
-const grupDivisiBulanan = computed(() => {
-  const map = new Map<string, any[]>();
-  itemsVal.value.forEach((it: any, idx: number) => {
-    const divisi = String(it?.kategoriDivisi || "I. PEKERJAAN UTAMA").trim();
-    if (!map.has(divisi)) map.set(divisi, []);
-    map.get(divisi)!.push({
-      ...it,
-      nomorUrut: it?.nomorUrut ?? idx + 1,
-    });
-  });
-  return Array.from(map.entries()).map(([divisi, items]) => ({
-    divisi,
-    items,
-  }));
-});
-
-const totalBobotVal = computed(() =>
-  Number(
-    props.dataBulanan?.totalBobot ??
-      itemsVal.value.reduce((acc: number, it: any) => acc + Number(it?.nilaiBobotPersen || 0), 0),
-  ),
-);
-
-const totalTingkatPenyelesaianVal = computed(() =>
-  Number(
-    props.dataBulanan?.totalTingkatPenyelesaian ??
-      itemsVal.value.reduce((acc: number, it: any) => {
-        const bobot = Number(it?.nilaiBobotPersen || 0);
-        const tahap = Number(it?.tahapPenyelesaianPersen || 0);
-        return acc + (bobot * tahap) / 100;
-      }, 0),
-  ),
-);
+const {
+  kegiatanVal,
+  pekerjaanVal,
+  instansiVal,
+  kontraktorVal,
+  suratPerjanjianVal,
+  tanggalSpkVal,
+  waktuPelaksanaanVal,
+  pekerjaanDimulaiVal,
+  pekerjaanSelesaiVal,
+  bulanKeVal,
+  tanggalMulaiMingguanBulan1,
+  tanggalSelesaiMingguanBulan1,
+  itemsVal,
+  grupDivisiBulanan,
+  totalBobotVal,
+  totalTingkatPenyelesaianVal,
+} = usePrintLaporanBulananOultra29(computed(() => props));
 </script>
 
 <template>

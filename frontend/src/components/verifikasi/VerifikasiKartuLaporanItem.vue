@@ -30,6 +30,7 @@ const jabatanPeninjauAktif = computed(() =>
   isPeranKonsultanPengawas(props.peranVerifikator) ? "Konsultan Pengawas" : props.peranVerifikator || "Pengawas Lapangan",
 );
 const isKonsultanAktif = computed(() => isPeranKonsultanPengawas(props.peranVerifikator));
+const isPenyediaAktif = computed(() => ["PENYEDIA_JASA", "PENYEDIA", "KONTRAKTOR"].some((k) => String(props.peranVerifikator || "").toUpperCase().includes(k)));
 </script>
 
 <template>
@@ -106,7 +107,7 @@ const isKonsultanAktif = computed(() => isPeranKonsultanPengawas(props.peranVeri
         <input :value="catatan" type="text" placeholder="Catatan ACC atau alasan revisi yang dikirim kembali ke Kontraktor..." class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-sky-600 focus:outline-none" @input="emit('update:catatan', ($event.target as HTMLInputElement).value)" />
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer" :disabled="verifyingId === lap.id" @click="emit('aksi', lap, 'REVISI')">
+        <button v-if="!isPenyediaAktif" type="button" class="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer" :disabled="verifyingId === lap.id" @click="emit('aksi', lap, 'REVISI')">
           {{ verifyingId === lap.id ? "Mengirim..." : isKonsultanAktif ? "Kirim Revisi ke Kontraktor" : "Kembalikan Revisi (Penyedia)" }}
         </button>
         <button type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 disabled:opacity-50 transition cursor-pointer" :disabled="verifyingId === lap.id" @click="emit('aksi', lap, 'DISETUJUI')">

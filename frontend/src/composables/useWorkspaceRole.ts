@@ -54,12 +54,12 @@ export function useWorkspaceRole() {
   // Matriks Kewenangan RBAC
   const bolehInputPekerjaan = computed(() =>
     authStore.isAuthenticated.value &&
-    ['KPA', 'PPK', 'PPTK'].includes(penggunaAktif.value.peranKode),
+    ['KPA', 'PPK', 'PPTK', 'PENYEDIA_JASA', 'PENYEDIA'].includes(penggunaAktif.value.peranKode),
   );
 
   const bolehKirimLaporan = computed(() =>
     authStore.isAuthenticated.value &&
-    ['KPA', 'PPK', 'PPTK'].includes(penggunaAktif.value.peranKode),
+    ['KPA', 'PPK', 'PPTK', 'PENYEDIA_JASA', 'PENYEDIA'].includes(penggunaAktif.value.peranKode),
   );
   const bolehPantauDetailLaporan = computed(() => authStore.isAuthenticated.value && !authStore.isPA.value);
 

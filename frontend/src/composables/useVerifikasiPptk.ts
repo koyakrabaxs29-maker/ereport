@@ -182,7 +182,9 @@ export function useVerifikasiPptk(
 
   const labelTombolSetuju = computed(() => {
     if (isPenyediaJasa.value) {
-      return "TTE Penyedia & Kirim ke Konsultan Pengawas";
+      return filterStatus.value === "REVISI"
+        ? "TTE Penyedia & Kirim Ulang (Revisi Selesai)"
+        : "TTE Penyedia & Kirim ke Konsultan Pengawas";
     }
     if (isKonsultanPengawas.value) {
       return "TTE Konsultan Pengawas & Teruskan Verifikasi";
@@ -295,6 +297,12 @@ export function useVerifikasiPptk(
       ).toUpperCase(),
       statusVerifikasi,
       catatanVerifikator: catatanFinal,
+      ...(isPenyediaJasa.value
+        ? {
+            tahapAlur: "PENGAWAS_LAPANGAN_PENYEDIA",
+            ttePenyediaJasa: statusVerifikasi === "DISETUJUI",
+          }
+        : {}),
       ...(isKonsultanPengawas.value
         ? {
             tahapAlur: "KONSULTAN_PENGAWAS",

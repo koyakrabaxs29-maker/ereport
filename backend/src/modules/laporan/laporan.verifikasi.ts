@@ -129,7 +129,6 @@ export async function prosesVerifikasiLaporanBerjenjang(
         select: {
           id: true,
           statusVerifikasi: true,
-          dataTemplateSpesifik: true,
         },
       });
       const sudahAccKemajuanPptk = (daftarMingguanPaket || []).some((m: any) => {
@@ -187,78 +186,78 @@ export async function prosesVerifikasiLaporanBerjenjang(
       input.ttePpkMengetahui ?? (isPpk && input.statusVerifikasi === 'DISETUJUI'),
     );
 
-    const timestampNow = new Date().toISOString();
+        const timestampNow = new Date().toISOString();
+    const spesifikasiVerifikasi: Record<string, unknown> = {
+      ...spesifikasiLama,
+      ...(ttePenyediaAktif
+        ? {
+            ttePenyediaJasa: {
+              signed: true,
+              signedByUserId: input.verifikatorUserId,
+              signedByRole: input.verifikatorRole,
+              signedAt: timestampNow,
+              forwardedTo: 'KONSULTAN_PENGAWAS',
+            },
+          }
+        : {}),
+      ...(isKonsultan
+        ? {
+            verifikasiKonsultanPengawas: {
+              status: input.statusVerifikasi,
+              signed: tandaTanganAktif,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo:
+                input.statusVerifikasi === 'REVISI'
+                  ? 'PENYEDIA'
+                  : isWewenangPembantuPptk(laporan.jenisLaporan, jenisTemplateAsli)
+                    ? 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN'
+                    : 'PPTK',
+            },
+          }
+        : {}),
+      ...(isPembantuAtauPengawasLapangan
+        ? {
+            verifikasiPembantuPptk: {
+              status: input.statusVerifikasi,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPTK',
+            },
+          }
+        : {}),
+      ...(isPptkMurni
+        ? {
+            verifikasiPptk: {
+              status: input.statusVerifikasi,
+              signed: ttePptkAktif,
+              verifiedByUserId: input.verifikatorUserId,
+              verifiedByRole: input.verifikatorRole,
+              catatan: input.catatanVerifikator ?? null,
+              updatedAt: timestampNow,
+              forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPK_MENGETAHUI',
+            },
+          }
+        : {}),
+      tteWorkflow: {
+        ...workflowLama,
+        lastStatus: statusPrisma,
+        lastActorUserId: input.verifikatorUserId,
+        lastActorRole: input.verifikatorRole,
+        lastTahapAlur: tahap ?? (isKonsultan ? 'KONSULTAN_PENGAWAS' : null),
+        lastCatatan: input.catatanVerifikator ?? null,
+        updatedAt: timestampNow,
+        tandaTanganKonsultan: tandaTanganAktif || Boolean(workflowLama.tandaTanganKonsultan),
+        ttePptk: ttePptkAktif || Boolean(workflowLama.ttePptk),
+        ttePpkMengetahui: ttePpkAktif || Boolean(workflowLama.ttePpkMengetahui),
+      },
+    };
     const dataUpdate: Record<string, unknown> = {
       statusVerifikasi: statusPrisma,
-      dataTemplateSpesifik: {
-        ...spesifikasiLama,
-        ...(ttePenyediaAktif
-          ? {
-              ttePenyediaJasa: {
-                signed: true,
-                signedByUserId: input.verifikatorUserId,
-                signedByRole: input.verifikatorRole,
-                signedAt: timestampNow,
-                forwardedTo: 'KONSULTAN_PENGAWAS',
-              },
-            }
-          : {}),
-        ...(isKonsultan
-          ? {
-              verifikasiKonsultanPengawas: {
-                status: input.statusVerifikasi,
-                signed: tandaTanganAktif,
-                verifiedByUserId: input.verifikatorUserId,
-                verifiedByRole: input.verifikatorRole,
-                catatan: input.catatanVerifikator ?? null,
-                updatedAt: timestampNow,
-                forwardedTo:
-                  input.statusVerifikasi === 'REVISI'
-                    ? 'PENYEDIA'
-                    : isWewenangPembantuPptk(laporan.jenisLaporan, jenisTemplateAsli)
-                      ? 'PEMBANTU_PPTK_PENGAWAS_LAPANGAN'
-                      : 'PPTK',
-              },
-            }
-          : {}),
-        ...(isPembantuAtauPengawasLapangan
-          ? {
-              verifikasiPembantuPptk: {
-                status: input.statusVerifikasi,
-                verifiedByUserId: input.verifikatorUserId,
-                verifiedByRole: input.verifikatorRole,
-                catatan: input.catatanVerifikator ?? null,
-                updatedAt: timestampNow,
-                forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPTK',
-              },
-            }
-          : {}),
-        ...(isPptkMurni
-          ? {
-              verifikasiPptk: {
-                status: input.statusVerifikasi,
-                signed: ttePptkAktif,
-                verifiedByUserId: input.verifikatorUserId,
-                verifiedByRole: input.verifikatorRole,
-                catatan: input.catatanVerifikator ?? null,
-                updatedAt: timestampNow,
-                forwardedTo: input.statusVerifikasi === 'REVISI' ? 'PENYEDIA' : 'PPK_MENGETAHUI',
-              },
-            }
-          : {}),
-        tteWorkflow: {
-          ...workflowLama,
-          lastStatus: statusPrisma,
-          lastActorUserId: input.verifikatorUserId,
-          lastActorRole: input.verifikatorRole,
-          lastTahapAlur: tahap ?? (isKonsultan ? 'KONSULTAN_PENGAWAS' : null),
-          lastCatatan: input.catatanVerifikator ?? null,
-          updatedAt: timestampNow,
-          tandaTanganKonsultan: tandaTanganAktif || Boolean(workflowLama.tandaTanganKonsultan),
-          ttePptk: ttePptkAktif || Boolean(workflowLama.ttePptk),
-          ttePpkMengetahui: ttePpkAktif || Boolean(workflowLama.ttePpkMengetahui),
-        },
-      },
     };
     if (typeof input.uraianPekerjaan === 'string' && input.uraianPekerjaan.trim().length > 0) {
       dataUpdate.uraianPekerjaan = input.uraianPekerjaan.trim();
@@ -306,6 +305,7 @@ export async function prosesVerifikasiLaporanBerjenjang(
     return {
       laporan: updated,
       catatanVerifikator: input.catatanVerifikator ?? null,
+      spesifikasiVerifikasi,
       rantaiVerifikasi,
     };
   };

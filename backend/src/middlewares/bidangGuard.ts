@@ -1,7 +1,5 @@
 // ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Modul                : Middleware Isolasi Bidang & RBAC (Kompatibel Guard)
+// e-Report DPUPR Kabupaten Karimun
 // ============================================================================
 
 import { FastifyReply, FastifyRequest } from 'fastify';

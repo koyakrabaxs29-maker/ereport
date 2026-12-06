@@ -1,4 +1,7 @@
-<!-- File: frontend/src/components/laporan/LaporanDokumentasiSection.vue | Developer ID: Oultra29 -->
+<!-- 
+ e-Report 
+ File: frontend/src/components/laporan/LaporanDokumentasiSection.vue
+-->
 <script setup lang="ts">
 import { ref } from "vue";
 import type { ItemDokumentasiOultra29 } from "../../composables/useFormLaporan";

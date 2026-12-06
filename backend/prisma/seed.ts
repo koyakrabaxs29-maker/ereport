@@ -1,7 +1,5 @@
 // ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Modul                : Seeder Master Bidang & Akun PA Awal
+// e-Report DPUPR Kabupaten Karimun
 // ============================================================================
 
 import { PrismaClient, KodeBidang } from '@prisma/client';

@@ -1,7 +1,7 @@
 <!--
+  e-Report
   File: frontend/src/components/laporan/FooterTteTimeSchedule.vue
-  Developer ID: Oultra29 | Blok status TTE & tanda tangan cetak Time Schedule
--->
+  -->
 <script setup lang="ts">
 defineProps<{
   statusVerifikasi?: string | null;

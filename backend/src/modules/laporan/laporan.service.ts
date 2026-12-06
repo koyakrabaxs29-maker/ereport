@@ -183,6 +183,18 @@ export class LaporanServiceOultra29 {
         },
       );
 
+      const spesifikasiTemplateOultra29: Record<string, unknown> = {
+        ...(input.dataTemplateSpesifik || {}),
+        jenisTemplateAsli: input.jenisTemplate,
+        antreanTujuanAwal: tentukanAntreanAwalLaporan(input.jenisTemplate),
+      };
+      const tagTemplate = `[TEMPLATE:${String(input.jenisTemplate || jenisLaporanEnum).toUpperCase()}]`;
+      const rencanaTindakLanjutAman = rencanaTindakLanjutDariSpesifik
+        ? rencanaTindakLanjutDariSpesifik.includes(tagTemplate)
+          ? rencanaTindakLanjutDariSpesifik
+          : `${rencanaTindakLanjutDariSpesifik} ${tagTemplate}`
+        : tagTemplate;
+
       const dataCreateLaporan: Record<string, any> = {
         paketId: paketUuidAsli,
         jenisLaporan: jenisLaporanEnum,
@@ -193,12 +205,7 @@ export class LaporanServiceOultra29 {
         jumlahTenagaKerja: tenagaKerjaDariSpesifik,
         uraianPekerjaan: input.ringkasanPekerjaan,
         kendalaLapangan: input.kendalaDanSolusi ?? null,
-        rencanaTindakLanjut: rencanaTindakLanjutDariSpesifik,
-        dataTemplateSpesifik: {
-          ...(input.dataTemplateSpesifik || {}),
-          jenisTemplateAsli: input.jenisTemplate,
-          antreanTujuanAwal: tentukanAntreanAwalLaporan(input.jenisTemplate),
-        },
+        rencanaTindakLanjut: rencanaTindakLanjutAman,
         statusVerifikasi: 'TERKIRIM' as StatusVerifikasiPrisma,
         pelaporUserId: input.pelaporUserId,
         publicChainId: laporanPublicChainId,
@@ -263,7 +270,7 @@ export class LaporanServiceOultra29 {
 
       return {
         paket,
-        laporan: laporanTersimpan,
+        laporan: { ...laporanTersimpan, dataTemplateSpesifik: spesifikasiTemplateOultra29 },
         rantaiLaporan,
         laporanChainId: laporanPublicChainId,
         dokumentasiDenganRantai,

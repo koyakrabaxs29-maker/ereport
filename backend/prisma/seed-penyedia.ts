@@ -1,7 +1,5 @@
 // ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Modul                : Seeder Akun Penyedia Jasa & Konsultan Pengawas (Email)
+// e-Report DPUPR Kabupaten Karimun
 // ============================================================================
 
 import { PrismaClient } from "@prisma/client";

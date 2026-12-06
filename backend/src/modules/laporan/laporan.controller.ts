@@ -1,4 +1,5 @@
-﻿// Developer ID: Oultra29 — laporan.controller.ts (e-Report DPUPR Kabupaten Karimun)
+﻿// e-Report DPUPR Kabupaten Karimun
+// Developer ID: Oultra29 — laporan.controller.ts
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
@@ -56,7 +57,7 @@ const buatLaporanSchema = z.object({
   detailRealisasiItem: z.array(detailRealisasiItemSchema).optional().default([]),
 });
 
-// Tahap 2-8: Skema verifikasi, pelengkapan/pengubahan isi, TTE Konsultan/PPTK/PPK & alur berjenjang (Oultra29)
+// Tahap 2-8: Skema verifikasi
 const verifikasiLaporanSchema = z.object({
   kodeBidang: z.enum(['BM', 'BK', 'CK', 'SDA', 'TR']),
   statusVerifikasi: z.enum(['DISETUJUI', 'REVISI']),
@@ -98,13 +99,13 @@ function normalisasiPayloadLaporanOultra29(rawBody: unknown): Record<string, unk
   ).trim();
   const jenisTemplate = String(src.jenisTemplate ?? 'LAPORAN_MINGGUAN').trim();
 
-  // Normalisasi paketId jika masih menggunakan placeholder default form frontend
+  // Paket ID
   let paketId = String(src.paketId ?? '').trim();
   if (!paketId || paketId === 'PKT-SDA-2026-009') {
     paketId = kodeBidang === 'SDA' ? 'SDA-2026-001' : paketId;
   }
 
-  // Normalisasi angka progres (mendukung format useFormLaporan maupun kanonik)
+  // Numbers
   const progresRealisasi = Number(
     src.progresRealisasiPersen ?? src.progresFisik ?? 0,
   );
@@ -114,7 +115,7 @@ function normalisasiPayloadLaporanOultra29(rawBody: unknown): Record<string, unk
   const progresKeuangan =
     src.progresKeuanganPersen ?? src.realisasiKeuanganPersen ?? undefined;
 
-  // Normalisasi teks laporan
+  // Report Texts
   const daftarItemRab = Array.isArray(src.detailRealisasiItem) ? (src.detailRealisasiItem as Array<Record<string, unknown>>) : [];
   const ringkasanOtomatisRab = daftarItemRab
     .filter((it) => Number(it.volumeMingguIni ?? 0) > 0 || Number(it.totalVolumeKumulatif ?? 0) > 0)

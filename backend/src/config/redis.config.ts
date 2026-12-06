@@ -1,4 +1,5 @@
-// File: backend/src/config/redis.config.ts | Developer ID: Oultra29
+// e-Report DPUPR Kabupaten Karimun
+// File: backend/src/config/redis.config.ts
 import Redis from 'ioredis';
 import { envOultra29 } from './env.config';
 
@@ -8,5 +9,5 @@ export const redisOultra29 = new Redis(envOultra29.REDIS_URL, {
 });
 
 redisOultra29.on('error', () => {
-  // Tangani koneksi Redis secara tenang saat pengembangan lokal tanpa Redis
+  // Redis Handle Connection
 });

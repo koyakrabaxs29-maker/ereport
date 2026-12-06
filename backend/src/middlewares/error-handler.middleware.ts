@@ -1,4 +1,5 @@
-// File: backend/src/middlewares/error-handler.middleware.ts | Developer ID: Oultra29
+// e-Report DPUPR Kabupaten Karimun
+// File: backend/src/middlewares/error-handler.middleware.ts
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 

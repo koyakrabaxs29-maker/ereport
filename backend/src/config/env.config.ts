@@ -1,4 +1,5 @@
-// File: backend/src/config/env.config.ts | Developer ID: Oultra29
+// e-Report DPUPR Kabupaten Karimun
+// File: backend/src/config/env.config.ts
 import 'dotenv/config';
 import { z } from 'zod';
 

@@ -1,7 +1,5 @@
 // ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Modul                : Singleton Koneksi Prisma Client
+// e-Report DPUPR Kabupaten Karimun
 // ============================================================================
 
 import { PrismaClient } from '@prisma/client';

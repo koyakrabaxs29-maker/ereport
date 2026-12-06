@@ -1,8 +1,5 @@
 // ============================================================================
-// Sistem e-Report DPUPR Kabupaten Karimun
-// Developer Identifier : Oultra29
-// Bidang Cakupan       : BM, BK, CK, SDA, TR
-// Integrasi Sumber Data: SIPeKaK
+// e-Report DPUPR Kabupaten Karimun
 // ============================================================================
 
 generator client {

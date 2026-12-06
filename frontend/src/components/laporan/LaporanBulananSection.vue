@@ -1,4 +1,7 @@
-﻿<!-- File: frontend/src/components/laporan/LaporanBulananSection.vue | Developer ID: Oultra29 -->
+﻿<!-- 
+e-Report 
+File: frontend/src/components/laporan/LaporanBulananSection.vue
+ -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 

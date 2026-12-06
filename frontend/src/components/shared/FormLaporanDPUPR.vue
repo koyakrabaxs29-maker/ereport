@@ -225,8 +225,8 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
       />
 
       <!-- Bagian 2-3B: Identitas Kontrak, Lokasi, Penyedia, Konsultan & Pejabat [Oultra29] -->
-      <BagianIdentitasKontrakForm
-        v-show="!isModeTenagaKerja"
+      <BagianIdentitasKontrakForm v-if="!isModeTenagaKerja"
+        v-if="!isModeTenagaKerja"
         :form="form"
         :pejabat-sistem-oultra29="pejabatSistemOultra29"
         :is-mode-tenaga-kerja="isModeTenagaKerja"

@@ -3,6 +3,7 @@
 defineProps<{
   infoTemplateAktif: Record<string, any>;
   isModeLaporanHarian: boolean;
+  isModeTenagaKerja?: boolean;
   isSubmitting: boolean;
   isUploadingFoto: boolean;
   isLanjutHariBerikutnyaOultra29: boolean;
@@ -67,7 +68,7 @@ defineProps<{
       </div>
 
       <!-- 1. Pemilihan Bidang & Format Dokumen Resmi -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div v-show="!isModeTenagaKerja" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1"
             >Bidang</label

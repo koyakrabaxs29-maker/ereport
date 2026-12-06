@@ -210,6 +210,7 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
       <HeaderFormLaporan
         :info-template-aktif="infoTemplateAktif"
         :is-mode-laporan-harian="isModeLaporanHarian"
+        :is-mode-tenaga-kerja="isModeTenagaKerja"
         :is-submitting="isSubmitting"
         :is-uploading-foto="isUploadingFoto"
         :is-lanjut-hari-berikutnya-oultra29="isLanjutHariBerikutnyaOultra29"
@@ -306,6 +307,7 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
         v-model:cuaca-harian="cuacaHarian"
         v-model:peralatan-kerja-harian="peralatanKerjaHarian"
         :is-mode-laporan-harian="isModeLaporanHarian"
+        :is-mode-tenaga-kerja="isModeTenagaKerja"
         :nama-pelapor="namaPelapor || ''"
         :nip-pelapor="nipPelapor || ''"
         :catatan-harian-khusus="catatanHarianKhusus"

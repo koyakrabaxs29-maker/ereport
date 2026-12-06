@@ -177,7 +177,18 @@ export function useWorkspaceRole() {
   }
 
   async function tanganiLaporanTerkirim() {
-    pesanStatus.value = 'Laporan berhasil dikirim ke Konsultan Pengawas (alur berjenjang: Konsultan Pengawas -> Penyedia Jasa -> Pembantu PPTK -> PPTK -> PPK dengan TTE).';
+    const isKonsultanPengawas = [
+      'KONSULTAN_PENGAWAS',
+      'DIREKTUR_KONSULTAN_PENGAWAS',
+      'KONSULTAN',
+      'PENGAWAS_LAPANGAN',
+      'PENGAWAS',
+    ].includes(String(penggunaAktif.value.peranKode || '').toUpperCase());
+
+    pesanStatus.value = isKonsultanPengawas
+      ? 'Laporan berhasil dikirim ke Pengguna Jasa'
+      : 'Laporan berhasil dikirim ke Konsultan Pengawas';
+
     await sinkronkanDataBackend();
     if (bolehKirimLaporan.value) {
       modeWorkspace.value = 'INPUT_LAPORAN';

@@ -400,7 +400,7 @@ watch(
  () => laporanStore.state.daftarLaporan.length,
  () => props.detailLaporanHarian?.tenagaKerja,
  ],
- () => {
+ async () => {
     await pastikanLaporanHarianDimuatOultra29();
     sinkronkanDariLaporanHarian();
  },

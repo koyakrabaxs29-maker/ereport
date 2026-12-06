@@ -252,10 +252,15 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
         v-show="isModeTenagaKerja && !isModeLaporanHarian && !isModeLaporanBulanan && !isModeTimeSchedule"
         :tenaga-kerja-pria="form.tenagaKerjaPria"
         :tenaga-kerja-wanita="form.tenagaKerjaWanita"
+        :paket-id="form.paketId"
+        :kode-bidang="form.kodeBidang"
+        :nama-paket="form.namaPaket"
+        :tanggal-laporan="form.tanggalLaporan"
+        :metadata-kontrak="metadataKontrakGabunganOultra29"
+        :detail-laporan-harian="{ catatanHariIni: catatanHarianKhusus, jamMulai: jamMulaiHarian, jamSelesai: jamSelesaiHarian, cuaca: cuacaHarian, peralatanKerja: peralatanKerjaHarian, tenagaKerja: tenagaKerjaHarian, bahanBangunan: bahanBangunanHarian, namaInspektor: namaInspektorHarian, namaPelaksanaLapangan: namaPelaksanaHarian }"
         @update:total-pria="(v: number) => (form.tenagaKerjaPria = v)"
         @update:total-wanita="(v: number) => (form.tenagaKerjaWanita = v)"
-        :detail-laporan-harian="{ catatanHariIni: catatanHarianKhusus, jamMulai: jamMulaiHarian, jamSelesai: jamSelesaiHarian, cuaca: cuacaHarian, peralatanKerja: peralatanKerjaHarian, tenagaKerja: tenagaKerjaHarian, bahanBangunan: bahanBangunanHarian, namaInspektor: namaInspektorHarian, namaPelaksanaLapangan: namaPelaksanaHarian }"
-      @update:detail-tenaga-bahan-alat="(d: any) => (detailTenagaBahanAlat = d)"
+        @update:detail-tenaga-bahan-alat="(d: any) => (detailTenagaBahanAlat = d)"
       />
 
       <!-- Form Laporan Bulanan Kemajuan Pekerjaan (Oultra29 - Agregasi 4/5 Minggu = 1 Bulan) -->

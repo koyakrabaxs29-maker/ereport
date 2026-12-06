@@ -1,37 +1,122 @@
 <!-- File: frontend/src/components/laporan/PrintTabelTenagaKerja.vue | Developer ID: Oultra29 -->
 <script setup lang="ts">
+import { computed } from "vue";
 import { DEVELOPER_ID_OULTRA29 } from "./laporanShared";
 
-defineProps<{
+type HariKey = "SENIN" | "SELASA" | "RABU" | "KAMIS" | "JUMAT" | "SABTU" | "MINGGU";
+
+const HARI_LIST: HariKey[] = [
+  "SENIN",
+  "SELASA",
+  "RABU",
+  "KAMIS",
+  "JUMAT",
+  "SABTU",
+  "MINGGU",
+];
+
+const HARI_LABEL: Record<HariKey, string> = {
+  SENIN: "SENIN",
+  SELASA: "SELASA",
+  RABU: "RABU",
+  KAMIS: "KAMIS",
+  JUMAT: "JUM'AT",
+  SABTU: "SABTU",
+  MINGGU: "MINGGU",
+};
+
+const props = defineProps<{
   daftarTenaga: any[];
 }>();
+
+const cuacaMap = computed<Record<HariKey, string>>(() => {
+  const first: any = Array.isArray(props.daftarTenaga) ? props.daftarTenaga[0] : null;
+  const src = first?.cuacaHarian || {};
+  const out = {} as Record<HariKey, string>;
+  for (const h of HARI_LIST) {
+    out[h] = src[h] && src[h] !== "-" ? String(src[h]) : "BAIK / HUJAN";
+  }
+  return out;
+});
+
+const jamMap = computed<Record<HariKey, number>>(() => {
+  const first: any = Array.isArray(props.daftarTenaga) ? props.daftarTenaga[0] : null;
+  const src = first?.jamKerjaHarian || {};
+  const out = {} as Record<HariKey, number>;
+  for (const h of HARI_LIST) {
+    out[h] = Number(src[h] || 0);
+  }
+  return out;
+});
+
+const totalJam = computed(() =>
+  HARI_LIST.reduce((acc, h) => acc + Number(jamMap.value[h] || 0), 0),
+);
+
+const totalHari = computed<Record<HariKey, number>>(() => {
+  const out = {} as Record<HariKey, number>;
+  for (const h of HARI_LIST) {
+    out[h] = (props.daftarTenaga || []).reduce(
+      (acc, tk) => acc + Number(tk?.harian?.[h] || 0),
+      0,
+    );
+  }
+  return out;
+});
+
+const totalKeseluruhan = computed(() =>
+  (props.daftarTenaga || []).reduce(
+    (acc, tk) => acc + Number(tk?.pria || 0) + Number(tk?.wanita || 0),
+    0,
+  ),
+);
 </script>
 
 <template>
-  <div class="space-y-4 rounded-[4px] overflow-x-auto print:overflow-visible print:rounded-none">
-    <table class="w-full text-[10px] border-collapse border-0 print:border print:border-slate-900">
-      <thead class="font-bold text-center uppercase bg-slate-100/90 text-slate-700 print:bg-transparent print:text-slate-900">
+  <div class="space-y-4 rounded-[4px] overflow-x-auto print:overflow-visible print:rounded-none" :data-dev="DEVELOPER_ID_OULTRA29">
+    <table class="w-full text-[9.5px] border-collapse border border-slate-900">
+      <thead class="font-bold text-center uppercase bg-slate-100/90 text-slate-900 print:bg-transparent">
         <tr>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 w-10">NO</th>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 text-left">KLASIFIKASI TENAGA KERJA</th>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 w-20">LAKI-LAKI</th>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 w-20">PEREMPUAN</th>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 w-20">TOTAL</th>
-          <th class="p-2 print:p-1.5 border-0 print:border print:border-slate-900 text-left">KETERANGAN</th>
+          <th rowspan="2" class="p-1.5 border border-slate-900 w-10">NO.</th>
+          <th rowspan="2" class="p-1.5 border border-slate-900 text-left">HARI</th>
+          <th v-for="h in HARI_LIST" :key="h" class="p-1.5 border border-slate-900">
+            {{ HARI_LABEL[h] }}
+          </th>
+          <th rowspan="2" class="p-1.5 border border-slate-900 w-16">JUMLAH</th>
+        </tr>
+        <tr>
+          <th v-for="h in HARI_LIST" :key="`c-${h}`" class="p-1 border border-slate-900 text-[8.5px]">
+            <div>CUACA</div>
+            <div>{{ cuacaMap[h] }}</div>
+          </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 print:divide-none">
-        <tr
-          v-for="(tk, i) in daftarTenaga"
-          :key="i"
-          class="odd:bg-white even:bg-slate-50/50 print:bg-transparent"
-        >
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900 text-center">{{ i + 1 }}</td>
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900">{{ tk.jabatan }}</td>
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900 text-center">{{ tk.pria }}</td>
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900 text-center">{{ tk.wanita }}</td>
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900 text-center font-bold">{{ Number(tk.pria || 0) + Number(tk.wanita || 0) }}</td>
-          <td class="p-2 print:p-1 border-0 print:border print:border-slate-900">{{ tk.keterangan }}</td>
+      <tbody>
+        <tr class="font-semibold">
+          <td class="p-1.5 border border-slate-900 text-center">1.</td>
+          <td class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
+          <td v-for="h in HARI_LIST" :key="`jk-${h}`" class="p-1.5 border border-slate-900 text-center">
+            {{ jamMap[h] }}
+          </td>
+          <td class="p-1.5 border border-slate-900 text-center font-bold">{{ totalJam }}</td>
+        </tr>
+        <tr v-for="(tk, i) in daftarTenaga" :key="i">
+          <td class="p-1.5 border border-slate-900 text-center">{{ tk.kode || `${i + 2}.` }}</td>
+          <td class="p-1.5 border border-slate-900">{{ tk.jabatan }}</td>
+          <td v-for="h in HARI_LIST" :key="`v-${i}-${h}`" class="p-1.5 border border-slate-900 text-center">
+            {{ Number(tk?.harian?.[h] || 0) }}
+          </td>
+          <td class="p-1.5 border border-slate-900 text-center font-bold">
+            {{ Number(tk?.pria || 0) + Number(tk?.wanita || 0) }}
+          </td>
+        </tr>
+        <tr class="font-extrabold">
+          <td class="p-1.5 border border-slate-900"></td>
+          <td class="p-1.5 border border-slate-900">JUMLAH</td>
+          <td v-for="h in HARI_LIST" :key="`s-${h}`" class="p-1.5 border border-slate-900 text-center">
+            {{ totalHari[h] }}
+          </td>
+          <td class="p-1.5 border border-slate-900 text-center">{{ totalKeseluruhan }}</td>
         </tr>
       </tbody>
     </table>

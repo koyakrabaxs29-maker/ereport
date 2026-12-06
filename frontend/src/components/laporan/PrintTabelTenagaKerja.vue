@@ -34,7 +34,7 @@ const cuacaMap = computed<Record<HariKey, string>>(() => {
   const src = first?.cuacaHarian || {};
   const out = {} as Record<HariKey, string>;
   for (const h of HARI_LIST) {
-    out[h] = src[h] && src[h] !== "-" ? String(src[h]) : "BAIK / HUJAN";
+    out[h] = src[h] && src[h] !== "-" ? String(src[h]) : "";
   }
   return out;
 });
@@ -77,24 +77,25 @@ const totalKeseluruhan = computed(() =>
     <table class="w-full text-[9.5px] border-collapse border border-slate-900">
       <thead class="font-bold text-center uppercase bg-slate-100/90 text-slate-900 print:bg-transparent">
         <tr>
-          <th rowspan="2" class="p-1.5 border border-slate-900 w-10">NO.</th>
-          <th rowspan="2" class="p-1.5 border border-slate-900 text-left">HARI</th>
-          <th v-for="h in HARI_LIST" :key="h" class="p-1.5 border border-slate-900">
+          <th rowspan="3" class="p-1.5 border border-slate-900 w-10 align-bottom">NO.</th>
+          <th colspan="2" class="p-1.5 border border-slate-900">HARI</th>
+          <th v-for="h in HARI_LIST" :key="h" rowspan="3" class="p-1.5 border border-slate-900">
             {{ HARI_LABEL[h] }}
           </th>
-          <th rowspan="2" class="p-1.5 border border-slate-900 w-16">JUMLAH</th>
+          <th rowspan="3" class="p-1.5 border border-slate-900 w-16">JUMLAH</th>
         </tr>
         <tr>
-          <th v-for="h in HARI_LIST" :key="`c-${h}`" class="p-1 border border-slate-900 text-[8.5px]">
-            <div>CUACA</div>
-            <div>{{ cuacaMap[h] }}</div>
-          </th>
+          <th rowspan="2" class="p-1.5 border border-slate-900">CUACA</th>
+          <th class="p-1 border border-slate-900 text-[8.5px]">BAIK</th>
+        </tr>
+        <tr>
+          <th class="p-1 border border-slate-900 text-[8.5px]">HUJAN</th>
         </tr>
       </thead>
       <tbody>
         <tr class="font-semibold">
           <td class="p-1.5 border border-slate-900 text-center">1.</td>
-          <td class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
+          <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
           <td v-for="h in HARI_LIST" :key="`jk-${h}`" class="p-1.5 border border-slate-900 text-center">
             {{ jamMap[h] }}
           </td>
@@ -102,7 +103,7 @@ const totalKeseluruhan = computed(() =>
         </tr>
         <tr v-for="(tk, i) in daftarTenaga" :key="i">
           <td class="p-1.5 border border-slate-900 text-center">{{ tk.kode || `${i + 2}.` }}</td>
-          <td class="p-1.5 border border-slate-900">{{ tk.jabatan }}</td>
+          <td colspan="2" class="p-1.5 border border-slate-900">{{ tk.jabatan }}</td>
           <td v-for="h in HARI_LIST" :key="`v-${i}-${h}`" class="p-1.5 border border-slate-900 text-center">
             {{ Number(tk?.harian?.[h] || 0) }}
           </td>
@@ -112,7 +113,7 @@ const totalKeseluruhan = computed(() =>
         </tr>
         <tr class="font-extrabold">
           <td class="p-1.5 border border-slate-900"></td>
-          <td class="p-1.5 border border-slate-900">JUMLAH</td>
+          <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH</td>
           <td v-for="h in HARI_LIST" :key="`s-${h}`" class="p-1.5 border border-slate-900 text-center">
             {{ totalHari[h] }}
           </td>

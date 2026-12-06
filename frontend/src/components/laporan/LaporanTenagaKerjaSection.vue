@@ -567,35 +567,31 @@ const tanggalSelesaiKontrak = computed(
       <table class="w-full border-collapse text-[10px]">
         <thead>
           <tr>
-            <th rowspan="2" class="p-1.5 border border-slate-900 w-10 text-center">NO.</th>
-            <th rowspan="2" class="p-1.5 border border-slate-900 text-left min-w-[165px]">HARI</th>
+            <th rowspan="3" class="p-1.5 border border-slate-900 w-10 text-center align-bottom">NO.</th>
+            <th colspan="2" class="p-1.5 border border-slate-900 text-center">HARI</th>
             <th
               v-for="hari in HARI_URUTAN"
               :key="hari"
-              class="p-1.5 border border-slate-900 text-center min-w-[68px]"
+              rowspan="3"
+              class="p-1.5 border border-slate-900 text-center min-w-[64px]"
             >
               {{ LABEL_HARI[hari] }}
             </th>
-            <th rowspan="2" class="p-1.5 border border-slate-900 text-center min-w-[75px]">JUMLAH</th>
+            <th rowspan="3" class="p-1.5 border border-slate-900 text-center min-w-[72px]">JUMLAH</th>
           </tr>
           <tr>
-            <th
-              v-for="hari in HARI_URUTAN"
-              :key="`cuaca-${hari}`"
-              class="p-1 border border-slate-900 text-center font-semibold"
-            >
-              <div>CUACA</div>
-              <div class="text-[9px] text-slate-700">
-                {{ cuacaHarianMingguan[hari] === "HUJAN" ? "HUJAN" : cuacaHarianMingguan[hari] === "BAIK" ? "BAIK" : "BAIK / HUJAN" }}
-              </div>
-            </th>
+            <th rowspan="2" class="p-1.5 border border-slate-900 text-center min-w-[85px]">CUACA</th>
+            <th class="p-1 border border-slate-900 text-center text-[9px]">BAIK</th>
+          </tr>
+          <tr>
+            <th class="p-1 border border-slate-900 text-center text-[9px]">HUJAN</th>
           </tr>
         </thead>
         <tbody>
           <!-- Baris 1: Jumlah Jam Kerja -->
           <tr class="font-semibold bg-slate-50/70">
             <td class="p-1.5 border border-slate-900 text-center">1.</td>
-            <td class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
+            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
             <td
               v-for="hari in HARI_URUTAN"
               :key="`jam-${hari}`"
@@ -613,7 +609,7 @@ const tanggalSelesaiKontrak = computed(
             <td class="p-1.5 border border-slate-900 text-center">
               {{ row.kode || `${idx + 2}.` }}
             </td>
-            <td class="p-1.5 border border-slate-900 font-medium">
+            <td colspan="2" class="p-1.5 border border-slate-900 font-medium">
               {{ row.jabatan }}
             </td>
             <td
@@ -631,7 +627,7 @@ const tanggalSelesaiKontrak = computed(
           <!-- Baris Jumlah Total -->
           <tr class="font-extrabold bg-slate-100">
             <td class="p-1.5 border border-slate-900"></td>
-            <td class="p-1.5 border border-slate-900">JUMLAH</td>
+            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH</td>
             <td
               v-for="hari in HARI_URUTAN"
               :key="`sum-${hari}`"

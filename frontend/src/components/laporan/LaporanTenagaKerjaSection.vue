@@ -286,7 +286,6 @@ function sinkronkanDariLaporanHarian() {
     }
   }
 
-  // Fallback data tenaga kerja harian aktif/tersimpan bila belum ada laporan harian tersubmit pada rentang tanggal
   if (jumlahHariTersinkron === 0) {
     const aktifHarian =
       Array.isArray(props.detailLaporanHarian?.tenagaKerja) &&
@@ -424,7 +423,7 @@ const tanggalSpk = computed(
   () => props.metadataKontrak?.tanggalSpkKontrak || "-",
 );
 const waktuPelaksanaan = computed(
-  () => props.metadataKontrak?.waktuPelaksanaan || "-",
+  () => (props.metadataKontrak as any)?.waktuPelaksanaan || "-",
 );
 const tanggalMulaiKontrak = computed(
   () => props.metadataKontrak?.tanggalMulai || "-",
@@ -435,98 +434,109 @@ const tanggalSelesaiKontrak = computed(
 </script>
 
 <template>
-  <div class="border border-slate-900 bg-white p-4 space-y-4 text-[11px] text-slate-900">
-    <!-- Toolbar Integrasi Laporan Harian -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-300">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-extrabold uppercase text-slate-900">
-          LAPORAN MINGGUAN TENAGA KERJA
+  <div
+    class="rounded-2xl bg-slate-50/70 p-5 shadow-sm print:rounded-none print:bg-white print:p-4 print:shadow-none space-y-5 text-[11px] text-slate-800 print:text-slate-900"
+  >
+    <!-- Toolbar Integrasi Laporan Harian (Modern di Layar) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-xs print:hidden">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="text-xs font-bold tracking-tight text-slate-900">
+          Laporan Mingguan Tenaga Kerja
         </span>
-        <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-semibold">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-medium">
           {{ catatanSinkronHarian }}
         </span>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="font-bold text-slate-800">
-          Total Orang-Hari: {{ totalTenagaMingguan }} | Jam Kerja: {{ totalJamKerjaMingguan }} Jam
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-[11px] font-medium text-slate-600">
+          Orang-Hari: <strong class="text-slate-900">{{ totalTenagaMingguan }}</strong>
+          · Jam Kerja: <strong class="text-slate-900">{{ totalJamKerjaMingguan }}</strong> Jam
         </span>
         <button
           type="button"
           @click="sinkronkanDariLaporanHarian"
-          class="px-2.5 py-1 rounded border border-slate-800 bg-slate-900 text-white hover:bg-slate-800 font-bold text-[10px] cursor-pointer"
+          class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-semibold text-[11px] shadow-xs transition cursor-pointer"
         >
           Sinkron Laporan Harian
         </button>
       </div>
     </div>
 
-    <!-- Header Dokumen Sesuai Format Mingguan Naker -->
-    <div class="border border-slate-900">
-      <div class="grid grid-cols-1 md:grid-cols-2 border-b border-slate-900">
-        <div class="p-2.5 md:border-r border-slate-900 space-y-1">
+    <!-- Header Dokumen: Tanpa Border di Layar, Border Penuh Saat Cetak -->
+    <div class="rounded-xl bg-white p-4 shadow-xs print:rounded-none print:p-0 print:shadow-none print:border print:border-slate-900">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 print:gap-0 print:pb-0 print:border-b print:border-slate-900">
+        <div class="space-y-1 print:p-2 print:border-r print:border-slate-900">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 print:hidden">
+            Kegiatan
+          </div>
           <div class="grid grid-cols-[95px_10px_1fr] gap-1">
             <span class="font-bold">KEGIATAN</span>
             <span>:</span>
             <span class="font-semibold uppercase">{{ namaKegiatan }}</span>
           </div>
         </div>
-        <div class="p-2.5 text-center font-extrabold uppercase tracking-wide flex items-center justify-center">
-          LAPORAN MINGGUAN TENAGA KERJA
+        <div class="flex flex-col justify-center rounded-xl bg-slate-50/90 px-4 py-2.5 text-center print:rounded-none print:bg-transparent print:p-2">
+          <div class="font-extrabold uppercase tracking-wide text-slate-900">
+            LAPORAN MINGGUAN TENAGA KERJA
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 border-b border-slate-900">
-        <div class="p-2.5 md:border-r border-slate-900">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 border-t border-slate-100 print:gap-0 print:py-0 print:border-t-0 print:border-b print:border-slate-900">
+        <div class="space-y-1 print:p-2 print:border-r print:border-slate-900">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 print:hidden">
+            Pekerjaan
+          </div>
           <div class="grid grid-cols-[95px_10px_1fr] gap-1">
             <span class="font-bold">PEKERJAAN</span>
             <span>:</span>
             <span class="font-semibold uppercase">{{ namaPekerjaan }}</span>
           </div>
         </div>
-        <div class="p-2.5 space-y-1">
-          <div class="grid grid-cols-[105px_10px_1fr] items-center gap-1">
+        <div class="space-y-1.5 text-[10.5px] print:p-2 print:space-y-0.5 print:text-[10px]">
+          <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
             <span class="font-bold">MINGGU KE</span>
             <span>:</span>
             <input
               v-model.number="mingguKe"
               type="number"
               min="1"
-              class="w-20 px-1.5 py-0.5 border border-slate-400 rounded-[2px]"
+              class="w-20 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
             />
           </div>
-          <div class="grid grid-cols-[105px_10px_1fr] items-center gap-1">
+          <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
             <span class="font-bold">BULAN KE</span>
             <span>:</span>
             <input
               v-model.number="bulanKe"
               type="number"
               min="1"
-              class="w-20 px-1.5 py-0.5 border border-slate-400 rounded-[2px]"
+              class="w-20 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
             />
           </div>
-          <div class="grid grid-cols-[105px_10px_1fr] items-center gap-1">
+          <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
             <span class="font-bold">TANGGAL</span>
             <span>:</span>
             <input
               v-model="tanggalMulai"
               type="date"
-              class="w-36 px-1.5 py-0.5 border border-slate-400 rounded-[2px]"
+              class="w-36 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
             />
           </div>
-          <div class="grid grid-cols-[105px_10px_1fr] items-center gap-1">
+          <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
             <span class="font-bold">S/D TANGGAL</span>
             <span>:</span>
             <input
               v-model="tanggalSelesai"
               type="date"
-              class="w-36 px-1.5 py-0.5 border border-slate-400 rounded-[2px]"
+              class="w-36 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
             />
           </div>
         </div>
       </div>
 
       <!-- Identitas Kontrak -->
-      <div class="p-2.5 space-y-1 text-[10px]">
+      <div class="pt-3 border-t border-slate-100 space-y-1 text-[10px] print:p-2 print:pt-2 print:border-t-0">
         <div class="grid grid-cols-[175px_10px_1fr] gap-1">
           <span class="font-bold uppercase">DEPARTEMEN / INSTANSI</span>
           <span>:</span>
@@ -562,80 +572,80 @@ const tanggalSelesaiKontrak = computed(
       </div>
     </div>
 
-    <!-- Tabel Matriks Harian Tenaga Kerja (Sinkron dengan Laporan Harian) -->
-    <div class="overflow-x-auto border border-slate-900">
-      <table class="w-full border-collapse text-[10px]">
-        <thead>
-          <tr>
-            <th rowspan="3" class="p-1.5 border border-slate-900 w-10 text-center align-bottom">NO.</th>
-            <th colspan="2" class="p-1.5 border border-slate-900 text-center">HARI</th>
+    <!-- Tabel Matriks Harian: Bersih Tanpa Border di Layar, Border Tabel Saat Cetak -->
+    <div class="overflow-x-auto rounded-xl bg-white shadow-xs print:rounded-none print:shadow-none print:border print:border-slate-900">
+      <table class="w-full text-[10px] border-collapse print:border print:border-slate-900">
+        <thead class="bg-slate-50/80 print:bg-transparent">
+          <tr class="border-b border-slate-200/80 print:border-b-0">
+            <th rowspan="3" class="p-2 w-10 text-center align-bottom font-semibold text-slate-600 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">NO.</th>
+            <th colspan="2" class="p-2 text-center font-semibold text-slate-700 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">HARI</th>
             <th
               v-for="hari in HARI_URUTAN"
               :key="hari"
               rowspan="3"
-              class="p-1.5 border border-slate-900 text-center min-w-[64px]"
+              class="p-2 text-center min-w-[64px] font-semibold text-slate-700 print:text-slate-900 print:p-1.5 print:border print:border-slate-900"
             >
               {{ LABEL_HARI[hari] }}
             </th>
-            <th rowspan="3" class="p-1.5 border border-slate-900 text-center min-w-[72px]">JUMLAH</th>
+            <th rowspan="3" class="p-2 text-center min-w-[72px] font-bold text-slate-800 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">JUMLAH</th>
           </tr>
-          <tr>
-            <th rowspan="2" class="p-1.5 border border-slate-900 text-center min-w-[85px]">CUACA</th>
-            <th class="p-1 border border-slate-900 text-center text-[9px]">BAIK</th>
+          <tr class="border-b border-slate-100 print:border-b-0">
+            <th rowspan="2" class="p-1.5 text-center min-w-[85px] text-slate-600 print:text-slate-900 print:border print:border-slate-900">CUACA</th>
+            <th class="p-1 text-center text-[9px] text-slate-500 print:text-slate-900 print:border print:border-slate-900">BAIK</th>
           </tr>
-          <tr>
-            <th class="p-1 border border-slate-900 text-center text-[9px]">HUJAN</th>
+          <tr class="border-b border-slate-200/80 print:border-b-0">
+            <th class="p-1 text-center text-[9px] text-slate-500 print:text-slate-900 print:border print:border-slate-900">HUJAN</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-slate-100 print:divide-y-0">
           <!-- Baris 1: Jumlah Jam Kerja -->
-          <tr class="font-semibold bg-slate-50/70">
-            <td class="p-1.5 border border-slate-900 text-center">1.</td>
-            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
+          <tr class="font-semibold bg-slate-50/50 hover:bg-slate-50 print:bg-transparent">
+            <td class="p-2 text-center print:p-1.5 print:border print:border-slate-900">1.</td>
+            <td colspan="2" class="p-2 print:p-1.5 print:border print:border-slate-900">JUMLAH JAM KERJA</td>
             <td
               v-for="hari in HARI_URUTAN"
               :key="`jam-${hari}`"
-              class="p-1.5 border border-slate-900 text-center"
+              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
             >
               {{ jamKerjaHarianMingguan[hari] || 0 }}
             </td>
-            <td class="p-1.5 border border-slate-900 text-center font-bold">
+            <td class="p-2 text-center font-bold print:p-1.5 print:border print:border-slate-900">
               {{ totalJamKerjaMingguan }}
             </td>
           </tr>
 
           <!-- Baris 2 s.d. 11: Tenaga Kerja Tersinkron Laporan Harian -->
-          <tr v-for="(row, idx) in daftarTenaga" :key="row.jabatan + idx">
-            <td class="p-1.5 border border-slate-900 text-center">
+          <tr v-for="(row, idx) in daftarTenaga" :key="row.jabatan + idx" class="hover:bg-slate-50/70 print:hover:bg-transparent">
+            <td class="p-2 text-center text-slate-500 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">
               {{ row.kode || `${idx + 2}.` }}
             </td>
-            <td colspan="2" class="p-1.5 border border-slate-900 font-medium">
+            <td colspan="2" class="p-2 font-medium text-slate-800 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">
               {{ row.jabatan }}
             </td>
             <td
               v-for="hari in HARI_URUTAN"
               :key="`val-${idx}-${hari}`"
-              class="p-1.5 border border-slate-900 text-center"
+              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
             >
               {{ Number(row.harian?.[hari] || 0) }}
             </td>
-            <td class="p-1.5 border border-slate-900 text-center font-bold">
+            <td class="p-2 text-center font-bold print:p-1.5 print:border print:border-slate-900">
               {{ Number(row.pria || 0) + Number(row.wanita || 0) }}
             </td>
           </tr>
 
           <!-- Baris Jumlah Total -->
-          <tr class="font-extrabold bg-slate-100">
-            <td class="p-1.5 border border-slate-900"></td>
-            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH</td>
+          <tr class="font-extrabold bg-slate-100/70 print:bg-transparent">
+            <td class="p-2 print:p-1.5 print:border print:border-slate-900"></td>
+            <td colspan="2" class="p-2 print:p-1.5 print:border print:border-slate-900">JUMLAH</td>
             <td
               v-for="hari in HARI_URUTAN"
               :key="`sum-${hari}`"
-              class="p-1.5 border border-slate-900 text-center"
+              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
             >
               {{ totalPerHari[hari] }}
             </td>
-            <td class="p-1.5 border border-slate-900 text-center">
+            <td class="p-2 text-center print:p-1.5 print:border print:border-slate-900">
               {{ totalTenagaMingguan }}
             </td>
           </tr>
@@ -643,8 +653,8 @@ const tanggalSelesaiKontrak = computed(
       </table>
     </div>
 
-    <!-- Blok Tanda Tangan Sesuai Format Mingguan Naker -->
-    <div class="pt-3 space-y-8 text-[10px]">
+    <!-- Blok Tanda Tangan -->
+    <div class="rounded-xl bg-white p-4 shadow-xs print:rounded-none print:p-0 print:pt-3 print:shadow-none space-y-8 text-[10px]">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-center">
         <div class="space-y-12">
           <div class="font-bold uppercase leading-tight">

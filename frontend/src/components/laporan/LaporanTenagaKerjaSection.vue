@@ -200,14 +200,27 @@ function bacaDraftTenagaLocalStorage(): Array<{ keahlian: string; jumlah: number
  }
 }
 
+let sedangMemuatHarianOultra29 = false;
+let sedangSinkronOultra29 = false;
+let paketTerakhirDimuatOultra29 = "";
+
 async function pastikanLaporanHarianDimuatOultra29() {
+  if (sedangMemuatHarianOultra29) return;
   const list = Array.isArray(laporanStore.state.daftarLaporan)
     ? laporanStore.state.daftarLaporan
     : [];
   const adaHarian = list.some((lap: any) =>
     String(lap?.jenisLaporan || lap?.jenisTemplate || "").toUpperCase().includes("HARIAN"),
   );
-  if (!adaHarian && !laporanStore.state.loading && typeof laporanStore.muatDaftarLaporan === "function") {
+  const kunciPaket = `${props.paketId || ""}::${props.kodeBidang || ""}`;
+  if (
+    !adaHarian &&
+    paketTerakhirDimuatOultra29 !== kunciPaket &&
+    !laporanStore.state.loading &&
+    typeof laporanStore.muatDaftarLaporan === "function"
+  ) {
+    sedangMemuatHarianOultra29 = true;
+    paketTerakhirDimuatOultra29 = kunciPaket;
     try {
       await laporanStore.muatDaftarLaporan({
         paketId: props.paketId || undefined,
@@ -215,7 +228,19 @@ async function pastikanLaporanHarianDimuatOultra29() {
       });
     } catch {
       // Abaikan error jaringan sementara; fallback draft/lokal tetap berjalan [Oultra29]
+    } finally {
+      sedangMemuatHarianOultra29 = false;
     }
+  }
+}
+
+function jalankanSinkronAmanOultra29() {
+  if (sedangSinkronOultra29) return;
+  sedangSinkronOultra29 = true;
+  try {
+    sinkronkanDariLaporanHarian();
+  } finally {
+    sedangSinkronOultra29 = false;
   }
 }
 function sinkronkanDariLaporanHarian() {
@@ -392,19 +417,17 @@ const rekapTenaga = computed(() =>
 );
 
 watch(
- [
- () => props.paketId,
- () => props.tanggalLaporan,
- tanggalMulai,
- tanggalSelesai,
- () => laporanStore.state.daftarLaporan.length,
- () => props.detailLaporanHarian?.tenagaKerja,
- ],
- async () => {
+  [
+    () => props.paketId,
+    () => props.tanggalLaporan,
+    () => laporanStore.state.daftarLaporan.length,
+    () => props.detailLaporanHarian?.tenagaKerja,
+  ],
+  async () => {
     await pastikanLaporanHarianDimuatOultra29();
-    sinkronkanDariLaporanHarian();
- },
- { immediate: true, deep: true },
+    jalankanSinkronAmanOultra29();
+  },
+  { immediate: true },
 );
 
 watch(

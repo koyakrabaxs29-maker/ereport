@@ -200,6 +200,24 @@ function bacaDraftTenagaLocalStorage(): Array<{ keahlian: string; jumlah: number
  }
 }
 
+async function pastikanLaporanHarianDimuatOultra29() {
+  const list = Array.isArray(laporanStore.state.daftarLaporan)
+    ? laporanStore.state.daftarLaporan
+    : [];
+  const adaHarian = list.some((lap: any) =>
+    String(lap?.jenisLaporan || lap?.jenisTemplate || "").toUpperCase().includes("HARIAN"),
+  );
+  if (!adaHarian && !laporanStore.state.loading && typeof laporanStore.muatDaftarLaporan === "function") {
+    try {
+      await laporanStore.muatDaftarLaporan({
+        paketId: props.paketId || undefined,
+        kodeBidang: props.kodeBidang || undefined,
+      });
+    } catch {
+      // Abaikan error jaringan sementara; fallback draft/lokal tetap berjalan [Oultra29]
+    }
+  }
+}
 function sinkronkanDariLaporanHarian() {
  const barisBaru = buatBarisStandarNaker();
  const cuacaBaru: Record<HariKerjaOultra29, "BAIK" | "HUJAN" | "-"> = {
@@ -383,7 +401,8 @@ watch(
  () => props.detailLaporanHarian?.tenagaKerja,
  ],
  () => {
- sinkronkanDariLaporanHarian();
+    await pastikanLaporanHarianDimuatOultra29();
+    sinkronkanDariLaporanHarian();
  },
  { immediate: true, deep: true },
 );

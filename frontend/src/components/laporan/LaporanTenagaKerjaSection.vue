@@ -572,87 +572,180 @@ const tanggalSelesaiKontrak = computed(
       </div>
     </div>
 
-    <!-- Tabel Matriks Harian: Bersih Tanpa Border di Layar, Border Tabel Saat Cetak -->
-    <div class="overflow-x-auto rounded-xl bg-white shadow-xs print:rounded-none print:shadow-none print:border print:border-slate-900">
-      <table class="w-full text-[10px] border-collapse print:border print:border-slate-900">
-        <thead class="bg-slate-50/80 print:bg-transparent">
-          <tr class="border-b border-slate-200/80 print:border-b-0">
-            <th rowspan="3" class="p-2 w-10 text-center align-bottom font-semibold text-slate-600 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">NO.</th>
-            <th colspan="2" class="p-2 text-center font-semibold text-slate-700 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">HARI</th>
+    <!-- Tampilan Layar Modern Tanpa Tabel -->
+    <div class="space-y-3 print:hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span class="text-xs font-bold tracking-tight text-slate-800">
+          Ringkasan Jam Kerja & Tenaga Kerja Harian
+        </span>
+        <span class="text-[11px] font-medium text-slate-500">
+          Total {{ totalTenagaMingguan }} Orang-Hari · {{ totalJamKerjaMingguan }} Jam
+        </span>
+      </div>
+
+      <!-- Ringkasan Harian (Jam Kerja & Cuaca) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <div
+          v-for="hari in HARI_URUTAN"
+          :key="`card-hari-${hari}`"
+          class="rounded-2xl bg-white p-3.5 shadow-xs transition hover:shadow-sm"
+        >
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {{ LABEL_HARI[hari] }}
+            </span>
+            <span
+              :class="[
+                'px-2 py-0.5 rounded-full text-[9px] font-semibold',
+                cuacaHarianMingguan[hari] === 'HUJAN'
+                  ? 'bg-sky-50 text-sky-700'
+                  : cuacaHarianMingguan[hari] === 'BAIK'
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-slate-100 text-slate-500',
+              ]"
+            >
+              {{ cuacaHarianMingguan[hari] }}
+            </span>
+          </div>
+          <div class="mt-2.5 flex items-baseline justify-between">
+            <div>
+              <div class="text-[10px] text-slate-400">Jam Kerja</div>
+              <div class="text-sm font-extrabold text-slate-900">
+                {{ jamKerjaHarianMingguan[hari] || 0 }}j
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400">Tenaga</div>
+              <div class="text-sm font-extrabold text-slate-900">
+                {{ totalPerHari[hari] }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Klasifikasi Tenaga Kerja (Kartu Modern Tanpa Garis Tabel) -->
+      <div class="rounded-2xl bg-white p-4 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 px-2">
+          <span>Klasifikasi Tenaga Kerja</span>
+          <span>Total Minggu Ini</span>
+        </div>
+        <div class="space-y-2">
+          <div
+            v-for="(row, idx) in daftarTenaga"
+            :key="`modern-row-${row.jabatan}-${idx}`"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50/80 px-3.5 py-2.5 transition hover:bg-slate-100/70"
+          >
+            <div class="flex items-center gap-2.5 min-w-[165px]">
+              <span class="text-[10px] font-bold text-slate-400">
+                {{ row.kode || `${idx + 2}.` }}
+              </span>
+              <span class="text-[11px] font-bold text-slate-800">
+                {{ row.jabatan }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span
+                v-for="hari in HARI_URUTAN"
+                :key="`pill-${idx}-${hari}`"
+                class="px-2 py-0.5 rounded-lg bg-white text-[10px] text-slate-600 shadow-2xs"
+              >
+                <strong class="text-slate-400 font-semibold mr-1">{{ LABEL_HARI[hari].slice(0, 3) }}</strong>
+                <span class="font-bold text-slate-800">{{ Number(row.harian?.[hari] || 0) }}</span>
+              </span>
+            </div>
+
+            <div class="text-xs font-extrabold text-slate-900 min-w-[64px] text-right">
+              {{ Number(row.pria || 0) + Number(row.wanita || 0) }} org
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-bold">
+          <span>JUMLAH TENAGA KERJA MINGGUAN</span>
+          <span>{{ totalTenagaMingguan }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Matriks Harian: Hanya Saat Cetak (Printout) -->
+    <div class="hidden print:block overflow-visible rounded-none shadow-none border border-slate-900">
+      <table class="w-full text-[10px] border-collapse border border-slate-900">
+        <thead class="bg-transparent">
+          <tr>
+            <th rowspan="3" class="p-1.5 w-10 text-center align-bottom font-bold text-slate-900 border border-slate-900">NO.</th>
+            <th colspan="2" class="p-1.5 text-center font-bold text-slate-900 border border-slate-900">HARI</th>
             <th
               v-for="hari in HARI_URUTAN"
-              :key="hari"
+              :key="`print-h-${hari}`"
               rowspan="3"
-              class="p-2 text-center min-w-[64px] font-semibold text-slate-700 print:text-slate-900 print:p-1.5 print:border print:border-slate-900"
+              class="p-1.5 text-center min-w-[64px] font-bold text-slate-900 border border-slate-900"
             >
               {{ LABEL_HARI[hari] }}
             </th>
-            <th rowspan="3" class="p-2 text-center min-w-[72px] font-bold text-slate-800 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">JUMLAH</th>
+            <th rowspan="3" class="p-1.5 text-center min-w-[72px] font-bold text-slate-900 border border-slate-900">JUMLAH</th>
           </tr>
-          <tr class="border-b border-slate-100 print:border-b-0">
-            <th rowspan="2" class="p-1.5 text-center min-w-[85px] text-slate-600 print:text-slate-900 print:border print:border-slate-900">CUACA</th>
-            <th class="p-1 text-center text-[9px] text-slate-500 print:text-slate-900 print:border print:border-slate-900">BAIK</th>
+          <tr>
+            <th rowspan="2" class="p-1.5 text-center min-w-[85px] text-slate-900 border border-slate-900">CUACA</th>
+            <th class="p-1 text-center text-[9px] text-slate-900 border border-slate-900">BAIK</th>
           </tr>
-          <tr class="border-b border-slate-200/80 print:border-b-0">
-            <th class="p-1 text-center text-[9px] text-slate-500 print:text-slate-900 print:border print:border-slate-900">HUJAN</th>
+          <tr>
+            <th class="p-1 text-center text-[9px] text-slate-900 border border-slate-900">HUJAN</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 print:divide-y-0">
-          <!-- Baris 1: Jumlah Jam Kerja -->
-          <tr class="font-semibold bg-slate-50/50 hover:bg-slate-50 print:bg-transparent">
-            <td class="p-2 text-center print:p-1.5 print:border print:border-slate-900">1.</td>
-            <td colspan="2" class="p-2 print:p-1.5 print:border print:border-slate-900">JUMLAH JAM KERJA</td>
+        <tbody>
+          <tr class="font-semibold">
+            <td class="p-1.5 text-center border border-slate-900">1.</td>
+            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
             <td
               v-for="hari in HARI_URUTAN"
-              :key="`jam-${hari}`"
-              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
+              :key="`print-jam-${hari}`"
+              class="p-1.5 text-center border border-slate-900"
             >
               {{ jamKerjaHarianMingguan[hari] || 0 }}
             </td>
-            <td class="p-2 text-center font-bold print:p-1.5 print:border print:border-slate-900">
+            <td class="p-1.5 text-center font-bold border border-slate-900">
               {{ totalJamKerjaMingguan }}
             </td>
           </tr>
 
-          <!-- Baris 2 s.d. 11: Tenaga Kerja Tersinkron Laporan Harian -->
-          <tr v-for="(row, idx) in daftarTenaga" :key="row.jabatan + idx" class="hover:bg-slate-50/70 print:hover:bg-transparent">
-            <td class="p-2 text-center text-slate-500 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">
+          <tr v-for="(row, idx) in daftarTenaga" :key="`print-row-${row.jabatan}-${idx}`">
+            <td class="p-1.5 text-center text-slate-900 border border-slate-900">
               {{ row.kode || `${idx + 2}.` }}
             </td>
-            <td colspan="2" class="p-2 font-medium text-slate-800 print:text-slate-900 print:p-1.5 print:border print:border-slate-900">
+            <td colspan="2" class="p-1.5 font-medium text-slate-900 border border-slate-900">
               {{ row.jabatan }}
             </td>
             <td
               v-for="hari in HARI_URUTAN"
-              :key="`val-${idx}-${hari}`"
-              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
+              :key="`print-val-${idx}-${hari}`"
+              class="p-1.5 text-center border border-slate-900"
             >
               {{ Number(row.harian?.[hari] || 0) }}
             </td>
-            <td class="p-2 text-center font-bold print:p-1.5 print:border print:border-slate-900">
+            <td class="p-1.5 text-center font-bold border border-slate-900">
               {{ Number(row.pria || 0) + Number(row.wanita || 0) }}
             </td>
           </tr>
 
-          <!-- Baris Jumlah Total -->
-          <tr class="font-extrabold bg-slate-100/70 print:bg-transparent">
-            <td class="p-2 print:p-1.5 print:border print:border-slate-900"></td>
-            <td colspan="2" class="p-2 print:p-1.5 print:border print:border-slate-900">JUMLAH</td>
+          <tr class="font-extrabold">
+            <td class="p-1.5 border border-slate-900"></td>
+            <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH</td>
             <td
               v-for="hari in HARI_URUTAN"
-              :key="`sum-${hari}`"
-              class="p-2 text-center print:p-1.5 print:border print:border-slate-900"
+              :key="`print-sum-${hari}`"
+              class="p-1.5 text-center border border-slate-900"
             >
               {{ totalPerHari[hari] }}
             </td>
-            <td class="p-2 text-center print:p-1.5 print:border print:border-slate-900">
+            <td class="p-1.5 text-center border border-slate-900">
               {{ totalTenagaMingguan }}
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-
     <!-- Blok Tanda Tangan -->
     <div class="rounded-xl bg-white p-4 shadow-xs print:rounded-none print:p-0 print:pt-3 print:shadow-none space-y-8 text-[10px]">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-center">

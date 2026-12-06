@@ -225,6 +225,7 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
 
       <!-- Bagian 2-3B: Identitas Kontrak, Lokasi, Penyedia, Konsultan & Pejabat [Oultra29] -->
       <BagianIdentitasKontrakForm
+        v-show="!isModeTenagaKerja"
         :form="form"
         :pejabat-sistem-oultra29="pejabatSistemOultra29"
         :is-mode-tenaga-kerja="isModeTenagaKerja"
@@ -318,8 +319,8 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
         :tambah-baris-bahan-harian-oultra29="tambahBarisBahanHarianOultra29"
       />
 
-      <!-- 5. Uraian Pelaksanaan & Kendala -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <!-- 5. Uraian Pelaksanaan & Kendala [Oultra29] -->
+      <div v-show="!isModeTenagaKerja && !isModeLaporanBulanan && !isModeTimeSchedule" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">
             Uraian Pelaksanaan Pekerjaan
@@ -344,6 +345,7 @@ import { useModePayloadFormLaporan } from "../../composables/useModePayloadFormL
 
       <!-- 6. Sub-komponen Unggah & Galeri Dokumentasi Lapangan -->
       <LaporanDokumentasiSection
+        v-show="!isModeTenagaKerja && !isModeLaporanBulanan && !isModeTimeSchedule"
         :draft-foto="draftFoto"
         :dokumentasi-list="dokumentasiList"
         :is-uploading-foto="isUploadingFoto"

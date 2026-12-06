@@ -74,50 +74,50 @@ const totalKeseluruhan = computed(() =>
 
 <template>
  <div class="space-y-4 rounded-[4px] overflow-x-auto print:overflow-visible print:rounded-none" :data-dev="DEVELOPER_ID_OULTRA29">
- <table class="w-full text-[9.5px] border-collapse border screen:border-0 cetak-garis-oultra29">
+ <table class="w-full text-[9.5px] border-collapse border screen:border-0">
  <thead class="font-bold text-center uppercase bg-slate-100/90 text-slate-900 print:bg-transparent">
  <tr>
- <th rowspan="3" class="p-1.5 border screen:border-0 cetak-garis-oultra29 w-10 align-bottom">NO.</th>
- <th colspan="2" class="p-1.5 border screen:border-0 cetak-garis-oultra29">HARI</th>
- <th v-for="h in HARI_LIST" :key="h" rowspan="3" class="p-1.5 border screen:border-0 cetak-garis-oultra29">
+ <th rowspan="3" class="p-1.5 border screen:border-0 w-10 align-bottom">NO.</th>
+ <th colspan="2" class="p-1.5 border screen:border-0">HARI</th>
+ <th v-for="h in HARI_LIST" :key="h" rowspan="3" class="p-1.5 border screen:border-0">
  {{ HARI_LABEL[h] }}
  </th>
- <th rowspan="3" class="p-1.5 border screen:border-0 cetak-garis-oultra29 w-16">JUMLAH</th>
+ <th rowspan="3" class="p-1.5 border screen:border-0 w-16">JUMLAH</th>
  </tr>
  <tr>
- <th rowspan="2" class="p-1.5 border screen:border-0 cetak-garis-oultra29">CUACA</th>
- <th class="p-1 border screen:border-0 cetak-garis-oultra29 text-[8.5px]">BAIK</th>
+ <th rowspan="2" class="p-1.5 border screen:border-0">CUACA</th>
+ <th class="p-1 border screen:border-0 text-[8.5px]">BAIK</th>
  </tr>
  <tr>
- <th class="p-1 border screen:border-0 cetak-garis-oultra29 text-[8.5px]">HUJAN</th>
+ <th class="p-1 border screen:border-0 text-[8.5px]">HUJAN</th>
  </tr>
  </thead>
  <tbody>
  <tr class="font-semibold">
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">1.</td>
- <td colspan="2" class="p-1.5 border screen:border-0 cetak-garis-oultra29">JUMLAH JAM KERJA</td>
- <td v-for="h in HARI_LIST" :key="`jk-${h}`" class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">
+ <td class="p-1.5 border screen:border-0 text-center">1.</td>
+ <td colspan="2" class="p-1.5 border screen:border-0">JUMLAH JAM KERJA</td>
+ <td v-for="h in HARI_LIST" :key="`jk-${h}`" class="p-1.5 border screen:border-0 text-center">
  {{ jamMap[h] }}
  </td>
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center font-bold">{{ totalJam }}</td>
+ <td class="p-1.5 border screen:border-0 text-center font-bold">{{ totalJam }}</td>
  </tr>
  <tr v-for="(tk, i) in daftarTenaga" :key="i">
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">{{ tk.kode || `${i + 2}.` }}</td>
- <td colspan="2" class="p-1.5 border screen:border-0 cetak-garis-oultra29">{{ tk.jabatan }}</td>
- <td v-for="h in HARI_LIST" :key="`v-${i}-${h}`" class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">
+ <td class="p-1.5 border screen:border-0 text-center">{{ tk.kode || `${i + 2}.` }}</td>
+ <td colspan="2" class="p-1.5 border screen:border-0">{{ tk.jabatan }}</td>
+ <td v-for="h in HARI_LIST" :key="`v-${i}-${h}`" class="p-1.5 border screen:border-0 text-center">
  {{ Number(tk?.harian?.[h] || 0) }}
  </td>
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center font-bold">
+ <td class="p-1.5 border screen:border-0 text-center font-bold">
  {{ Number(tk?.pria || 0) + Number(tk?.wanita || 0) }}
  </td>
  </tr>
  <tr class="font-extrabold">
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29"></td>
- <td colspan="2" class="p-1.5 border screen:border-0 cetak-garis-oultra29">JUMLAH</td>
- <td v-for="h in HARI_LIST" :key="`s-${h}`" class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">
+ <td class="p-1.5 border screen:border-0"></td>
+ <td colspan="2" class="p-1.5 border screen:border-0">JUMLAH</td>
+ <td v-for="h in HARI_LIST" :key="`s-${h}`" class="p-1.5 border screen:border-0 text-center">
  {{ totalHari[h] }}
  </td>
- <td class="p-1.5 border screen:border-0 cetak-garis-oultra29 text-center">{{ totalKeseluruhan }}</td>
+ <td class="p-1.5 border screen:border-0 text-center">{{ totalKeseluruhan }}</td>
  </tr>
  </tbody>
  </table>

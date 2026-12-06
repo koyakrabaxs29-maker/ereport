@@ -45,9 +45,9 @@ const barisJudul = computed(() => {
 <template>
  <div class="space-y-4" :data-dev="DEVELOPER_ID_OULTRA29">
  <!-- Format Header Khusus Laporan Mingguan Tenaga Kerja (Sesuai Beda.png) -->
- <div v-if="isFormatNakerStandar" class="border screen:border-0 cetak-garis-oultra29 bg-white text-[10.5px] text-slate-900">
- <div class="grid grid-cols-12 border-b screen:border-0 cetak-garis-oultra29">
- <div class="col-span-6 p-2 screen:border-0 cetak-garis-oultra29 flex items-start">
+ <div v-if="isFormatNakerStandar" class="border screen:border-0 bg-white text-[10.5px] text-slate-900">
+ <div class="grid grid-cols-12 border-b screen:border-0">
+ <div class="col-span-6 p-2 screen:border-0 flex items-start">
  <span class="w-24 shrink-0 font-bold uppercase">KEGIATAN</span>
  <span class="mx-1.5 font-bold">:</span>
  <span class="font-semibold uppercase leading-snug">
@@ -60,8 +60,8 @@ const barisJudul = computed(() => {
  </div>
  </div>
 
- <div class="grid grid-cols-12 border-b screen:border-0 cetak-garis-oultra29">
- <div class="col-span-6 p-2 screen:border-0 cetak-garis-oultra29 flex items-start">
+ <div class="grid grid-cols-12 border-b screen:border-0">
+ <div class="col-span-6 p-2 screen:border-0 flex items-start">
  <span class="w-24 shrink-0 font-bold uppercase">PEKERJAAN</span>
  <span class="mx-1.5 font-bold">:</span>
  <span class="font-semibold uppercase leading-snug">

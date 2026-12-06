@@ -45,7 +45,7 @@ const barisJudul = computed(() => {
 <template>
  <div class="space-y-4" :data-dev="DEVELOPER_ID_OULTRA29">
  <!-- Format Header Khusus Laporan Mingguan Tenaga Kerja (Sesuai Beda.png) -->
- <div v-if="isFormatNakerStandar" class="border screen:border-0 bg-white text-[10.5px] text-slate-900">
+ <div v-if="isFormatNakerStandar" class=" screen:border-0 bg-white text-[10.5px] text-slate-900">
  <div class="grid grid-cols-12 border-b screen:border-0">
  <div class="col-span-6 p-2 screen:border-0 flex items-start">
  <span class="w-24 shrink-0 font-bold uppercase">KEGIATAN</span>
@@ -187,3 +187,14 @@ const barisJudul = computed(() => {
  </template>
  </div>
 </template>
+<style scoped>
+:deep(table),
+:deep(thead),
+:deep(tbody),
+:deep(tr),
+:deep(th),
+:deep(td) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+</style>

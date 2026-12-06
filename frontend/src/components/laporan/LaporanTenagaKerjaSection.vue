@@ -462,8 +462,8 @@ const tanggalSelesaiKontrak = computed(
  </div>
  </div>
 
- <!-- Header Dokumen: Tanpa Border di Layar, Border Penuh Saat Cetak -->
- <div class="rounded-xl bg-white p-4 shadow-xs print:rounded-none print:p-0 print:shadow-none print:border print:border-slate-900">
+ <!-- Header Dokumen: Tanpa di Layar, Penuh Saat Cetak -->
+ <div class="rounded-xl bg-white p-4 shadow-xs print:rounded-none print:p-0 print:shadow-none print:border-slate-900">
  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 print:gap-0 print:pb-0 print:border-b print:border-slate-900">
  <div class="space-y-1 print:p-2 print:border-slate-900">
  <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 print:hidden">
@@ -497,40 +497,22 @@ const tanggalSelesaiKontrak = computed(
  <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
  <span class="font-bold">MINGGU KE</span>
  <span>:</span>
- <input
- v-model.number="mingguKe"
- type="number"
- min="1"
- class="w-20 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
- />
+ <span class="font-semibold text-slate-900">{{ mingguKe }}</span>
  </div>
  <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
  <span class="font-bold">BULAN KE</span>
  <span>:</span>
- <input
- v-model.number="bulanKe"
- type="number"
- min="1"
- class="w-20 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
- />
+ <span class="font-semibold text-slate-900">{{ bulanKe }}</span>
  </div>
  <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
  <span class="font-bold">TANGGAL</span>
  <span>:</span>
- <input
- v-model="tanggalMulai"
- type="date"
- class="w-36 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
- />
+ <span class="font-semibold text-slate-900">{{ tanggalMulai || "-" }}</span>
  </div>
  <div class="grid grid-cols-[110px_10px_1fr] items-center gap-1">
  <span class="font-bold">S/D TANGGAL</span>
  <span>:</span>
- <input
- v-model="tanggalSelesai"
- type="date"
- class="w-36 rounded-lg bg-slate-50 px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-300 print:w-auto print:rounded-none print:bg-transparent print:p-0"
- />
+ <span class="font-semibold text-slate-900">{{ tanggalSelesai || "-" }}</span>
  </div>
  </div>
  </div>
@@ -670,76 +652,76 @@ const tanggalSelesaiKontrak = computed(
  </div>
 
  <!-- Tabel Matriks Harian: Hanya Saat Cetak (Printout) -->
- <div class="hidden print:block overflow-visible rounded-none shadow-none border border-slate-900">
- <table class="w-full text-[10px] border-collapse border border-slate-900">
+ <div class="hidden print:block overflow-visible rounded-none shadow-none border-slate-900">
+ <table class="w-full text-[10px] border-collapse border-slate-900">
  <thead class="bg-transparent">
  <tr>
- <th rowspan="3" class="p-1.5 w-10 text-center align-bottom font-bold text-slate-900 border border-slate-900">NO.</th>
- <th colspan="2" class="p-1.5 text-center font-bold text-slate-900 border border-slate-900">HARI</th>
+ <th rowspan="3" class="p-1.5 w-10 text-center align-bottom font-bold text-slate-900 border-slate-900">NO.</th>
+ <th colspan="2" class="p-1.5 text-center font-bold text-slate-900 border-slate-900">HARI</th>
  <th
  v-for="hari in HARI_URUTAN"
  :key="`print-h-${hari}`"
  rowspan="3"
- class="p-1.5 text-center min-w-[64px] font-bold text-slate-900 border border-slate-900"
+ class="p-1.5 text-center min-w-[64px] font-bold text-slate-900 border-slate-900"
  >
  {{ LABEL_HARI[hari] }}
  </th>
- <th rowspan="3" class="p-1.5 text-center min-w-[72px] font-bold text-slate-900 border border-slate-900">JUMLAH</th>
+ <th rowspan="3" class="p-1.5 text-center min-w-[72px] font-bold text-slate-900 border-slate-900">JUMLAH</th>
  </tr>
  <tr>
- <th rowspan="2" class="p-1.5 text-center min-w-[85px] text-slate-900 border border-slate-900">CUACA</th>
- <th class="p-1 text-center text-[9px] text-slate-900 border border-slate-900">BAIK</th>
+ <th rowspan="2" class="p-1.5 text-center min-w-[85px] text-slate-900 border-slate-900">CUACA</th>
+ <th class="p-1 text-center text-[9px] text-slate-900 border-slate-900">BAIK</th>
  </tr>
  <tr>
- <th class="p-1 text-center text-[9px] text-slate-900 border border-slate-900">HUJAN</th>
+ <th class="p-1 text-center text-[9px] text-slate-900 border-slate-900">HUJAN</th>
  </tr>
  </thead>
  <tbody>
  <tr class="font-semibold">
- <td class="p-1.5 text-center border border-slate-900">1.</td>
- <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH JAM KERJA</td>
+ <td class="p-1.5 text-center border-slate-900">1.</td>
+ <td colspan="2" class="p-1.5 border-slate-900">JUMLAH JAM KERJA</td>
  <td
  v-for="hari in HARI_URUTAN"
  :key="`print-jam-${hari}`"
- class="p-1.5 text-center border border-slate-900"
+ class="p-1.5 text-center border-slate-900"
  >
  {{ jamKerjaHarianMingguan[hari] || 0 }}
  </td>
- <td class="p-1.5 text-center font-bold border border-slate-900">
+ <td class="p-1.5 text-center font-bold border-slate-900">
  {{ totalJamKerjaMingguan }}
  </td>
  </tr>
 
  <tr v-for="(row, idx) in daftarTenaga" :key="`print-row-${row.jabatan}-${idx}`">
- <td class="p-1.5 text-center text-slate-900 border border-slate-900">
+ <td class="p-1.5 text-center text-slate-900 border-slate-900">
  {{ row.kode || `${idx + 2}.` }}
  </td>
- <td colspan="2" class="p-1.5 font-medium text-slate-900 border border-slate-900">
+ <td colspan="2" class="p-1.5 font-medium text-slate-900 border-slate-900">
  {{ row.jabatan }}
  </td>
  <td
  v-for="hari in HARI_URUTAN"
  :key="`print-val-${idx}-${hari}`"
- class="p-1.5 text-center border border-slate-900"
+ class="p-1.5 text-center border-slate-900"
  >
  {{ Number(row.harian?.[hari] || 0) }}
  </td>
- <td class="p-1.5 text-center font-bold border border-slate-900">
+ <td class="p-1.5 text-center font-bold border-slate-900">
  {{ Number(row.pria || 0) + Number(row.wanita || 0) }}
  </td>
  </tr>
 
  <tr class="font-extrabold">
- <td class="p-1.5 border border-slate-900"></td>
- <td colspan="2" class="p-1.5 border border-slate-900">JUMLAH</td>
+ <td class="p-1.5 border-slate-900"></td>
+ <td colspan="2" class="p-1.5 border-slate-900">JUMLAH</td>
  <td
  v-for="hari in HARI_URUTAN"
  :key="`print-sum-${hari}`"
- class="p-1.5 text-center border border-slate-900"
+ class="p-1.5 text-center border-slate-900"
  >
  {{ totalPerHari[hari] }}
  </td>
- <td class="p-1.5 text-center border border-slate-900">
+ <td class="p-1.5 text-center border-slate-900">
  {{ totalTenagaMingguan }}
  </td>
  </tr>
@@ -787,3 +769,14 @@ const tanggalSelesaiKontrak = computed(
  </div>
  </div>
 </template>
+<style scoped>
+:deep(table),
+:deep(thead),
+:deep(tbody),
+:deep(tr),
+:deep(th),
+:deep(td) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+</style>

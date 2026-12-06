@@ -80,18 +80,31 @@ export async function apiRequestOultra29(path, options = {}) {
     finalHeaders['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(url.toString(), {
-    method,
-    headers: finalHeaders,
-    body:
-      body === undefined
-        ? undefined
-        : isMultipart
-          ? body
-          : typeof body === 'string'
+  const timeoutMs = Number(options.timeoutMs ?? 5000);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timerId =
+    controller && timeoutMs > 0
+      ? setTimeout(() => controller.abort(new Error('Permintaan API timeout [Oultra29].')), timeoutMs)
+      : null;
+
+  let response;
+  try {
+    response = await fetch(url.toString(), {
+      method,
+      headers: finalHeaders,
+      signal: controller ? controller.signal : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : isMultipart
             ? body
-            : JSON.stringify(body),
-  });
+            : typeof body === 'string'
+              ? body
+              : JSON.stringify(body),
+    });
+  } finally {
+    if (timerId !== null) clearTimeout(timerId);
+  }
 
   const text = await response.text();
   let parsed = null;

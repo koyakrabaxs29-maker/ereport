@@ -649,48 +649,7 @@ const tanggalSelesaiKontrak = computed(
  </div>
 
  <!-- Daftar Klasifikasi Tenaga Kerja (Kartu Modern Tanpa Garis Tabel) -->
- <div class="rounded-2xl bg-white p-4 shadow-xs space-y-2.5">
- <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 px-2">
- <span>Klasifikasi Tenaga Kerja</span>
- <span>Total Minggu Ini</span>
- </div>
- <div class="space-y-2">
- <div
- v-for="(row, idx) in daftarTenaga"
- :key="`modern-row-${row.jabatan}-${idx}`"
- class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50/80 px-3.5 py-2.5 transition hover:bg-slate-100/70"
- >
- <div class="flex items-center gap-2.5 min-w-[165px]">
- <span class="text-[10px] font-bold text-slate-400">
- {{ row.kode || `${idx + 2}.` }}
- </span>
- <span class="text-[11px] font-bold text-slate-800">
- {{ row.jabatan }}
- </span>
- </div>
-
- <div class="flex flex-wrap items-center gap-1.5">
- <span
- v-for="hari in HARI_URUTAN"
- :key="`pill-${idx}-${hari}`"
- class="px-2 py-0.5 rounded-lg bg-white text-[10px] text-slate-600 shadow-2xs"
- >
- <strong class="text-slate-400 font-semibold mr-1">{{ LABEL_HARI[hari].slice(0, 3) }}</strong>
- <span class="font-bold text-slate-800">{{ Number(row.harian?.[hari] || 0) }}</span>
- </span>
- </div>
-
- <div class="text-xs font-extrabold text-slate-900 min-w-[64px] text-right">
- {{ Number(row.pria || 0) + Number(row.wanita || 0) }} org
- </div>
- </div>
- </div>
-
- <div class="flex items-center justify-between rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-bold">
- <span>JUMLAH TENAGA KERJA MINGGUAN</span>
- <span>{{ totalTenagaMingguan }}</span>
- </div>
- </div>
+ <!-- Klasifikasi Tenaga Kerja & Jumlah Tenaga Kerja Mingguan dihapus sesuai sinkronisasi Laporan Harian [Oultra29] -->
  </div>
 
  <!-- Tabel Matriks Harian: Hanya Saat Cetak (Printout) -->

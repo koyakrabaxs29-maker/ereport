@@ -77,6 +77,70 @@ const {
   cetakDokumenResmi,
 } = useFormLaporan(props, (payload) => emit("submitted", payload));
 
+const progresMingguIniOultra29 = computed(() => {
+  const rows = Array.isArray(barisRabCetak.value) ? barisRabCetak.value : [];
+  const totalBobotMingguIni = rows.reduce((acc: number, row: any) => {
+    const val = Number(
+      row?.bobotMingguIni ??
+      row?.realisasiMingguIni ??
+      row?.progresMingguIni ??
+      row?.bobotRealisasiMingguIni ??
+      0
+    );
+    return acc + (Number.isFinite(val) ? val : 0);
+  }, 0);
+  if (totalBobotMingguIni > 0) {
+    return Number(totalBobotMingguIni.toFixed(2));
+  }
+  const fallbackMingguan = Number(
+    (form as Record<string, any>).progresMingguIni ??
+    metadataKontrak.value?.progresMingguIni ??
+    form.progresFisik ??
+    0
+  );
+  return Number.isFinite(fallbackMingguan) ? Number(fallbackMingguan.toFixed(2)) : 0;
+});
+
+watch(
+  [() => props.paketAktif, () => metadataKontrak.value],
+  () => {
+    const pkt = (props.paketAktif || {}) as Record<string, any>;
+    const meta = (metadataKontrak.value || {}) as Record<string, any>;
+    const kegiatanVal =
+      pkt.namaKegiatan ||
+      pkt.kegiatanNama ||
+      pkt.kegiatan ||
+      meta.namaKegiatan ||
+      meta.kegiatan ||
+      "";
+    if (kegiatanVal && !(form as Record<string, any>).namaKegiatan) {
+      (form as Record<string, any>).namaKegiatan = kegiatanVal;
+      (form as Record<string, any>).kegiatan = kegiatanVal;
+    }
+    const penyediaVal =
+      pkt.namaPenyediaJasa ||
+      pkt.penyediaJasa ||
+      pkt.namaPerusahaanPenyedia ||
+      meta.namaPenyediaJasa ||
+      meta.penyediaJasa ||
+      "";
+    if (penyediaVal && !form.namaPenyediaJasa) {
+      form.namaPenyediaJasa = penyediaVal;
+    }
+    const konsultanVal =
+      pkt.namaKonsultanPengawas ||
+      pkt.konsultanPengawas ||
+      pkt.namaPerusahaanKonsultan ||
+      meta.namaKonsultanPengawas ||
+      meta.konsultanPengawas ||
+      "";
+    if (konsultanVal && !form.namaKonsultanPengawas) {
+      form.namaKonsultanPengawas = konsultanVal;
+    }
+  },
+  { immediate: true, deep: true }
+);
+
 const isLanjutHariBerikutnyaOultra29 = ref(false);
 
 const kirimDanLanjutHariBerikutnyaOultra29 = async () => {

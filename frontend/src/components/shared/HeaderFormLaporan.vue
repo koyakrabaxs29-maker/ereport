@@ -68,7 +68,7 @@ defineProps<{
       </div>
 
       <!-- 1. Pemilihan Bidang & Format Dokumen Resmi -->
-      <div v-show="!isModeTenagaKerja" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div  class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1"
             >Bidang</label

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Developer ID: Oultra29 | Sub-komponen header aksi & pemilihan Bidang/Kategori FormLaporanDPUPR
+// Developer ID: Oultra29 | Sub-komponen header aksi & pemilihan Kategori Laporan FormLaporanDPUPR
 defineProps<{
   infoTemplateAktif: Record<string, any>;
   isModeLaporanHarian: boolean;
@@ -19,7 +19,26 @@ defineProps<{
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-4">
+    <!-- Kategori Laporan di bagian paling atas form isian [Oultra29] -->
+    <div class="text-xs">
+      <label class="block font-bold text-slate-700 mb-1">
+        Kategori Laporan
+      </label>
+      <select
+        v-model="form.jenisTemplate"
+        class="w-full rounded-[4px] border border-slate-300 px-3 py-2 bg-white text-slate-900 font-semibold"
+      >
+        <option
+          v-for="tpl in daftarTemplateLaporan"
+          :key="tpl.kode"
+          :value="tpl.kode"
+        >
+          {{ tpl.judulResmi }}
+        </option>
+      </select>
+    </div>
+
     <div
       class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4"
     >
@@ -65,45 +84,6 @@ defineProps<{
       class="rounded-[4px] bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-800"
     >
       {{ errorPesan }}
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-      <div>
-        <label class="block font-bold text-slate-700 mb-1">
-          I.1 Bidang
-        </label>
-        <select
-          v-model="form.kodeBidang"
-          :disabled="lockBidang"
-          class="w-full rounded-[4px] border border-slate-300 px-3 py-2 bg-white text-slate-900"
-        >
-          <option
-            v-for="(b, kode) in daftarBidangLaporan"
-            :key="kode"
-            :value="kode"
-          >
-            {{ kode }} - {{ b.nama }}
-          </option>
-        </select>
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="block font-bold text-slate-700 mb-1">
-          Kategori Laporan
-        </label>
-        <select
-          v-model="form.jenisTemplate"
-          class="w-full rounded-[4px] border border-slate-300 px-3 py-2 bg-white text-slate-900 font-semibold"
-        >
-          <option
-            v-for="tpl in daftarTemplateLaporan"
-            :key="tpl.kode"
-            :value="tpl.kode"
-          >
-            {{ tpl.judulResmi }}
-          </option>
-        </select>
-      </div>
     </div>
   </div>
 </template>

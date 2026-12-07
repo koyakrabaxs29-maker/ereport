@@ -94,7 +94,7 @@ const progresMingguIniOultra29 = computed(() => {
   }
   const fallbackMingguan = Number(
     (form as Record<string, any>).progresMingguIni ??
-    metadataKontrak.value?.progresMingguIni ??
+    (metadataKontrak.value as Record<string, any> | null)?.progresMingguIni ??
     form.progresFisik ??
     0
   );
